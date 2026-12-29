@@ -9,13 +9,16 @@
   - PeriodEntry, SymptomEntry, MoodEntry, SleepEntry, Memory, SpecialDate
 - Type converters for LocalDate / LocalDateTime
 - Hilt DatabaseModule
-- Basic GitHub Actions CI workflow (assembleDebug + unit tests)
+- GitHub Actions CI workflow (updated to use gradle/actions/setup-gradle so it no longer depends on the local wrapper)
 - Settings screen foundation (profile, privacy, AI, theme sections)
 
 ## Remaining for Phase 1
-- Gradle wrapper files (gradlew / gradle-wrapper.jar) so CI can run
+- Proper Gradle wrapper files (generate via Android Studio or `gradle wrapper` once the project is open)
 - Full design system (typography, spacing, reusable components)
 - Onboarding shell
 - Empty / loading / error state patterns
 - Basic DAOs for the entities
 - Proper navigation state tracking
+
+## Known CI note
+Previous runs failed because `gradlew` was missing. The workflow has been updated. New runs should succeed if the Gradle files are valid.
