@@ -37,7 +37,7 @@ class AiCoordinator(
 
     suspend fun stream(prepared: PreparedRequest.Ready, onEvent: suspend (StreamEvent) -> Unit) {
         if (!provider.isConfigured) {
-            onEvent(StreamEvent.Error("The companion model is not connected yet."))
+            onEvent(StreamEvent.Error(AiError.NotConfigured))
             return
         }
         provider.stream(prepared.request, onEvent)

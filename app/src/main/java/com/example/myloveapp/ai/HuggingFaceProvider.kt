@@ -29,18 +29,18 @@ class HuggingFaceProvider(
 
     override suspend fun stream(request: AiRequest, onEvent: suspend (StreamEvent) -> Unit) {
         val token = tokenProvider()?.takeIf { it.isNotBlank() }
-            ?: return onEvent(StreamEvent.Error("The companion model is not connected yet."))
+            ?: return onEvent(StreamEvent.Error(AiError.NotConfigured))
         val body = HuggingFaceResponseParser.requestBody(modelId, withSystem(request), request.maxTokens, stream = true)
         val parser = SseParser()
         when (val outcome = transport.stream(endpoint, token, body) { chunk ->
             parser.feed(chunk).forEach { onEvent(it) }
         }) {
-            is HttpOutcome.HttpError -> onEvent(StreamEvent.Error(HuggingFaceResponseParser.errorForStatus(outcome.code)))
-            is HttpOutcome.Network -> onEvent(StreamEvent.Error(outcome.message))
+            is HttpOutcome.HttpError -> onEvent(StreamEvent.Error(AiError.Provider(HuggingFaceResponseParser.errorForStatus(outcome.code))))
+            is HttpOutcome.Network -> onEvent(StreamEvent.Error(AiError.Provider(outcome.message)))
             is HttpOutcome.Success -> {
                 parser.finish().forEach { onEvent(it) }
-                if (!parser.sawDone) onEvent(StreamEvent.Error("The stream ended before completion."))
-                else if (!parser.sawToken) onEvent(StreamEvent.Error("Empty response."))
+                if (!parser.sawDone) onEvent(StreamEvent.Error(AiError.Provider("The stream ended before completion.")))
+                else if (!parser.sawToken) onEvent(StreamEvent.Error(AiError.Provider("Empty response.")))
             }
         }
     }

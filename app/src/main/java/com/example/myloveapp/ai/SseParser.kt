@@ -36,7 +36,7 @@ class SseParser {
     private fun parseLine(line: String): StreamEvent? {
         val trimmed = line.trim()
         if (trimmed.isEmpty() || trimmed.startsWith(":")) return null
-        if (!trimmed.startsWith("data:")) return StreamEvent.Error("Malformed response.")
+        if (!trimmed.startsWith("data:")) return malformed()
         val data = trimmed.removePrefix("data:").trim()
         if (data == "[DONE]") {
             sawDone = true
@@ -44,7 +44,7 @@ class SseParser {
         }
         return try {
             val json = JSONObject(data)
-            val choices = json.optJSONArray("choices") ?: return StreamEvent.Error("Malformed response.")
+            val choices = json.optJSONArray("choices") ?: return malformed()
             if (choices.length() == 0) return null
             val delta = choices.optJSONObject(0)?.optJSONObject("delta") ?: return null
             val content = delta.optString("content", "")
@@ -53,7 +53,9 @@ class SseParser {
                 StreamEvent.Token(content)
             }
         } catch (_: Exception) {
-            StreamEvent.Error("Malformed response.")
+            malformed()
         }
     }
+
+    private fun malformed() = StreamEvent.Error(AiError.Provider("Malformed response."))
 }

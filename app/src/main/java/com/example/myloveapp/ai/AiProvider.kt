@@ -19,7 +19,7 @@ interface AiProvider {
                 onEvent(StreamEvent.Token(result.content))
                 onEvent(StreamEvent.Done)
             }
-            is AiResult.Failure -> onEvent(StreamEvent.Error(result.error.message()))
+            is AiResult.Failure -> onEvent(StreamEvent.Error(result.error))
         }
     }
 }
