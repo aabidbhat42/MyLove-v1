@@ -4,13 +4,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.myloveapp.data.preferences.UserPreferences
 import com.example.myloveapp.home.HomeScreen
 import com.example.myloveapp.onboarding.OnboardingScreen
 import com.example.myloveapp.settings.SettingsScreen
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 sealed class Screen(val route: String, val title: String) {
     object Onboarding : Screen("onboarding", "Onboarding")
@@ -21,11 +30,29 @@ sealed class Screen(val route: String, val title: String) {
     object Settings : Screen("settings", "Settings")
 }
 
+@HiltViewModel
+class OnboardingViewModel @Inject constructor(
+    private val userPreferences: UserPreferences
+) : ViewModel() {
+    val onboardingCompleted = userPreferences.onboardingCompleted
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            userPreferences.setOnboardingCompleted(true)
+        }
+    }
+}
+
 @Composable
-fun MyLoveNavHost() {
+fun MyLoveNavHost(
+    viewModel: OnboardingViewModel = hiltViewModel()
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
 
     val mainScreens = listOf(Screen.Home, Screen.Islam, Screen.Cycle, Screen.Memories, Screen.Settings)
     val showBottomBar = currentRoute in mainScreens.map { it.route }
@@ -52,14 +79,17 @@ fun MyLoveNavHost() {
             }
         }
     ) { padding ->
+        val startDestination = if (onboardingCompleted) Screen.Home.route else Screen.Onboarding.route
+
         NavHost(
             navController = navController,
-            startDestination = Screen.Onboarding.route,
+            startDestination = startDestination,
             modifier = Modifier.padding(padding)
         ) {
             composable(Screen.Onboarding.route) {
                 OnboardingScreen(
                     onComplete = {
+                        viewModel.completeOnboarding()
                         navController.navigate(Screen.Home.route) {
                             popUpTo(Screen.Onboarding.route) { inclusive = true }
                         }
