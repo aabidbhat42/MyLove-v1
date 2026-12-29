@@ -10,11 +10,12 @@
 - Type converters for LocalDate / LocalDateTime
 - Hilt DatabaseModule
 - Basic GitHub Actions CI workflow (assembleDebug + unit tests)
+- Settings screen foundation (profile, privacy, AI, theme sections)
 
 ## Remaining for Phase 1
 - Gradle wrapper files (gradlew / gradle-wrapper.jar) so CI can run
 - Full design system (typography, spacing, reusable components)
 - Onboarding shell
-- Settings foundation screens
 - Empty / loading / error state patterns
 - Basic DAOs for the entities
+- Proper navigation state tracking
