@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onOpenCompanion: () -> Unit = {}) {
     val today = LocalDate.now()
     val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 
@@ -40,6 +40,23 @@ fun HomeScreen() {
                     "Prayer times, cycle status, and reminders will appear here once modules are connected.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Companion", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    "A private place to talk. Cycle answers use your logged data. Not medical advice.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = onOpenCompanion) {
+                    Text("Open companion")
+                }
             }
         }
 
