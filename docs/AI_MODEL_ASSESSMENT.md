@@ -21,8 +21,16 @@ No Hugging Face model was integrated in MyLoveApp2. DeepSeek API was used. All D
 - Quran/Hadith content retrieved from verified sources, never generated.
 - Explicit confirmation before any data-modifying action.
 
+## Current implementation
+Foundation is in place:
+- `AiProvider` / `AiRequest` / `AiResult`
+- `ConsentPolicy` blocking personal data without consent
+- `IntentRouter` with safe tools and religious-content block
+- `UnavailableProvider` (honest not-configured result, not a fake answer)
+
+Hugging Face Inference is not yet wired. On-device inference is not implemented and is not claimed.
+
 ## Next implementation
-1. AI provider interface
-2. Consent & safety layer
-3. Intent routing + tool definitions
-4. Optional Hugging Face Inference client (user-supplied token or backend proxy)
+1. DataStore consent toggles in Settings
+2. Optional Hugging Face Inference client (user-supplied token or backend proxy)
+3. Chat UI that surfaces consent, loading, error, and not-configured states
