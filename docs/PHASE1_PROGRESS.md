@@ -7,12 +7,14 @@
 - AI provider abstraction (Hugging Face / Qwen2.5 direction, no DeepSeek)
 - Room database skeleton with core entities:
   - PeriodEntry, SymptomEntry, MoodEntry, SleepEntry, Memory, SpecialDate
+- Type converters for LocalDate / LocalDateTime
+- Hilt DatabaseModule
+- Basic GitHub Actions CI workflow (assembleDebug + unit tests)
 
 ## Remaining for Phase 1
+- Gradle wrapper files (gradlew / gradle-wrapper.jar) so CI can run
 - Full design system (typography, spacing, reusable components)
-- Hilt modules for DI
 - Onboarding shell
 - Settings foundation screens
-- Basic GitHub Actions CI workflow
 - Empty / loading / error state patterns
-- Type converters for LocalDate in Room
+- Basic DAOs for the entities
