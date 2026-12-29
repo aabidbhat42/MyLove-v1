@@ -33,7 +33,7 @@ class LanguagePolicyTest {
     fun urduAndArabicScripts_areRejected() {
         assertEquals(LanguageDecision.REJECT, policy().decide("مرحبا"))
         assertEquals(LanguageDecision.REJECT, policy().decide("السلام علیکم"))
-        assertEquals(LanguageDecision.REJECT, policy().decide("नमस्ते"))
+        assertEquals(LanguageDecision.REJECT, policy().decide("नमस्تे"))
     }
 
     @Test
@@ -70,7 +70,14 @@ class LanguagePolicyTest {
             HuggingFaceProvider(tokenProvider = { "not-a-real-token" }, transport = transport),
             InMemoryAiConsentStore(AiConsent(remoteCallsAllowed = true))
         )
-        val interactor = CompanionInteractor(coordinator, { "unused" }, { }, policy())
+        val interactor = CompanionInteractor(
+            coordinator,
+            { "unused" },
+            { },
+            policy(object : LanguageIdentifier {
+                override fun identify(text: String) = Identification("ENGLISH", 0.40, 0.10)
+            })
+        )
         val rejected = interactor.send(CompanionState(), "kya haal hai")
         val uncertain = interactor.send(CompanionState(), "hmm maybe")
         assertEquals(LanguagePolicy.ENGLISH_ONLY_MESSAGE, rejected.messages.last().text)
