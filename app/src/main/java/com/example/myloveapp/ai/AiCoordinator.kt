@@ -35,6 +35,14 @@ class AiCoordinator(
         return provider.generate(prepared.request)
     }
 
+    suspend fun stream(prepared: PreparedRequest.Ready, onEvent: suspend (StreamEvent) -> Unit) {
+        if (!provider.isConfigured) {
+            onEvent(StreamEvent.Error("The companion model is not connected yet."))
+            return
+        }
+        provider.stream(prepared.request, onEvent)
+    }
+
     private fun personalContextFor(intent: Intent): PersonalContext? = when (intent) {
         Intent.CYCLE_STATUS -> PersonalContext(PersonalDataKind.CYCLE, "cycle status")
         Intent.LOG_SYMPTOM -> PersonalContext(PersonalDataKind.CYCLE, "symptom log")
