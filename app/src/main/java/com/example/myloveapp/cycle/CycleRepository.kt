@@ -29,10 +29,21 @@ class CycleRepository @Inject constructor(
     }
 
     suspend fun logSymptom(date: LocalDate, symptom: String) {
-        symptomDao.insert(SymptomEntry(date = date, symptom = symptom))
+        symptomDao.insert(
+            SymptomEntry(
+                date = date,
+                symptomType = symptom,
+                severity = 3
+            )
+        )
     }
 
     suspend fun logMood(date: LocalDate, mood: String) {
-        moodDao.insert(MoodEntry(date = date, mood = mood))
+        moodDao.insert(
+            MoodEntry(
+                date = date,
+                moods = mood
+            )
+        )
     }
 }
