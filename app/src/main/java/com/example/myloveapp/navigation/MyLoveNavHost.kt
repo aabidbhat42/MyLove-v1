@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.myloveapp.ai.CompanionScreen
 import com.example.myloveapp.cycle.CycleScreen
 import com.example.myloveapp.data.preferences.UserPreferences
 import com.example.myloveapp.home.HomeScreen
@@ -38,6 +39,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Cycle : Screen("cycle", "Cycle", Icons.Default.CalendarMonth)
     object Memories : Screen("memories", "Memories", Icons.Default.PhotoLibrary)
     object Settings : Screen("settings", "Settings", Icons.Default.Settings)
+    object Companion : Screen("companion", "Companion", Icons.Default.Home)
 }
 
 @HiltViewModel
@@ -65,7 +67,7 @@ fun MyLoveNavHost(
     val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
 
     val mainScreens = listOf(Screen.Home, Screen.Islam, Screen.Cycle, Screen.Memories, Screen.Settings)
-    val showBottomBar = currentRoute in mainScreens.map { it.route }
+    val showBottomBar = currentRoute in mainScreens.map { it.route } || currentRoute == Screen.Companion.route
 
     Scaffold(
         bottomBar = {
@@ -106,7 +108,12 @@ fun MyLoveNavHost(
                     }
                 )
             }
-            composable(Screen.Home.route) { HomeScreen() }
+            composable(Screen.Home.route) {
+                HomeScreen(
+                    onOpenCompanion = { navController.navigate(Screen.Companion.route) }
+                )
+            }
+            composable(Screen.Companion.route) { CompanionScreen() }
             composable(Screen.Islam.route) { IslamScreen() }
             composable(Screen.Cycle.route) { CycleScreen() }
             composable(Screen.Memories.route) { MemoriesScreen() }
