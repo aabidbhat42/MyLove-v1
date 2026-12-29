@@ -3,7 +3,6 @@ package com.example.myloveapp.cycle
 import com.example.myloveapp.data.entity.PeriodEntry
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 
 enum class DayMarker {
     NONE,
@@ -22,10 +21,11 @@ object CycleCalendar {
     fun markerFor(
         date: LocalDate,
         entries: List<PeriodEntry>,
-        prediction: CyclePrediction
+        prediction: CyclePrediction,
+        today: LocalDate = LocalDate.now()
     ): DayMarker {
         val onPeriod = entries.any { entry ->
-            val end = entry.endDate ?: date
+            val end = entry.endDate ?: today
             !date.isBefore(entry.startDate) && !date.isAfter(end)
         }
         if (onPeriod) return DayMarker.PERIOD
@@ -50,9 +50,9 @@ object CycleCalendar {
         return DayMarker.NONE
     }
 
-    fun isInPeriod(date: LocalDate, entries: List<PeriodEntry>): Boolean {
+    fun isInPeriod(date: LocalDate, entries: List<PeriodEntry>, today: LocalDate = LocalDate.now()): Boolean {
         return entries.any { entry ->
-            val end = entry.endDate ?: LocalDate.MAX
+            val end = entry.endDate ?: today
             !date.isBefore(entry.startDate) && !date.isAfter(end)
         }
     }
