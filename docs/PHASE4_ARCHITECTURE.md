@@ -83,7 +83,7 @@ Material 3, the existing theme, and the existing navigation shell. No new font u
 
 ## Prayer calculation rules
 
-- Dependency, when implementation starts: `com.batoulapps.adhan:adhan2:0.0.7`, subject to a fresh read of the README.
+- Dependency in use: `com.batoulapps.adhan:adhan2-jvm:0.0.5`. Newest adhan2 is 0.0.7 and needs Kotlin 2.4, which this project does not use. The library publishes no Android variant, so the JVM artifact is required.
 - Default method: Muslim World League. Default Asr: Shafi. Both are settings, not a claim about the user’s school.
 - Manual location is always available.
 - No location permission is added until the prayer screen exists, and denying it must leave manual entry working.

@@ -5,52 +5,94 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.myloveapp.ai.AiConsent
 import com.example.myloveapp.ai.AiConsentMapper
 import com.example.myloveapp.ai.AiConsentStore
+import com.example.myloveapp.islam.AsrJuristicMethod
+import com.example.myloveapp.islam.PrayerCalculationMethod
+import com.example.myloveapp.islam.PrayerSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_prefs")
 
-class UserPreferences(private val context: Context) : AiConsentStore {
-    private val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
-    private val AI_REMOTE = booleanPreferencesKey("ai_remote_calls_allowed")
-    private val AI_CYCLE = booleanPreferencesKey("ai_cycle_data_allowed")
-    private val AI_MOOD = booleanPreferencesKey("ai_mood_data_allowed")
-    private val AI_SLEEP = booleanPreferencesKey("ai_sleep_data_allowed")
-    private val AI_MEMORY = booleanPreferencesKey("ai_memory_data_allowed")
+class UserPreferences(
+    private val dataStore: DataStore<Preferences>
+) : AiConsentStore {
+    constructor(context: Context) : this(context.dataStore)
 
-    val onboardingCompleted: Flow<Boolean> = context.dataStore.data
-        .map { prefs -> prefs[ONBOARDING_COMPLETED] ?: false }
+    private val onboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
+    private val aiRemote = booleanPreferencesKey("ai_remote_calls_allowed")
+    private val aiCycle = booleanPreferencesKey("ai_cycle_data_allowed")
+    private val aiMood = booleanPreferencesKey("ai_mood_data_allowed")
+    private val aiSleep = booleanPreferencesKey("ai_sleep_data_allowed")
+    private val aiMemory = booleanPreferencesKey("ai_memory_data_allowed")
+    private val prayerMethod = stringPreferencesKey("prayer_calculation_method")
+    private val prayerAsr = stringPreferencesKey("prayer_asr_method")
+    private val prayerUseLocation = booleanPreferencesKey("prayer_use_device_location")
+    private val prayerLatitude = stringPreferencesKey("prayer_manual_latitude")
+    private val prayerLongitude = stringPreferencesKey("prayer_manual_longitude")
+
+    val onboardingCompleted: Flow<Boolean> = dataStore.data
+        .map { prefs -> prefs[onboardingCompletedKey] ?: false }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        context.dataStore.edit { prefs ->
-            prefs[ONBOARDING_COMPLETED] = completed
+        dataStore.edit { prefs ->
+            prefs[onboardingCompletedKey] = completed
         }
     }
 
-    override val consent: Flow<AiConsent> = context.dataStore.data.map { prefs ->
+    override val consent: Flow<AiConsent> = dataStore.data.map { prefs ->
         AiConsentMapper.from(
-            remote = prefs[AI_REMOTE],
-            cycle = prefs[AI_CYCLE],
-            mood = prefs[AI_MOOD],
-            sleep = prefs[AI_SLEEP],
-            memory = prefs[AI_MEMORY]
+            remote = prefs[aiRemote],
+            cycle = prefs[aiCycle],
+            mood = prefs[aiMood],
+            sleep = prefs[aiSleep],
+            memory = prefs[aiMemory]
         )
     }
 
     override suspend fun current(): AiConsent = consent.first()
 
-    override suspend fun setRemoteCallsAllowed(enabled: Boolean) = set(AI_REMOTE, enabled)
-    override suspend fun setCycleDataAllowed(enabled: Boolean) = set(AI_CYCLE, enabled)
-    override suspend fun setMoodDataAllowed(enabled: Boolean) = set(AI_MOOD, enabled)
-    override suspend fun setSleepDataAllowed(enabled: Boolean) = set(AI_SLEEP, enabled)
-    override suspend fun setMemoryDataAllowed(enabled: Boolean) = set(AI_MEMORY, enabled)
+    override suspend fun setRemoteCallsAllowed(enabled: Boolean) = set(aiRemote, enabled)
+    override suspend fun setCycleDataAllowed(enabled: Boolean) = set(aiCycle, enabled)
+    override suspend fun setMoodDataAllowed(enabled: Boolean) = set(aiMood, enabled)
+    override suspend fun setSleepDataAllowed(enabled: Boolean) = set(aiSleep, enabled)
+    override suspend fun setMemoryDataAllowed(enabled: Boolean) = set(aiMemory, enabled)
+
+    val prayerSettings: Flow<PrayerSettings> = dataStore.data.map { prefs ->
+        PrayerSettings(
+            method = PrayerCalculationMethod.fromStorage(prefs[prayerMethod]),
+            asr = AsrJuristicMethod.fromStorage(prefs[prayerAsr]),
+            useDeviceLocation = prefs[prayerUseLocation] ?: false,
+            manualLatitude = prefs[prayerLatitude] ?: "",
+            manualLongitude = prefs[prayerLongitude] ?: ""
+        )
+    }
+
+    suspend fun setPrayerMethod(method: PrayerCalculationMethod) {
+        dataStore.edit { prefs -> prefs[prayerMethod] = method.storageKey }
+    }
+
+    suspend fun setAsrMethod(method: AsrJuristicMethod) {
+        dataStore.edit { prefs -> prefs[prayerAsr] = method.storageKey }
+    }
+
+    suspend fun setUseDeviceLocation(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[prayerUseLocation] = enabled }
+    }
+
+    suspend fun setManualCoordinates(latitude: String, longitude: String) {
+        dataStore.edit { prefs ->
+            prefs[prayerLatitude] = latitude.trim()
+            prefs[prayerLongitude] = longitude.trim()
+        }
+    }
 
     private suspend fun set(key: Preferences.Key<Boolean>, enabled: Boolean) {
-        context.dataStore.edit { prefs -> prefs[key] = enabled }
+        dataStore.edit { prefs -> prefs[key] = enabled }
     }
 }

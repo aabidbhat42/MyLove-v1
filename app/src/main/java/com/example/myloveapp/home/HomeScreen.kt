@@ -67,7 +67,7 @@ fun HomeScreen(onOpenCompanion: () -> Unit = {}) {
                 Text("Quick actions", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Log period — use the Cycle tab", style = MaterialTheme.typography.bodyMedium)
-                Text("Islam content — coming soon", style = MaterialTheme.typography.bodyMedium)
+                Text("Prayer times — open the Islam tab", style = MaterialTheme.typography.bodyMedium)
                 Text("Memories — coming soon", style = MaterialTheme.typography.bodyMedium)
             }
         }

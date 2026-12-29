@@ -1,6 +1,35 @@
 # Phase 4 progress
 
-**Status: audit only. Not implemented.**
+**Status: prayer times implemented. Quran, Hadith, duas, Tasbih, and AI retrieval are not.**
+
+## Prayer times
+
+- Islam tab now calculates Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha.
+- Library: `com.batoulapps.adhan:adhan2-jvm:0.0.5` (MIT). Maven’s newest `adhan2` is 0.0.7, built for Kotlin 2.4. This app uses Kotlin 2.0.21, so 0.0.5 is the newest release it can compile. The `-jvm` artifact is used because the library does not publish an Android target.
+- Methods: Muslim World League (default), Egyptian, Karachi, Umm al-Qura, Dubai, Moonsighting Committee, North America (ISNA), Kuwait, Qatar, Singapore, Turkey.
+- Asr is an explicit Shafi'i or Hanafi choice. Default is Shafi'i. Changing the calculation method does not change the Asr choice.
+- Manual latitude and longitude are saved in the existing DataStore. Device location is off until the user turns it on, and only then is coarse location permission requested.
+- Times use the device timezone. The screen names the method, the Asr setting, and the timezone, and says the times are estimates that can differ from a mosque.
+- Missing location, invalid coordinates, and a calculation that cannot produce all six times are shown as errors. No place is invented.
+- Unit tests cover the Adhan North America / Hanafi fixture for Raleigh on 12 July 2015, the Hanafi versus Shafi'i Asr gap, preference defaults and persistence, and invalid or missing locations.
+
+## Still not implemented
+
+- Quran text, search, bookmarks, and audio
+- Hadith
+- Duas and adhkar
+- Tasbih
+- Prayer notifications
+- Companion retrieval of religious sources
+
+## Limitations
+
+- No notification or home countdown yet
+- Device location uses the last known fix only. There is no continuous tracking and no Play Services dependency
+- A phone timezone that does not match the entered coordinates will show times in the phone timezone
+- High latitudes can fail for a method on some dates. The screen says so instead of inventing a time
+- Calculation was checked against Adhan’s published fixture, not against a local mosque
+
 
 ## This commit
 
@@ -59,4 +88,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Quran reader, hadith, duas, tasbih, prayer times, notifications, and companion retrieval.
+Quran reader, hadith, duas, tasbih, notifications, and companion retrieval. Prayer times are in progress above.
