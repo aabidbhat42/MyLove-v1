@@ -14,7 +14,7 @@ class AiConsentStoreTest {
     )
 
     @Test
-    fun defaults_areAllOff() {
+    fun defaults_areAllOff() = runBlocking {
         val store = InMemoryAiConsentStore()
         val consent = store.current()
         assertFalse(consent.remoteCallsAllowed)

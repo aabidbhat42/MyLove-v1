@@ -70,14 +70,14 @@ class AiFoundationTest {
     }
 
     @Test
-    fun coordinator_deniesPersonalRequestWithoutConsent() {
+    fun coordinator_deniesPersonalRequestWithoutConsent() = runBlocking {
         val coordinator = AiCoordinator(UnavailableProvider(), InMemoryAiConsentStore())
         val prepared = coordinator.prepare("what is my next period")
         assertTrue(prepared is PreparedRequest.ConsentDenied)
     }
 
     @Test
-    fun coordinator_blocksReligiousRequest() {
+    fun coordinator_blocksReligiousRequest() = runBlocking {
         val store = InMemoryAiConsentStore(AiConsent(remoteCallsAllowed = true))
         val coordinator = AiCoordinator(UnavailableProvider(), store)
         val prepared = coordinator.prepare("explain this hadith")

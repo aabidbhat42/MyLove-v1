@@ -42,7 +42,7 @@ class UserPreferences(private val context: Context) : AiConsentStore {
         )
     }
 
-    override fun current(): AiConsent = kotlinx.coroutines.runBlocking { consent.first() }
+    override suspend fun current(): AiConsent = consent.first()
 
     override suspend fun setRemoteCallsAllowed(enabled: Boolean) = set(AI_REMOTE, enabled)
     override suspend fun setCycleDataAllowed(enabled: Boolean) = set(AI_CYCLE, enabled)

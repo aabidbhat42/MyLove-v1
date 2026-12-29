@@ -8,7 +8,7 @@ class AiCoordinator(
     private val provider: AiProvider,
     private val consentStore: AiConsentStore
 ) {
-    fun prepare(userText: String): PreparedRequest {
+    suspend fun prepare(userText: String): PreparedRequest {
         val decision = IntentRouter.route(userText)
         if (decision.blockReason != null) {
             return PreparedRequest.Blocked(decision)

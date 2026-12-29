@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 interface AiConsentStore {
     val consent: Flow<AiConsent>
-    fun current(): AiConsent
+    suspend fun current(): AiConsent
     suspend fun setRemoteCallsAllowed(enabled: Boolean)
     suspend fun setCycleDataAllowed(enabled: Boolean)
     suspend fun setMoodDataAllowed(enabled: Boolean)
@@ -26,7 +26,7 @@ class InMemoryAiConsentStore(
 ) : AiConsentStore {
     private val state = MutableStateFlow(initial)
     override val consent: Flow<AiConsent> = state.asStateFlow()
-    override fun current(): AiConsent = state.value
+    override suspend fun current(): AiConsent = state.value
 
     override suspend fun setRemoteCallsAllowed(enabled: Boolean) {
         state.value = state.value.copy(remoteCallsAllowed = enabled)
