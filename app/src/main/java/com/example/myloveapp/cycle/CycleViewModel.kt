@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,9 +26,19 @@ class CycleViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CycleUiState())
 
     fun logPeriodStart() {
-        viewModelScope.launch {
-            repository.logPeriodStart()
-        }
+        viewModelScope.launch { repository.logPeriodStart() }
+    }
+
+    fun logPeriodEnd() {
+        viewModelScope.launch { repository.logPeriodEnd() }
+    }
+
+    fun logSymptom(symptom: String) {
+        viewModelScope.launch { repository.logSymptom(LocalDate.now(), symptom) }
+    }
+
+    fun logMood(mood: String) {
+        viewModelScope.launch { repository.logMood(LocalDate.now(), mood) }
     }
 }
 

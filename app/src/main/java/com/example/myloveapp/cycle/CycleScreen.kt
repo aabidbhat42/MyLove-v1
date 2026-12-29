@@ -14,6 +14,9 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
     val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
+    var symptomText by remember { mutableStateOf("") }
+    var moodText by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -38,9 +41,51 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
             Text("Fertile window: ${p.fertileWindowStart?.format(formatter) ?: "—"} – ${p.fertileWindowEnd?.format(formatter) ?: "—"}")
 
             Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = { viewModel.logPeriodStart() }) {
-                Text("Log new period start")
+            Row {
+                Button(onClick = { viewModel.logPeriodStart() }) {
+                    Text("Log start")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = { viewModel.logPeriodEnd() }, enabled = p.isOnPeriod) {
+                    Text("Log end")
+                }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Text("Log symptom", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = symptomText,
+                onValueChange = { symptomText = it },
+                label = { Text("Symptom") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = {
+                    if (symptomText.isNotBlank()) {
+                        viewModel.logSymptom(symptomText.trim())
+                        symptomText = ""
+                    }
+                },
+                modifier = Modifier.padding(top = 8.dp)
+            ) { Text("Save symptom") }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text("Log mood", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = moodText,
+                onValueChange = { moodText = it },
+                label = { Text("Mood") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = {
+                    if (moodText.isNotBlank()) {
+                        viewModel.logMood(moodText.trim())
+                        moodText = ""
+                    }
+                },
+                modifier = Modifier.padding(top = 8.dp)
+            ) { Text("Save mood") }
         }
     }
 }

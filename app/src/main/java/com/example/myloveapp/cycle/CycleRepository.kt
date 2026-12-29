@@ -1,7 +1,11 @@
 package com.example.myloveapp.cycle
 
+import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
+import com.example.myloveapp.data.dao.SymptomDao
+import com.example.myloveapp.data.entity.MoodEntry
 import com.example.myloveapp.data.entity.PeriodEntry
+import com.example.myloveapp.data.entity.SymptomEntry
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import javax.inject.Inject
@@ -9,7 +13,9 @@ import javax.inject.Singleton
 
 @Singleton
 class CycleRepository @Inject constructor(
-    private val periodDao: PeriodDao
+    private val periodDao: PeriodDao,
+    private val symptomDao: SymptomDao,
+    private val moodDao: MoodDao
 ) {
     fun observePeriods(): Flow<List<PeriodEntry>> = periodDao.getAll()
 
@@ -18,9 +24,15 @@ class CycleRepository @Inject constructor(
     }
 
     suspend fun logPeriodEnd(date: LocalDate = LocalDate.now()) {
-        // Simple implementation: update the most recent open period
-        val entries = periodDao.getAll()
-        // Note: In a real implementation we would query the latest open entry.
-        // For Phase 2 foundation we keep the insert path simple.
+        val open = periodDao.getOpenPeriod() ?: return
+        periodDao.update(open.copy(endDate = date))
+    }
+
+    suspend fun logSymptom(date: LocalDate, symptom: String) {
+        symptomDao.insert(SymptomEntry(date = date, symptom = symptom))
+    }
+
+    suspend fun logMood(date: LocalDate, mood: String) {
+        moodDao.insert(MoodEntry(date = date, mood = mood))
     }
 }
