@@ -7,22 +7,20 @@
 - Companion chat UI. Conversation is in memory only
 - Hugging Face Inference Providers client for `meta-llama/Llama-3.2-3B-Instruct`
 - Endpoint: `POST https://router.huggingface.co/v1/chat/completions`
-- English-only is an application rule, not a claim that the model is English-only:
-  - system instruction requires English replies
-  - non-Latin scripts are refused in English before any network call
-  - Companion UI discloses English-only support
-- Token storage:
-  - AES-GCM ciphertext in a private preferences file
-  - key held in Android Keystore
-  - consent flags remain in DataStore
-  - missing, invalid, or unreadable tokens return not-configured and the bad value is cleared
-  - no token in source, Git, APK, logs, or test fixtures
-- Unit tests for language restriction, token encryption, missing/corrupt token, provider errors, and consent denial
+- English-only is an application rule, not a claim that the model is English-only
+- Language identification before any remote request:
+  - Library: Lingua 1.2.2, Apache-2.0, offline, low-accuracy mode, restricted to English, Hindi, Urdu, and Arabic
+  - English confidence threshold: 0.80
+  - Mixed-language threshold: any other language at 0.20 or above is rejected
+  - Non-Latin scripts are rejected immediately
+  - Roman Urdu and Roman Hindi are rejected by a secondary romanized-token signal, because Lingua models are trained on native scripts
+  - Uncertain or failed detection does not send the message and asks the user to rephrase in English
+- Token storage remains Android Keystore-backed AES-GCM. Consent stays in DataStore
 
 ## Limitations
 - Conversation is not persisted
 - Streaming is not implemented
-- Latin-script non-English text is not reliably detected; script-based checks cover Arabic, Urdu, Hindi, and other non-Latin scripts
+- Romanized detection is a supplement to Lingua, not a full romanized language model. Unusual romanizations can be missed or, rarely, a normal English sentence with those tokens can be rejected
 - On-device inference is not implemented and is not claimed
 
 ## Not yet implemented
