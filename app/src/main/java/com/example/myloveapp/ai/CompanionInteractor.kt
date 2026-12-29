@@ -26,12 +26,13 @@ data class CompanionState(
 /**
  * Conversation rules. Never invents a model answer.
  * Cycle status comes from the deterministic reader. Religious content is blocked.
- * Data changes wait for confirmation. Non-English input is refused in English.
+ * Data changes wait for confirmation. Non-English and uncertain input never reach the provider.
  */
 class CompanionInteractor(
     private val coordinator: AiCoordinator,
     private val cycleStatus: suspend () -> String,
     private val logSymptom: suspend (String) -> Unit,
+    private val languagePolicy: LanguagePolicy,
     private val ids: AtomicLong = AtomicLong(1)
 ) {
     suspend fun send(state: CompanionState, text: String): CompanionState {
@@ -46,10 +47,11 @@ class CompanionInteractor(
             pendingConfirmation = null
         )
 
-        if (!LanguagePolicy.isAllowedEnglish(trimmed)) {
+        val decision = languagePolicy.decide(trimmed)
+        if (decision != LanguageDecision.ALLOW) {
             return withUser.copy(
                 isLoading = false,
-                messages = withUser.messages + companion(LanguagePolicy.ENGLISH_ONLY_MESSAGE)
+                messages = withUser.messages + companion(languagePolicy.message(decision))
             )
         }
 

@@ -9,6 +9,9 @@ import com.example.myloveapp.ai.AndroidKeystoreTokenCipher
 import com.example.myloveapp.ai.EncryptedAiTokenStore
 import com.example.myloveapp.ai.HttpUrlConnectionTransport
 import com.example.myloveapp.ai.HuggingFaceProvider
+import com.example.myloveapp.ai.LanguageIdentifier
+import com.example.myloveapp.ai.LanguagePolicy
+import com.example.myloveapp.ai.LinguaLanguageIdentifier
 import com.example.myloveapp.ai.SharedPrefsCiphertextStore
 import com.example.myloveapp.ai.TokenCipher
 import dagger.Module
@@ -31,6 +34,14 @@ object AiModule {
         cipher: TokenCipher,
         @ApplicationContext context: Context
     ): AiTokenStore = EncryptedAiTokenStore(cipher, SharedPrefsCiphertextStore(context))
+
+    @Provides
+    @Singleton
+    fun provideLanguageIdentifier(): LanguageIdentifier = LinguaLanguageIdentifier()
+
+    @Provides
+    @Singleton
+    fun provideLanguagePolicy(identifier: LanguageIdentifier): LanguagePolicy = LanguagePolicy(identifier)
 
     @Provides
     @Singleton

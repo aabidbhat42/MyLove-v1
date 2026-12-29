@@ -18,13 +18,15 @@ import javax.inject.Inject
 @HiltViewModel
 class CompanionViewModel @Inject constructor(
     coordinator: AiCoordinator,
-    private val cycleRepository: CycleRepository
+    private val cycleRepository: CycleRepository,
+    languagePolicy: LanguagePolicy
 ) : ViewModel() {
 
     private val interactor = CompanionInteractor(
         coordinator = coordinator,
         cycleStatus = { describeCycle() },
-        logSymptom = { text -> cycleRepository.logSymptom(java.time.LocalDate.now(), text, 3) }
+        logSymptom = { text -> cycleRepository.logSymptom(java.time.LocalDate.now(), text, 3) },
+        languagePolicy = languagePolicy
     )
 
     private val _state = MutableStateFlow(CompanionState())
