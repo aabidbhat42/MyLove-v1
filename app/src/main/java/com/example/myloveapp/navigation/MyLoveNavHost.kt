@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.myloveapp.home.HomeScreen
 import com.example.myloveapp.settings.SettingsScreen
 
 sealed class Screen(val route: String, val title: String) {
@@ -41,7 +42,7 @@ fun MyLoveNavHost() {
             startDestination = Screen.Home.route,
             modifier = Modifier.padding(padding)
         ) {
-            composable(Screen.Home.route) { Text("Home — Phase 1 foundation") }
+            composable(Screen.Home.route) { HomeScreen() }
             composable(Screen.Islam.route) { Text("Islam") }
             composable(Screen.Cycle.route) { Text("Cycle") }
             composable(Screen.Memories.route) { Text("Memories") }
