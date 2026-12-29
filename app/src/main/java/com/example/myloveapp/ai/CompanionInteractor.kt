@@ -47,6 +47,11 @@ class CompanionInteractor(
         }
     }
 
+    /** Used only after the transcript table has been emptied. */
+    fun resetIds() {
+        ids.set(1L)
+    }
+
     suspend fun send(
         state: CompanionState,
         text: String,

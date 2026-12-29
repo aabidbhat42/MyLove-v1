@@ -23,6 +23,7 @@ private val suggestions = listOf(
 fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     var input by remember { mutableStateOf("") }
+    var confirmClear by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val lastText = state.messages.lastOrNull()?.text
 
@@ -30,6 +31,29 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
         if (state.messages.isNotEmpty()) {
             listState.animateScrollToItem(state.messages.lastIndex)
         }
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Clear conversation?") },
+            text = {
+                Text(
+                    "This deletes the companion transcript on this device. Periods, moods, symptoms, sleep, memories, and special dates are not changed."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmClear = false
+                        viewModel.onClearDialogResult(true)
+                    }
+                ) { Text("Clear conversation") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
+            }
+        )
     }
 
     Scaffold(
@@ -117,6 +141,11 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
+                TextButton(
+                    onClick = { confirmClear = true },
+                    enabled = state.historyReady,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                ) { Text("Clear conversation") }
                 Text(
                     "Saved on this device. English only. Earlier messages are not sent to the model.",
                     style = MaterialTheme.typography.labelMedium,
@@ -138,6 +167,15 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                                 "Model not connected. Settings can enable remote AI later. No personal data was sent.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    state.error?.let { message ->
+                        item {
+                            Text(
+                                message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     }

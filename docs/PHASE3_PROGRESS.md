@@ -23,17 +23,24 @@
   - Restored when the companion screen opens. New ids continue after the highest saved id
   - Blank in-progress placeholders are not stored
   - The model request is unchanged: only the current user message is sent. Saved turns are not replayed to Hugging Face
+- Clear conversation:
+  - A Clear conversation action on the companion screen asks for confirmation first
+  - Confirming deletes rows from `companion_messages` only
+  - Period, mood, symptom, sleep, memory, and special-date records are not part of that delete
+  - The visible transcript is emptied only after the delete succeeds, and the next message id starts again at 1
+  - Cancelling the dialog does not delete anything
+  - A failed delete leaves the transcript on screen and does not reset message ids
+  - Credentials, encrypted token storage, and AI consent are not modified
 
 ## Limitations
 - A turn that is still streaming is saved when that turn finishes or is stopped. Killing the app mid-token can drop that unfinished turn
 - Romanized detection is a supplement to Lingua. Unusual romanizations can be missed
 - On-device inference is not implemented and is not claimed
 - A stream that ends without `[DONE]` is an error, even if some text arrived
-- There is no button to delete the transcript
 
 ## Not yet implemented
 - Verified Quran/Hadith retrieval
 - On-device inference
 
 ## Notes
-Phase 1 and Phase 2 behaviour is unchanged. The version 2 migration only adds a table. No credentials are embedded. Streaming tests use mocked SSE. No real token is used in CI. Transcript persistence compiled and its unit tests passed in CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52592682910 on `7778f9d44dce5aeb94727a9545fed02d6d8f75e1` (debug APK, unit tests, lint step). The migration itself was not executed on a device or emulator.
+Phase 1 and Phase 2 behaviour is unchanged. The version 2 migration only adds a table. No credentials are embedded. Streaming tests use mocked SSE. No real token is used in CI. Transcript persistence compiled and its unit tests passed in CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52592682910 on `7778f9d44dce5aeb94727a9545fed02d6d8f75e1` (debug APK, unit tests, lint step). The migration itself was not executed on a device or emulator. Clear-conversation unit tests cover a full delete, cancelling the dialog, leaving unrelated rows untouched, saving a new message afterwards, and a failed delete. CI for this clear action has not been recorded yet.

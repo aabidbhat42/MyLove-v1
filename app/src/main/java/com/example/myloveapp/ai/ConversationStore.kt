@@ -10,6 +10,7 @@ import com.example.myloveapp.data.entity.CompanionMessageEntity
 interface ConversationStore {
     suspend fun load(): List<ConversationMessage>
     suspend fun replace(messages: List<ConversationMessage>)
+    suspend fun clear()
 }
 
 class InMemoryConversationStore : ConversationStore {
@@ -20,6 +21,10 @@ class InMemoryConversationStore : ConversationStore {
     override suspend fun replace(messages: List<ConversationMessage>) {
         saved.clear()
         saved.addAll(messages.filter { it.text.isNotBlank() || it.interrupted })
+    }
+
+    override suspend fun clear() {
+        saved.clear()
     }
 }
 
@@ -53,5 +58,9 @@ class RoomConversationStore(
                 )
             }
         dao.replaceAll(rows)
+    }
+
+    override suspend fun clear() {
+        dao.deleteAll()
     }
 }

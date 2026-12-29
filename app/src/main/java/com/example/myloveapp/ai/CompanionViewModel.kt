@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicInteger
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import javax.inject.Inject
@@ -35,6 +38,8 @@ class CompanionViewModel @Inject constructor(
     val state: StateFlow<CompanionState> = _state.asStateFlow()
 
     private val historyReady = CompletableDeferred<Unit>()
+    private val transcriptLock = Mutex()
+    private val clearGeneration = AtomicInteger(0)
     private var requestJob: Job? = null
 
     init {
@@ -56,41 +61,76 @@ class CompanionViewModel @Inject constructor(
         if (_state.value.isLoading) return
         requestJob = viewModelScope.launch {
             historyReady.await()
-            if (_state.value.isLoading) return@launch
-            _state.value = interactor.send(_state.value, text) { partial ->
-                _state.value = partial
+            val generation = clearGeneration.get()
+            if (_state.value.isLoading || generation != clearGeneration.get()) return@launch
+            val result = interactor.send(_state.value, text) { partial ->
+                if (generation == clearGeneration.get()) _state.value = partial
             }
-            persist()
+            if (generation != clearGeneration.get()) return@launch
+            _state.value = result
+            persist(generation)
         }
     }
 
     fun confirm() {
         viewModelScope.launch {
             historyReady.await()
-            _state.value = interactor.confirm(_state.value)
-            persist()
+            val generation = clearGeneration.get()
+            val result = interactor.confirm(_state.value)
+            if (generation != clearGeneration.get()) return@launch
+            _state.value = result
+            persist(generation)
         }
     }
 
     fun decline() {
         viewModelScope.launch {
             historyReady.await()
-            _state.value = interactor.decline(_state.value)
-            persist()
+            val generation = clearGeneration.get()
+            val result = interactor.decline(_state.value)
+            if (generation != clearGeneration.get()) return@launch
+            _state.value = result
+            persist(generation)
         }
     }
 
     fun cancel() {
         requestJob?.cancel()
+        val generation = clearGeneration.get()
         _state.value = interactor.cancel(_state.value)
         viewModelScope.launch {
             historyReady.await()
-            persist()
+            if (generation != clearGeneration.get()) return@launch
+            persist(generation)
         }
     }
 
-    private suspend fun persist() {
-        runCatching { conversationStore.replace(_state.value.messages) }
+    fun onClearDialogResult(confirmed: Boolean) {
+        if (!confirmed) return
+        viewModelScope.launch {
+            historyReady.await()
+            clearGeneration.incrementAndGet()
+            requestJob?.cancel()
+            requestJob = null
+            transcriptLock.withLock {
+                val next = clearCompanionTranscript(
+                    store = conversationStore,
+                    state = _state.value,
+                    resetIds = interactor::resetIds
+                )
+                _state.value = next
+                if (next.messages.isNotEmpty()) {
+                    runCatching { conversationStore.replace(next.messages) }
+                }
+            }
+        }
+    }
+
+    private suspend fun persist(generation: Int) {
+        transcriptLock.withLock {
+            if (generation != clearGeneration.get()) return@withLock
+            runCatching { conversationStore.replace(_state.value.messages) }
+        }
     }
 
     private suspend fun describeCycle(): String {
