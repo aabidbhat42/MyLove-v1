@@ -8,6 +8,10 @@ import org.junit.Test
 
 class CompanionInteractorTest {
 
+    private val english = LanguagePolicy(object : LanguageIdentifier {
+        override fun identify(text: String) = Identification("ENGLISH", 1.0, 0.0)
+    })
+
     private fun interactor(
         consent: AiConsent = AiConsent(),
         logged: MutableList<String> = mutableListOf()
@@ -15,7 +19,8 @@ class CompanionInteractorTest {
         return CompanionInteractor(
             coordinator = AiCoordinator(UnavailableProvider(), InMemoryAiConsentStore(consent)),
             cycleStatus = { "Cycle day 12. From the cycle engine." },
-            logSymptom = { logged += it }
+            logSymptom = { logged += it },
+            languagePolicy = english
         )
     }
 
