@@ -7,7 +7,8 @@ enum class MessageAuthor { USER, COMPANION }
 data class ConversationMessage(
     val id: Long,
     val author: MessageAuthor,
-    val text: String
+    val text: String,
+    val interrupted: Boolean = false
 )
 
 data class PendingConfirmation(
@@ -35,7 +36,11 @@ class CompanionInteractor(
     private val languagePolicy: LanguagePolicy,
     private val ids: AtomicLong = AtomicLong(1)
 ) {
-    suspend fun send(state: CompanionState, text: String): CompanionState {
+    suspend fun send(
+        state: CompanionState,
+        text: String,
+        onUpdate: suspend (CompanionState) -> Unit = {}
+    ): CompanionState {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || state.isLoading) return state
 
@@ -66,7 +71,7 @@ class CompanionInteractor(
                     "I cannot send that. Remote AI or the required data permission is off. You can change this in Settings."
                 )
             )
-            is PreparedRequest.Ready -> handleReady(withUser, prepared)
+            is PreparedRequest.Ready -> handleReady(withUser, prepared, onUpdate)
         }
     }
 
@@ -90,13 +95,23 @@ class CompanionInteractor(
 
     fun cancel(state: CompanionState): CompanionState {
         if (!state.isLoading) return state
-        return state.copy(
-            isLoading = false,
-            messages = state.messages + companion("Stopped.")
-        )
+        val last = state.messages.lastOrNull()
+        val messages = if (last?.author == MessageAuthor.COMPANION) {
+            state.messages.dropLast(1) + last.copy(
+                interrupted = true,
+                text = last.text.ifBlank { "Stopped." }
+            )
+        } else {
+            state.messages + companion("Stopped.", interrupted = true)
+        }
+        return state.copy(isLoading = false, messages = messages)
     }
 
-    private suspend fun handleReady(state: CompanionState, prepared: PreparedRequest.Ready): CompanionState {
+    private suspend fun handleReady(
+        state: CompanionState,
+        prepared: PreparedRequest.Ready,
+        onUpdate: suspend (CompanionState) -> Unit
+    ): CompanionState {
         return when (prepared.decision.intent) {
             Intent.CYCLE_STATUS -> state.copy(
                 isLoading = false,
@@ -113,40 +128,71 @@ class CompanionInteractor(
                 isLoading = false,
                 messages = state.messages + companion(prepared.decision.blockReason ?: "Religious content is not generated here.")
             )
-            Intent.GENERAL -> when (val result = coordinator.execute(prepared)) {
-                is AiResult.Success -> state.copy(
-                    isLoading = false,
-                    messages = state.messages + companion(result.content)
-                )
-                is AiResult.Failure -> failureState(state, result.error)
-            }
+            Intent.GENERAL -> streamGeneral(state, prepared, onUpdate)
         }
     }
+
+    private suspend fun streamGeneral(
+        state: CompanionState,
+        prepared: PreparedRequest.Ready,
+        onUpdate: suspend (CompanionState) -> Unit
+    ): CompanionState {
+        val id = ids.getAndIncrement()
+        var current = state.copy(messages = state.messages + ConversationMessage(id, MessageAuthor.COMPANION, ""))
+        onUpdate(current)
+        var accumulated = ""
+        coordinator.provider.stream(prepared.request) { event ->
+            current = when (event) {
+                is StreamEvent.Token -> {
+                    accumulated += event.text
+                    current.withText(id, accumulated)
+                }
+                is StreamEvent.Done -> {
+                    if (accumulated.isBlank()) failureState(current, AiError.Provider("Empty response."))
+                    else current.copy(isLoading = false)
+                }
+                is StreamEvent.Error -> {
+                    if (accumulated.isBlank()) failureState(current, AiError.Provider(event.message))
+                    else current.copy(isLoading = false, error = event.message).withText(id, accumulated, interrupted = true)
+                }
+            }
+            onUpdate(current)
+        }
+        return current
+    }
+
+    private fun CompanionState.withText(id: Long, text: String, interrupted: Boolean = false) = copy(
+        messages = messages.map { if (it.id == id) it.copy(text = text, interrupted = interrupted) else it }
+    )
 
     private fun failureState(state: CompanionState, error: AiError): CompanionState {
         return when (error) {
             AiError.NotConfigured -> state.copy(
                 isLoading = false,
                 providerUnavailable = true,
-                messages = state.messages + companion(
-                    "The companion model is not connected yet. No remote request was sent."
-                )
+                messages = dropBlankTail(state) + companion("The companion model is not connected yet. No remote request was sent.")
             )
             AiError.ConsentRequired -> state.copy(
                 isLoading = false,
-                messages = state.messages + companion("Consent is required before any personal data can be sent.")
+                messages = dropBlankTail(state) + companion("Consent is required before any personal data can be sent.")
             )
             is AiError.Provider -> state.copy(
                 isLoading = false,
                 error = error.message,
-                messages = state.messages + companion(error.message)
+                messages = dropBlankTail(state) + companion(error.message)
             )
             is AiError.Cancelled -> state.copy(
                 isLoading = false,
-                messages = state.messages + companion("Stopped.")
+                messages = dropBlankTail(state) + companion("Stopped.")
             )
         }
     }
 
-    private fun companion(text: String) = ConversationMessage(ids.getAndIncrement(), MessageAuthor.COMPANION, text)
+    private fun dropBlankTail(state: CompanionState): List<ConversationMessage> {
+        val last = state.messages.lastOrNull()
+        return if (last?.author == MessageAuthor.COMPANION && last.text.isBlank()) state.messages.dropLast(1) else state.messages
+    }
+
+    private fun companion(text: String, interrupted: Boolean = false) =
+        ConversationMessage(ids.getAndIncrement(), MessageAuthor.COMPANION, text, interrupted)
 }
