@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.myloveapp.settings.SettingsScreen
 
 sealed class Screen(val route: String, val title: String) {
     object Home : Screen("home", "Home")
@@ -26,7 +27,7 @@ fun MyLoveNavHost() {
             NavigationBar {
                 screens.forEach { screen ->
                     NavigationBarItem(
-                        selected = false, // TODO: track current
+                        selected = false, // TODO: track current destination
                         onClick = { navController.navigate(screen.route) },
                         icon = { /* icon */ },
                         label = { Text(screen.title) }
@@ -44,7 +45,7 @@ fun MyLoveNavHost() {
             composable(Screen.Islam.route) { Text("Islam") }
             composable(Screen.Cycle.route) { Text("Cycle") }
             composable(Screen.Memories.route) { Text("Memories") }
-            composable(Screen.Settings.route) { Text("Settings") }
+            composable(Screen.Settings.route) { SettingsScreen() }
         }
     }
 }
