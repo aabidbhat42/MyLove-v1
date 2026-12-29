@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times implemented. Quran, Hadith, duas, Tasbih, and AI retrieval are not.**
+**Status: prayer times and Tasbih are implemented. Quran, Hadith, duas, and AI retrieval are not.**
 
 ## Prayer times
 
@@ -13,12 +13,24 @@
 - Missing location, invalid coordinates, and a calculation that cannot produce all six times are shown as errors. No place is invented.
 - Unit tests cover the Adhan North America / Hanafi fixture for Raleigh on 12 July 2015, the Hanafi versus Shafi'i Asr gap, preference defaults and persistence, and invalid or missing locations.
 
+## Tasbih
+
+- The Islam tab has a Prayer / Tasbih switch. Prayer calculation is unchanged.
+- Tap the counter to add one. The count is large and sits in the lower part of the screen.
+- Targets are 33, 99, 100, or a custom number from 1 to 10000. Reaching the target shows a notice and does not reset the count.
+- Undo removes only the latest tap. Reset asks first, closes that round, and starts again at zero. Closed rounds stay stored.
+- Vibration is off until the user turns it on. It fires only after a tap is saved, not when the screen redraws.
+- Presets: SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, La ilaha illallah, and a short salawat (Allahumma salli ala Muhammad). Arabic, transliteration, and a plain English meaning are stored. No Quran or Hadith reference is attached.
+- Custom dhikr can add an optional Arabic line, transliteration, and English meaning.
+- Room is version 3. `MIGRATION_2_3` creates `tasbih_dhikr`, `tasbih_session`, and `tasbih_daily`. It does not change period, mood, symptom, sleep, memory, special-date, or companion tables. Destructive migration is still off.
+- Daily totals are kept per dhikr and for the day. Reopening loads the open session and its count.
+- The last selected dhikr and the vibration switch are in the existing DataStore.
+
 ## Still not implemented
 
 - Quran text, search, bookmarks, and audio
 - Hadith
 - Duas and adhkar
-- Tasbih
 - Prayer notifications
 - Companion retrieval of religious sources
 
@@ -90,4 +102,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Quran reader, hadith, duas, tasbih, notifications, and companion retrieval. Prayer times are in progress above.
+Quran reader, hadith, duas, notifications, and companion retrieval.

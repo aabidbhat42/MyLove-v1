@@ -1,7 +1,7 @@
 # Database Migration Strategy
 
 ## Current state
-- Database version: 2
+- Database version: 3
 - `exportSchema = true` on `AppDatabase`
 - No destructive migration is enabled
 
@@ -35,3 +35,10 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
   - Columns: id (primary key, assigned by the app), author, text, interrupted, createdAt
   - Migration `MIGRATION_1_2` creates the table only. Existing rows in other tables are not changed.
   - No destructive migration.
+
+
+- v3: Added Tasbih tables.
+  - `tasbih_dhikr`: label, optional Arabic, transliteration, meaning, target, preset key
+  - `tasbih_session`: open or closed round, count, target, start, target-reached time, end time
+  - `tasbih_daily`: day and dhikr totals
+  - Migration `MIGRATION_2_3` creates only those tables. Other tables are not read or changed.

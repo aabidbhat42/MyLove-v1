@@ -35,6 +35,8 @@ class UserPreferences(
     private val prayerUseLocation = booleanPreferencesKey("prayer_use_device_location")
     private val prayerLatitude = stringPreferencesKey("prayer_manual_latitude")
     private val prayerLongitude = stringPreferencesKey("prayer_manual_longitude")
+    private val tasbihVibrationKey = booleanPreferencesKey("tasbih_vibration")
+    private val tasbihSelectedKey = stringPreferencesKey("tasbih_selected_dhikr")
 
     val onboardingCompleted: Flow<Boolean> = dataStore.data
         .map { prefs -> prefs[onboardingCompletedKey] ?: false }
@@ -90,6 +92,20 @@ class UserPreferences(
             prefs[prayerLatitude] = latitude.trim()
             prefs[prayerLongitude] = longitude.trim()
         }
+    }
+
+    val tasbihVibration: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[tasbihVibrationKey] ?: false
+    }
+
+    val tasbihSelectedId: Flow<Long?> = dataStore.data.map { prefs ->
+        prefs[tasbihSelectedKey]?.toLongOrNull()
+    }
+
+    suspend fun setTasbihVibration(enabled: Boolean) = set(tasbihVibrationKey, enabled)
+
+    suspend fun setTasbihSelectedId(id: Long) {
+        dataStore.edit { prefs -> prefs[tasbihSelectedKey] = id.toString() }
     }
 
     private suspend fun set(key: Preferences.Key<Boolean>, enabled: Boolean) {

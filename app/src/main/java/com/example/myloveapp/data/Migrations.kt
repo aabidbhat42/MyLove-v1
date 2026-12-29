@@ -19,3 +19,47 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+
+val TASBIH_MIGRATION_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `tasbih_dhikr` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `label` TEXT NOT NULL,
+        `arabic` TEXT,
+        `transliteration` TEXT,
+        `meaning` TEXT,
+        `targetCount` INTEGER NOT NULL,
+        `presetKey` TEXT,
+        `createdAt` INTEGER NOT NULL,
+        `sortOrder` INTEGER NOT NULL
+    )
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS `tasbih_session` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `dhikrId` INTEGER NOT NULL,
+        `count` INTEGER NOT NULL,
+        `targetCount` INTEGER NOT NULL,
+        `startedAt` INTEGER NOT NULL,
+        `targetReachedAt` INTEGER,
+        `endedAt` INTEGER,
+        `updatedAt` INTEGER NOT NULL,
+        `lastIncrementAt` INTEGER
+    )
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS `tasbih_daily` (
+        `day` TEXT NOT NULL,
+        `dhikrId` INTEGER NOT NULL,
+        `total` INTEGER NOT NULL,
+        PRIMARY KEY(`day`, `dhikrId`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        TASBIH_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

@@ -2,7 +2,9 @@ package com.example.myloveapp.di
 
 import android.content.Context
 import com.example.myloveapp.islam.AndroidDeviceLocationReader
+import com.example.myloveapp.islam.AndroidTasbihFeedback
 import com.example.myloveapp.islam.DeviceLocationReader
+import com.example.myloveapp.islam.TasbihFeedback
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,5 +19,11 @@ object PrayerModule {
     @Singleton
     fun provideDeviceLocationReader(@ApplicationContext context: Context): DeviceLocationReader {
         return AndroidDeviceLocationReader(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTasbihFeedback(@ApplicationContext context: Context): TasbihFeedback {
+        return AndroidTasbihFeedback(context)
     }
 }
