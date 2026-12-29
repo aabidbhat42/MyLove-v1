@@ -28,7 +28,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             "mylove.db"
         )
-            .fallbackToDestructiveMigration()
+            // No fallbackToDestructiveMigration.
+            // Future schema changes must ship an explicit Migration and be added here.
             .build()
     }
 
