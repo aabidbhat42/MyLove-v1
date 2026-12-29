@@ -2,11 +2,14 @@ package com.example.myloveapp.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myloveapp.ai.PersonalDataKind
@@ -14,6 +17,8 @@ import com.example.myloveapp.ai.PersonalDataKind
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val consent by viewModel.consent.collectAsState()
+    val hasToken by viewModel.hasToken.collectAsState()
+    var tokenInput by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -38,13 +43,13 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 Text("AI consent", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Remote AI is off by default. Personal cycle, mood, sleep, and memory data are never sent unless you enable both remote AI and that category.",
+                    "Remote AI is off by default. Prompts go to Hugging Face Inference Providers only after you allow remote AI and save a token on this device. Cycle, mood, sleep, and memory data are not sent unless you also enable that category.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 ConsentToggle(
                     title = "Allow remote AI requests",
-                    body = "Enables sending prompts to a remote provider. No personal data is included unless a category below is also enabled.",
+                    body = "Enables sending prompts to Hugging Face. No personal data is included unless a category below is also enabled.",
                     checked = consent.remoteCallsAllowed,
                     onCheckedChange = viewModel::setRemoteCallsAllowed
                 )
@@ -76,6 +81,26 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     onCheckedChange = viewModel::setMemoryDataAllowed,
                     enabled = consent.remoteCallsAllowed
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    if (hasToken) "A token is saved on this device." else "No token saved.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it },
+                    label = { Text("Hugging Face token") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        viewModel.saveToken(tokenInput)
+                        tokenInput = ""
+                    }, enabled = tokenInput.isNotBlank()) { Text("Save token") }
+                    TextButton(onClick = viewModel::clearToken, enabled = hasToken) { Text("Clear") }
+                }
             }
         }
 
