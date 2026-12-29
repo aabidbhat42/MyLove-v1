@@ -11,13 +11,14 @@
 - Hilt DatabaseModule
 - GitHub Actions CI workflow (updated to use gradle/actions/setup-gradle so it no longer depends on the local wrapper)
 - Settings screen foundation (profile, privacy, AI, theme sections)
+- Basic DAOs (PeriodDao, SymptomDao, MoodDao) wired into AppDatabase
+- HomeScreen placeholder with greeting and overview structure
 
 ## Remaining for Phase 1
 - Proper Gradle wrapper files (generate via Android Studio or `gradle wrapper` once the project is open)
 - Full design system (typography, spacing, reusable components)
 - Onboarding shell
 - Empty / loading / error state patterns
-- Basic DAOs for the entities
 - Proper navigation state tracking
 
 ## Known CI note
