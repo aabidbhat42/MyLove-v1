@@ -14,12 +14,12 @@
 - Basic DAOs (PeriodDao, SymptomDao, MoodDao) wired into AppDatabase
 - HomeScreen placeholder with greeting and overview structure
 - Onboarding screen (simple welcome + get started)
+- Reusable state components: LoadingState, EmptyState, ErrorState
 
 ## Remaining for Phase 1
 - Proper Gradle wrapper files (generate via Android Studio or `gradle wrapper` once the project is open)
-- Reusable UI components (buttons, cards, sheets, empty/loading/error states)
 - Persist onboarding completion (DataStore)
-- Empty / loading / error state patterns
+- Additional reusable components (cards, sheets, buttons)
 
 ## Known CI note
 Previous runs failed because `gradlew` was missing. The workflow has been updated. New runs should succeed if the Gradle files are valid.
