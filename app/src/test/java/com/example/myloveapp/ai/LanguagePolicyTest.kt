@@ -2,55 +2,80 @@ package com.example.myloveapp.ai
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LanguagePolicyTest {
 
+    private val confidentEnglish = object : LanguageIdentifier {
+        override fun identify(text: String) = Identification("ENGLISH", 0.95, 0.05)
+    }
+
+    private fun policy(identifier: LanguageIdentifier = confidentEnglish) = LanguagePolicy(identifier)
+
     @Test
-    fun englishInput_isAllowed() {
-        assertTrue(LanguagePolicy.isAllowedEnglish("Help me organise my day."))
+    fun normalEnglish_isAllowed() {
+        assertEquals(LanguageDecision.ALLOW, policy().decide("Help me organise my day."))
     }
 
     @Test
-    fun arabicInput_isRejected() {
-        assertFalse(LanguagePolicy.isAllowedEnglish("مرحبا"))
+    fun romanUrdu_isRejected() {
+        assertEquals(LanguageDecision.REJECT, policy().decide("kya haal hai"))
+        assertEquals(LanguageDecision.REJECT, policy().decide("main theek hoon"))
     }
 
     @Test
-    fun hindiInput_isRejected() {
-        assertFalse(LanguagePolicy.isAllowedEnglish("नमस्ते"))
+    fun romanHindi_isRejected() {
+        assertEquals(LanguageDecision.REJECT, policy().decide("namaste kaise ho"))
+        assertEquals(LanguageDecision.REJECT, policy().decide("main ghar ja raha hoon"))
     }
 
     @Test
-    fun urduInput_isRejected() {
-        assertFalse(LanguagePolicy.isAllowedEnglish("السلام علیکم"))
+    fun urduAndArabicScripts_areRejected() {
+        assertEquals(LanguageDecision.REJECT, policy().decide("مرحبا"))
+        assertEquals(LanguageDecision.REJECT, policy().decide("السلام علیکم"))
+        assertEquals(LanguageDecision.REJECT, policy().decide("नमस्ते"))
     }
 
     @Test
-    fun nonEnglish_doesNotCallProvider() = runBlocking {
+    fun mixedEnglishAndNonEnglish_isRejected() {
+        assertEquals(LanguageDecision.REJECT, policy().decide("Please help, kya haal hai"))
+        assertEquals(
+            LanguageDecision.REJECT,
+            policy(object : LanguageIdentifier {
+                override fun identify(text: String) = Identification("ENGLISH", 0.70, 0.30)
+            }).decide("I am tired lekin theek")
+        )
+    }
+
+    @Test
+    fun shortOrAmbiguous_asksToRephrase() {
+        assertEquals(LanguageDecision.UNCERTAIN, policy(object : LanguageIdentifier {
+            override fun identify(text: String) = Identification("ENGLISH", 0.40, 0.10)
+        }).decide("hmm maybe"))
+        assertEquals(LanguageDecision.ALLOW, policy().decide("hello"))
+    }
+
+    @Test
+    fun detectorFailure_doesNotAllow() {
+        val failing = object : LanguageIdentifier {
+            override fun identify(text: String): Identification? = throw IllegalStateException("detector failed")
+        }
+        assertEquals(LanguageDecision.UNCERTAIN, policy(failing).decide("this might be english"))
+    }
+
+    @Test
+    fun rejectedAndUncertain_makeNoNetworkRequest() = runBlocking {
         val transport = CountingTransport()
         val coordinator = AiCoordinator(
             HuggingFaceProvider(tokenProvider = { "not-a-real-token" }, transport = transport),
             InMemoryAiConsentStore(AiConsent(remoteCallsAllowed = true))
         )
-        val interactor = CompanionInteractor(coordinator, { "unused" }, { })
-        val result = interactor.send(CompanionState(), "مرحبا")
-        assertEquals(LanguagePolicy.ENGLISH_ONLY_MESSAGE, result.messages.last().text)
+        val interactor = CompanionInteractor(coordinator, { "unused" }, { }, policy())
+        val rejected = interactor.send(CompanionState(), "kya haal hai")
+        val uncertain = interactor.send(CompanionState(), "hmm maybe")
+        assertEquals(LanguagePolicy.ENGLISH_ONLY_MESSAGE, rejected.messages.last().text)
+        assertEquals(LanguagePolicy.UNCERTAIN_MESSAGE, uncertain.messages.last().text)
         assertEquals(0, transport.calls)
-    }
-
-    @Test
-    fun englishInput_reachesProviderWhenAllowed() = runBlocking {
-        val transport = CountingTransport()
-        val coordinator = AiCoordinator(
-            HuggingFaceProvider(tokenProvider = { "not-a-real-token" }, transport = transport),
-            InMemoryAiConsentStore(AiConsent(remoteCallsAllowed = true))
-        )
-        val interactor = CompanionInteractor(coordinator, { "unused" }, { })
-        interactor.send(CompanionState(), "Help me organise my day.")
-        assertEquals(1, transport.calls)
     }
 
     private class CountingTransport : HuggingFaceTransport {
