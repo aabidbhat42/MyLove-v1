@@ -141,7 +141,7 @@ class CompanionInteractor(
         var current = state.copy(messages = state.messages + ConversationMessage(id, MessageAuthor.COMPANION, ""))
         onUpdate(current)
         var accumulated = ""
-        coordinator.provider.stream(prepared.request) { event ->
+        coordinator.stream(prepared) { event ->
             current = when (event) {
                 is StreamEvent.Token -> {
                     accumulated += event.text
