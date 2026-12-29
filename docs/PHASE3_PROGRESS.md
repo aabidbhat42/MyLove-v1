@@ -13,18 +13,32 @@
 - Settings screen with disclosures and toggles. Category toggles are disabled until remote AI is enabled
 - Intent router (deterministic cycle tool, confirmation for symptom log, religious content blocked)
 - `UnavailableProvider` / `HuggingFaceProvider` return not-configured or not-implemented. No fake responses
-- Unit tests for consent defaults, independent categories, remote disabled, immediate permission changes, routing, and coordinator
+- Companion chat UI:
+  - Material 3 conversation layout with distinct user and companion messages
+  - Input and send, empty state, suggested prompts
+  - Loading indicator with stop, error and unavailable-provider states
+  - Scrollable history, keyboard padding, light and dark theme via Material 3
+  - Opened from Home. The five bottom-navigation destinations are unchanged
+- Conversation is in memory only. `CompanionInteractor` reuses `AiCoordinator`, consent, and routing
+- Cycle questions are answered by `CycleEngine` when consent allows. They are never calculated by an LLM
+- Symptom logging waits for explicit confirmation before writing
+- Religious questions show the verified-source limitation. No verse or Hadith is invented
+- Duplicate sends are ignored while a request is in progress. Cancel stops the in-flight job
+- Unit tests for empty state, user message, unavailable provider, cycle engine path, consent denial, religious block, confirmation, duplicate send, and cancel
+
+## Chat UI and the model
+The chat UI is **not** connected to a real model. General messages receive an honest not-connected state. No simulated AI success is returned.
 
 ## Limitations
-- DataStore persistence is covered by the mapper (missing keys = off) and an in-memory store that matches the same contract. Instrumented DataStore tests are not in this increment
-- No real Hugging Face network client
-- No chat UI
-- On-device inference is not implemented and is not claimed
+- Conversation is not persisted
+- No Hugging Face network client, token management, streaming, or on-device inference
+- DataStore persistence is covered by the mapper and an in-memory store. Instrumented DataStore tests are not in this increment
+- Suggested prompts that are not cycle questions currently end in the unavailable-provider state
 
 ## Not yet implemented
 - Hugging Face Inference client (user token or backend proxy; no credentials in the APK)
 - Streaming responses
-- AI chat UI
+- Persistent chat storage
 - On-device inference
 
 ## Notes
