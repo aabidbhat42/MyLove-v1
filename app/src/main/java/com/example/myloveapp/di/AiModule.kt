@@ -3,7 +3,10 @@ package com.example.myloveapp.di
 import com.example.myloveapp.ai.AiConsentStore
 import com.example.myloveapp.ai.AiCoordinator
 import com.example.myloveapp.ai.AiProvider
-import com.example.myloveapp.ai.UnavailableProvider
+import com.example.myloveapp.ai.AiTokenStore
+import com.example.myloveapp.ai.HttpUrlConnectionTransport
+import com.example.myloveapp.ai.HuggingFaceProvider
+import com.example.myloveapp.data.preferences.UserPreferences
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,7 +18,16 @@ import javax.inject.Singleton
 object AiModule {
     @Provides
     @Singleton
-    fun provideAiProvider(): AiProvider = UnavailableProvider()
+    fun provideAiTokenStore(preferences: UserPreferences): AiTokenStore = preferences
+
+    @Provides
+    @Singleton
+    fun provideAiProvider(tokenStore: AiTokenStore): AiProvider {
+        return HuggingFaceProvider(
+            tokenProvider = { tokenStore.currentToken() },
+            transport = HttpUrlConnectionTransport()
+        )
+    }
 
     @Provides
     @Singleton
