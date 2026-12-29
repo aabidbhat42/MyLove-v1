@@ -3,12 +3,15 @@ package com.example.myloveapp.data
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.myloveapp.data.entity.PeriodEntry
-import com.example.myloveapp.data.entity.SymptomEntry
-import com.example.myloveapp.data.entity.MoodEntry
-import com.example.myloveapp.data.entity.SleepEntry
+import com.example.myloveapp.data.dao.MoodDao
+import com.example.myloveapp.data.dao.PeriodDao
+import com.example.myloveapp.data.dao.SymptomDao
 import com.example.myloveapp.data.entity.Memory
+import com.example.myloveapp.data.entity.MoodEntry
+import com.example.myloveapp.data.entity.PeriodEntry
+import com.example.myloveapp.data.entity.SleepEntry
 import com.example.myloveapp.data.entity.SpecialDate
+import com.example.myloveapp.data.entity.SymptomEntry
 
 @Database(
     entities = [
@@ -24,5 +27,7 @@ import com.example.myloveapp.data.entity.SpecialDate
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
-    // DAOs will be added as features are implemented
+    abstract fun periodDao(): PeriodDao
+    abstract fun symptomDao(): SymptomDao
+    abstract fun moodDao(): MoodDao
 }
