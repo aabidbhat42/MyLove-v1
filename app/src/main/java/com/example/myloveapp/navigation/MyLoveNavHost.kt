@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.myloveapp.cycle.CycleScreen
 import com.example.myloveapp.data.preferences.UserPreferences
 import com.example.myloveapp.home.HomeScreen
 import com.example.myloveapp.onboarding.OnboardingScreen
@@ -98,7 +99,7 @@ fun MyLoveNavHost(
             }
             composable(Screen.Home.route) { HomeScreen() }
             composable(Screen.Islam.route) { Text("Islam") }
-            composable(Screen.Cycle.route) { Text("Cycle") }
+            composable(Screen.Cycle.route) { CycleScreen() }
             composable(Screen.Memories.route) { Text("Memories") }
             composable(Screen.Settings.route) { SettingsScreen() }
         }
