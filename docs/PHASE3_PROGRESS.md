@@ -36,4 +36,4 @@
 - On-device inference
 
 ## Notes
-Phase 1 and Phase 2 behaviour is unchanged. The version 2 migration only adds a table. No credentials are embedded. Streaming tests use mocked SSE. No real token is used in CI. Persistence of the new transcript has not been verified by CI yet.
+Phase 1 and Phase 2 behaviour is unchanged. The version 2 migration only adds a table. No credentials are embedded. Streaming tests use mocked SSE. No real token is used in CI. Transcript persistence compiled and its unit tests passed in CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52592682910 on `7778f9d44dce5aeb94727a9545fed02d6d8f75e1` (debug APK, unit tests, lint step). The migration itself was not executed on a device or emulator.
