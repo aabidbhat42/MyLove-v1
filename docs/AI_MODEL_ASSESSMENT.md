@@ -14,7 +14,17 @@ Verified against the model card and Inference Providers docs:
 - Integration: hosted inference only. No model weights are downloaded into the app.
 
 ## English-only product rule
-The companion is restricted to English at the application layer. The system instruction requires English replies. Non-Latin scripts are refused in English before a network call. This is not a claim that the selected model is English-only.
+The companion is restricted to English at the application layer. This is not a claim that the selected model is English-only.
+
+Language identification runs before any Hugging Face request:
+- Library: Lingua 1.2.2 (`com.github.pemistahl:lingua`), Apache-2.0
+- Offline. Low-accuracy mode with English, Hindi, Urdu, and Arabic only, to keep memory small on Android
+- English must be the top language with confidence at least 0.80
+- Any other language at 0.20 or above is treated as mixed and rejected
+- Non-Latin scripts are rejected immediately
+- Roman Urdu and Roman Hindi are also rejected by a secondary romanized-token signal, because Lingua is trained on native scripts
+- Uncertain identification or detector failure does not send the message
+- Refusal and rephrase prompts are in English
 
 ## Why not Qwen2.5-7B-Instruct for this increment
 `Qwen/Qwen2.5-7B-Instruct` remains a strong candidate: Apache 2.0, instruction-tuned, and multilingual across 29+ languages. Its model card currently says it is not deployed on Inference Providers, so it is not a practical hosted option for the first client.
