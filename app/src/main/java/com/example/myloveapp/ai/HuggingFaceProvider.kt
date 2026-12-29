@@ -1,24 +1,25 @@
 package com.example.myloveapp.ai
 
 /**
- * Placeholder for Hugging Face Inference API or local model runtime.
- * In production this will use a user-supplied token or a secure backend proxy.
- * Never hard-code credentials.
+ * Hugging Face Inference provider for Qwen2.5-Instruct.
+ * Token must come from the user or a backend proxy. Never hard-code credentials.
+ * Returns NotConfigured until a real Inference client is implemented.
  */
 class HuggingFaceProvider(
     private val modelId: String = "Qwen/Qwen2.5-7B-Instruct",
     private val apiTokenProvider: () -> String? = { null }
 ) : AiProvider {
 
-    override suspend fun generate(
-        messages: List<ChatMessage>,
-        tools: List<AiTool>,
-        maxTokens: Int
-    ): AiResponse {
-        // TODO: Implement actual call to Hugging Face Inference API or local runtime
-        return AiResponse(
-            content = "AI provider not yet fully implemented. Model: $modelId",
-            sources = emptyList()
-        )
+    override val name: String = "Hugging Face / $modelId"
+
+    override val isConfigured: Boolean
+        get() = !apiTokenProvider().isNullOrBlank()
+
+    override suspend fun generate(request: AiRequest): AiResult {
+        if (!isConfigured) {
+            return AiResult.Failure(AiError.NotConfigured)
+        }
+        // Real Inference API call is not implemented in this increment.
+        return AiResult.Failure(AiError.Provider("Hugging Face Inference client is not implemented yet."))
     }
 }
