@@ -5,19 +5,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = androidx.compose.ui.graphics.Color(0xFF6750A4),
-    onPrimary = androidx.compose.ui.graphics.Color.White,
-    surface = androidx.compose.ui.graphics.Color(0xFFFFFBFE),
-    background = androidx.compose.ui.graphics.Color(0xFFFFFBFE)
+    primary = WarmPrimary,
+    onPrimary = WarmOnPrimary,
+    surface = SoftSurface,
+    background = SoftBackground,
+    onSurface = Color(0xFF1C1B1F),
+    onSurfaceVariant = Color(0xFF49454F)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = androidx.compose.ui.graphics.Color(0xFFD0BCFF),
-    onPrimary = androidx.compose.ui.graphics.Color(0xFF381E72),
-    surface = androidx.compose.ui.graphics.Color(0xFF1C1B1F),
-    background = androidx.compose.ui.graphics.Color(0xFF1C1B1F)
+    primary = DarkPrimary,
+    onPrimary = Color(0xFF3E2723),
+    surface = DarkSurface,
+    background = DarkBackground,
+    onSurface = Color(0xFFE6E1E5),
+    onSurfaceVariant = Color(0xFFCAC4D0)
 )
 
 @Composable
@@ -29,6 +34,7 @@ fun MyLoveTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = Typography,
         content = content
     )
 }

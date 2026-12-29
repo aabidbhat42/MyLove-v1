@@ -2,15 +2,18 @@ package com.example.myloveapp.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.myloveapp.home.HomeScreen
+import com.example.myloveapp.onboarding.OnboardingScreen
 import com.example.myloveapp.settings.SettingsScreen
 
 sealed class Screen(val route: String, val title: String) {
+    object Onboarding : Screen("onboarding", "Onboarding")
     object Home : Screen("home", "Home")
     object Islam : Screen("islam", "Islam")
     object Cycle : Screen("cycle", "Cycle")
@@ -21,27 +24,48 @@ sealed class Screen(val route: String, val title: String) {
 @Composable
 fun MyLoveNavHost() {
     val navController = rememberNavController()
-    val screens = listOf(Screen.Home, Screen.Islam, Screen.Cycle, Screen.Memories, Screen.Settings)
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val mainScreens = listOf(Screen.Home, Screen.Islam, Screen.Cycle, Screen.Memories, Screen.Settings)
+    val showBottomBar = currentRoute in mainScreens.map { it.route }
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                screens.forEach { screen ->
-                    NavigationBarItem(
-                        selected = false, // TODO: track current destination
-                        onClick = { navController.navigate(screen.route) },
-                        icon = { /* icon */ },
-                        label = { Text(screen.title) }
-                    )
+            if (showBottomBar) {
+                NavigationBar {
+                    mainScreens.forEach { screen ->
+                        NavigationBarItem(
+                            selected = currentRoute == screen.route,
+                            onClick = {
+                                navController.navigate(screen.route) {
+                                    popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { /* icon */ },
+                            label = { Text(screen.title) }
+                        )
+                    }
                 }
             }
         }
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Home.route,
+            startDestination = Screen.Onboarding.route,
             modifier = Modifier.padding(padding)
         ) {
+            composable(Screen.Onboarding.route) {
+                OnboardingScreen(
+                    onComplete = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Onboarding.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
             composable(Screen.Home.route) { HomeScreen() }
             composable(Screen.Islam.route) { Text("Islam") }
             composable(Screen.Cycle.route) { Text("Cycle") }
