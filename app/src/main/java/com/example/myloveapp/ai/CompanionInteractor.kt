@@ -26,7 +26,7 @@ data class CompanionState(
 /**
  * Conversation rules. Never invents a model answer.
  * Cycle status comes from the deterministic reader. Religious content is blocked.
- * Data changes wait for confirmation.
+ * Data changes wait for confirmation. Non-English input is refused in English.
  */
 class CompanionInteractor(
     private val coordinator: AiCoordinator,
@@ -45,6 +45,13 @@ class CompanionInteractor(
             providerUnavailable = false,
             pendingConfirmation = null
         )
+
+        if (!LanguagePolicy.isAllowedEnglish(trimmed)) {
+            return withUser.copy(
+                isLoading = false,
+                messages = withUser.messages + companion(LanguagePolicy.ENGLISH_ONLY_MESSAGE)
+            )
+        }
 
         return when (val prepared = coordinator.prepare(trimmed)) {
             is PreparedRequest.Blocked -> withUser.copy(

@@ -3,6 +3,7 @@ package com.example.myloveapp.ai
 /**
  * Hugging Face Inference Providers chat client.
  * Token is supplied at runtime. Never hard-coded. Never logged.
+ * English-only is an application rule, not a claim about the model.
  */
 class HuggingFaceProvider(
     private val modelId: String = HuggingFaceModels.SELECTED,
@@ -20,10 +21,7 @@ class HuggingFaceProvider(
             ?: return AiResult.Failure(AiError.NotConfigured)
 
         val messages = listOf(
-            ChatMessage(
-                role = "system",
-                content = "You are a private companion. Do not invent Quranic verses, Hadith, or religious rulings. Do not give medical diagnoses. Use only the conversation provided."
-            )
+            ChatMessage(role = "system", content = LanguagePolicy.SYSTEM_INSTRUCTION)
         ) + request.messages
 
         val body = HuggingFaceResponseParser.requestBody(modelId, messages, request.maxTokens)
