@@ -8,17 +8,18 @@
   - Next period prediction
   - Fertile window estimation
   - On-period status
-- CycleRepository (observes periods, logs period start)
+- CycleRepository (observes periods, logs period start and end, logs symptoms and moods)
 - CycleViewModel with UI state
-- CycleScreen showing predictions and log button
+- CycleScreen showing predictions, period start/end buttons, and symptom/mood input fields
 - Wired into bottom navigation
+- Unit tests for CycleEngine (empty, single open period, two periods, irregular cycles)
+- PeriodDao updated with update() and getOpenPeriod()
 
 ## Next steps for Phase 2
-- Log period end
-- Symptom and mood logging UI on the Cycle screen
 - Calendar view of past periods
-- Unit tests for CycleEngine
-- Edge-case handling (irregular cycles, missing data)
+- Severity / intensity selectors for symptoms and moods
+- History list of logged symptoms and moods
+- Edge-case handling and more unit tests
 
 ## Notes
 CI was green after Phase 1 resource fixes. Cycle module builds on the existing Room entities and DAOs.
