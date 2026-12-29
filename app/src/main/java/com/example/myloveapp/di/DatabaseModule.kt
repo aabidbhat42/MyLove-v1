@@ -2,7 +2,11 @@ package com.example.myloveapp.di
 
 import android.content.Context
 import androidx.room.Room
+import com.example.myloveapp.ai.ConversationStore
+import com.example.myloveapp.ai.RoomConversationStore
 import com.example.myloveapp.data.AppDatabase
+import com.example.myloveapp.data.MIGRATION_1_2
+import com.example.myloveapp.data.dao.CompanionMessageDao
 import com.example.myloveapp.data.dao.MemoryDao
 import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
@@ -28,6 +32,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "mylove.db"
         )
+            .addMigrations(MIGRATION_1_2)
             // No fallbackToDestructiveMigration.
             // Future schema changes must ship an explicit Migration and be added here.
             .build()
@@ -50,4 +55,12 @@ object DatabaseModule {
 
     @Provides
     fun provideSpecialDateDao(database: AppDatabase): SpecialDateDao = database.specialDateDao()
+
+    @Provides
+    fun provideCompanionMessageDao(database: AppDatabase): CompanionMessageDao = database.companionMessageDao()
+
+    @Provides
+    @Singleton
+    fun provideConversationStore(dao: CompanionMessageDao): ConversationStore = RoomConversationStore(dao)
 }
+

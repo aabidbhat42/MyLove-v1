@@ -77,7 +77,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                             viewModel.send(input)
                             input = ""
                         },
-                        enabled = input.isNotBlank() && !state.isLoading
+                        enabled = input.isNotBlank() && !state.isLoading && state.historyReady
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
                     }
@@ -95,7 +95,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 Text("Assalamu alaikum", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "A private place to talk. This companion supports English only. Cycle answers come from your logged data. This is not medical advice.",
+                    "A private place to talk. Messages stay on this device and are not sent as earlier turns. English only. Cycle answers come from your logged data. This is not medical advice.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -103,6 +103,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 suggestions.forEach { suggestion ->
                     OutlinedButton(
                         onClick = { viewModel.send(suggestion) },
+                        enabled = state.historyReady && !state.isLoading,
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
                         Text(suggestion)
@@ -117,7 +118,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
                 Text(
-                    "English only",
+                    "Saved on this device. English only. Earlier messages are not sent to the model.",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp)

@@ -21,7 +21,8 @@ data class CompanionState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val providerUnavailable: Boolean = false,
-    val pendingConfirmation: PendingConfirmation? = null
+    val pendingConfirmation: PendingConfirmation? = null,
+    val historyReady: Boolean = false
 )
 
 /**
@@ -36,6 +37,16 @@ class CompanionInteractor(
     private val languagePolicy: LanguagePolicy,
     private val ids: AtomicLong = AtomicLong(1)
 ) {
+    /** Next new message id is one past the highest restored id. Never rewinds. */
+    fun adoptExistingIds(messages: List<ConversationMessage>) {
+        val next = (messages.maxOfOrNull { it.id } ?: 0L) + 1L
+        while (true) {
+            val current = ids.get()
+            if (next <= current) return
+            if (ids.compareAndSet(current, next)) return
+        }
+    }
+
     suspend fun send(
         state: CompanionState,
         text: String,

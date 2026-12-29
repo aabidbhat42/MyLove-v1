@@ -1,7 +1,7 @@
 # Database Migration Strategy
 
 ## Current state
-- Database version: 1
+- Database version: 2
 - `exportSchema = true` on `AppDatabase`
 - No destructive migration is enabled
 
@@ -30,3 +30,8 @@ javaCompileOptions {
 
 ## Phase 2 note
 Flow intensity logging and symptom/mood notes were implemented against existing v1 columns. No migration was required and the database version remains 1.
+
+- v2: Added `companion_messages` for the on-device companion transcript.
+  - Columns: id (primary key, assigned by the app), author, text, interrupted, createdAt
+  - Migration `MIGRATION_1_2` creates the table only. Existing rows in other tables are not changed.
+  - No destructive migration.

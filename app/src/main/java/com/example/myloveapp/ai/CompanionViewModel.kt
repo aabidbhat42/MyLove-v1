@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.myloveapp.cycle.CycleEngine
 import com.example.myloveapp.cycle.CycleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +20,8 @@ import javax.inject.Inject
 class CompanionViewModel @Inject constructor(
     coordinator: AiCoordinator,
     private val cycleRepository: CycleRepository,
-    languagePolicy: LanguagePolicy
+    languagePolicy: LanguagePolicy,
+    private val conversationStore: ConversationStore
 ) : ViewModel() {
 
     private val interactor = CompanionInteractor(
@@ -32,30 +34,63 @@ class CompanionViewModel @Inject constructor(
     private val _state = MutableStateFlow(CompanionState())
     val state: StateFlow<CompanionState> = _state.asStateFlow()
 
+    private val historyReady = CompletableDeferred<Unit>()
     private var requestJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            try {
+                val stored = conversationStore.load()
+                interactor.adoptExistingIds(stored)
+                _state.value = _state.value.copy(messages = stored, historyReady = true)
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                _state.value = _state.value.copy(historyReady = true)
+            } finally {
+                if (!historyReady.isCompleted) historyReady.complete(Unit)
+            }
+        }
+    }
 
     fun send(text: String) {
         if (_state.value.isLoading) return
         requestJob = viewModelScope.launch {
+            historyReady.await()
+            if (_state.value.isLoading) return@launch
             _state.value = interactor.send(_state.value, text) { partial ->
                 _state.value = partial
             }
+            persist()
         }
     }
 
     fun confirm() {
         viewModelScope.launch {
+            historyReady.await()
             _state.value = interactor.confirm(_state.value)
+            persist()
         }
     }
 
     fun decline() {
-        _state.value = interactor.decline(_state.value)
+        viewModelScope.launch {
+            historyReady.await()
+            _state.value = interactor.decline(_state.value)
+            persist()
+        }
     }
 
     fun cancel() {
         requestJob?.cancel()
         _state.value = interactor.cancel(_state.value)
+        viewModelScope.launch {
+            historyReady.await()
+            persist()
+        }
+    }
+
+    private suspend fun persist() {
+        runCatching { conversationStore.replace(_state.value.messages) }
     }
 
     private suspend fun describeCycle(): String {
