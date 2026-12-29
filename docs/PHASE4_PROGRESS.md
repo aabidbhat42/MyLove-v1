@@ -39,6 +39,8 @@ Debug APK, unit tests, and lint passed on `093979f8b3cdce3f93d5dacb74efc604e759e
 - The reader lists surahs, opens them right to left in Scheherazade New, numbers ayahs, moves to the previous or next surah, jumps to an ayah, searches names and Arabic text, and keeps bookmarks and a last-read place.
 - Room is version 4. `MIGRATION_3_4` adds `quran_bookmark` and `quran_progress` only. Quran text stays in the asset, not in a second table. Other tables are not changed.
 
+Debug APK, unit tests, and lint passed on `0b052862ed38a8fe2f31aa56d37067770e3649a4`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52610703500
+
 ## Still not implemented
 
 - Quran audio
