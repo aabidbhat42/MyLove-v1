@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times and Tasbih are implemented. Quran, Hadith, duas, and AI retrieval are not.**
+**Status: prayer times, Tasbih, and the Arabic Quran reader are implemented. Hadith, duas, translations, and AI retrieval are not.**
 
 ## Prayer times
 
@@ -28,9 +28,20 @@
 
 Debug APK, unit tests, and lint passed on `093979f8b3cdce3f93d5dacb74efc604e759ea50`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52605610399
 
+## Quran reader
+
+- The Islam tab now has Prayer, Quran, and Tasbih. Prayer times and Tasbih behaviour are unchanged.
+- Arabic text: Tanzil Uthmani, version 1.1, published February 2021. Downloaded 30 December 2026 from the official Tanzil download with pause marks, sajdah signs, and tatweel. Rub signs and me_quran sequential tanween were not requested.
+- File SHA-256: `6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f`.
+- Metadata: Tanzil `quran-data.xml` version 1.0. SHA-256 `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a`. It supplies surah names and the juz and hizb-quarter boundaries.
+- Licence: Creative Commons Attribution 3.0. The original copyright notice remains in the bundled file and is shown in the reader. The app links to https://tanzil.net/. The Arabic lines are not edited, translated, or generated.
+- Checked before bundling: 114 surahs, 6,236 ayahs, no missing or duplicate identifiers, and every surah length matches the metadata. Al-Fatiha 1, Al-Baqarah 1, At-Tawbah 1, and An-Nas 6 match the file exactly.
+- The reader lists surahs, opens them right to left in Scheherazade New, numbers ayahs, moves to the previous or next surah, jumps to an ayah, searches names and Arabic text, and keeps bookmarks and a last-read place.
+- Room is version 4. `MIGRATION_3_4` adds `quran_bookmark` and `quran_progress` only. Quran text stays in the asset, not in a second table. Other tables are not changed.
+
 ## Still not implemented
 
-- Quran text, search, bookmarks, and audio
+- Quran audio
 - Hadith
 - Duas and adhkar
 - Prayer notifications
@@ -65,7 +76,7 @@ Documentation only. No dataset, dependency, schema change, screen change, or com
 
 ## Recommended sources
 
-- Arabic Quran: Tanzil, verbatim, CC BY 3.0 plus their notice and link. Not bundled in this commit.
+- Arabic Quran: Tanzil Uthmani 1.1 is now bundled. See the Quran reader section.
 - English, audio, hadith, and dua books: not approved. See `PHASE4_DATA_SOURCE_AUDIT.md`.
 - Prayer times: Adhan Kotlin, MIT, on device, when implementation starts.
 - Tasbih: local counter only.
@@ -104,4 +115,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Quran reader, hadith, duas, notifications, and companion retrieval.
+Quran audio, English translation, hadith, duas, notifications, and companion retrieval.

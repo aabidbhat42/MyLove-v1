@@ -1,7 +1,7 @@
 # Database Migration Strategy
 
 ## Current state
-- Database version: 3
+- Database version: 4
 - `exportSchema = true` on `AppDatabase`
 - No destructive migration is enabled
 
@@ -42,3 +42,9 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
   - `tasbih_session`: open or closed round, count, target, start, target-reached time, end time
   - `tasbih_daily`: day and dhikr totals
   - Migration `MIGRATION_2_3` creates only those tables. Other tables are not read or changed.
+
+
+- v4: Added Quran user data.
+  - `quran_bookmark`: surah, ayah, created time. The Arabic text is not copied into this table.
+  - `quran_progress`: one row for the last-read surah and ayah.
+  - Migration `MIGRATION_3_4` creates only those objects. The Tanzil text stays in app assets.

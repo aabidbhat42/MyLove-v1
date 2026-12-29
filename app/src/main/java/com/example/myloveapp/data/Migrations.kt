@@ -63,3 +63,33 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         TASBIH_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val QURAN_MIGRATION_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `quran_bookmark` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `surah` INTEGER NOT NULL,
+        `ayah` INTEGER NOT NULL,
+        `createdAt` INTEGER NOT NULL
+    )
+    """.trimIndent(),
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS `index_quran_bookmark_surah_ayah` ON `quran_bookmark` (`surah`, `ayah`)
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS `quran_progress` (
+        `id` INTEGER NOT NULL,
+        `surah` INTEGER NOT NULL,
+        `ayah` INTEGER NOT NULL,
+        `updatedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`id`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        QURAN_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

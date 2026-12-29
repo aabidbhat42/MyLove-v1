@@ -6,9 +6,12 @@ import com.example.myloveapp.ai.ConversationStore
 import com.example.myloveapp.ai.RoomConversationStore
 import com.example.myloveapp.islam.RoomTasbihStore
 import com.example.myloveapp.islam.TasbihStore
+import com.example.myloveapp.quran.QuranUserStore
+import com.example.myloveapp.quran.RoomQuranUserStore
 import com.example.myloveapp.data.AppDatabase
 import com.example.myloveapp.data.MIGRATION_1_2
 import com.example.myloveapp.data.MIGRATION_2_3
+import com.example.myloveapp.data.MIGRATION_3_4
 import com.example.myloveapp.data.dao.CompanionMessageDao
 import com.example.myloveapp.data.dao.MemoryDao
 import com.example.myloveapp.data.dao.MoodDao
@@ -16,6 +19,7 @@ import com.example.myloveapp.data.dao.PeriodDao
 import com.example.myloveapp.data.dao.SleepDao
 import com.example.myloveapp.data.dao.SpecialDateDao
 import com.example.myloveapp.data.dao.SymptomDao
+import com.example.myloveapp.data.dao.QuranDao
 import com.example.myloveapp.data.dao.TasbihDao
 import dagger.Module
 import dagger.Provides
@@ -36,7 +40,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "mylove.db"
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             // No fallbackToDestructiveMigration.
             // Future schema changes must ship an explicit Migration and be added here.
             .build()
@@ -69,6 +73,13 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideTasbihStore(dao: TasbihDao): TasbihStore = RoomTasbihStore(dao)
+
+    @Provides
+    fun provideQuranDao(database: AppDatabase): QuranDao = database.quranDao()
+
+    @Provides
+    @Singleton
+    fun provideQuranUserStore(dao: QuranDao): QuranUserStore = RoomQuranUserStore(dao)
 
     @Provides
     @Singleton

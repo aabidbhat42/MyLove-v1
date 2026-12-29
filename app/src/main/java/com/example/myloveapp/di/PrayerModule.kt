@@ -7,6 +7,10 @@ import com.example.myloveapp.islam.DeviceLocationReader
 import com.example.myloveapp.islam.SystemTasbihClock
 import com.example.myloveapp.islam.TasbihClock
 import com.example.myloveapp.islam.TasbihFeedback
+import com.example.myloveapp.quran.AssetQuranSource
+import com.example.myloveapp.quran.QuranClock
+import com.example.myloveapp.quran.QuranSource
+import com.example.myloveapp.quran.SystemQuranClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,4 +36,13 @@ object PrayerModule {
     @Provides
     @Singleton
     fun provideTasbihClock(): TasbihClock = SystemTasbihClock()
+
+    @Provides
+    @Singleton
+    fun provideQuranSource(@ApplicationContext context: Context): QuranSource = AssetQuranSource(context)
+
+    @Provides
+    @Singleton
+    fun provideQuranClock(): QuranClock = SystemQuranClock()
 }
+
