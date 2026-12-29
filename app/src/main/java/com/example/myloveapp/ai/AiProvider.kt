@@ -12,6 +12,16 @@ interface AiProvider {
     val isConfigured: Boolean
 
     suspend fun generate(request: AiRequest): AiResult
+
+    suspend fun stream(request: AiRequest, onEvent: suspend (StreamEvent) -> Unit) {
+        when (val result = generate(request)) {
+            is AiResult.Success -> {
+                onEvent(StreamEvent.Token(result.content))
+                onEvent(StreamEvent.Done)
+            }
+            is AiResult.Failure -> onEvent(StreamEvent.Error(result.error.message()))
+        }
+    }
 }
 
 data class AiRequest(
@@ -22,7 +32,7 @@ data class AiRequest(
 )
 
 data class ChatMessage(
-    val role: String, // "system", "user", "assistant"
+    val role: String,
     val content: String
 )
 
@@ -66,4 +76,11 @@ sealed class AiError {
     data object ConsentRequired : AiError()
     data class Provider(val message: String) : AiError()
     data class Cancelled(val cause: CancellationException) : AiError()
+
+    fun message(): String = when (this) {
+        NotConfigured -> "The companion model is not connected yet."
+        ConsentRequired -> "Consent is required before any personal data can be sent."
+        is Provider -> message
+        is Cancelled -> "Stopped."
+    }
 }

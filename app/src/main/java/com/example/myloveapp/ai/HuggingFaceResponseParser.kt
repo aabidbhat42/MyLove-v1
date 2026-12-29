@@ -16,10 +16,10 @@ object HuggingFaceResponseParser {
         }
     }
 
-    fun requestBody(modelId: String, messages: List<ChatMessage>, maxTokens: Int): String {
+    fun requestBody(modelId: String, messages: List<ChatMessage>, maxTokens: Int, stream: Boolean = false): String {
         val payload = JSONObject()
         payload.put("model", modelId)
-        payload.put("stream", false)
+        payload.put("stream", stream)
         payload.put("max_tokens", maxTokens)
         val array = org.json.JSONArray()
         messages.forEach { message ->
