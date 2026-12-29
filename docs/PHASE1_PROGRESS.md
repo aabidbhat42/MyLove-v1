@@ -15,11 +15,14 @@
 - HomeScreen placeholder with greeting and overview structure
 - Onboarding screen (simple welcome + get started)
 - Reusable state components: LoadingState, EmptyState, ErrorState
+- gradle.properties with AndroidX enabled (fixes CI AndroidX dependency check)
+- DataStore UserPreferences + Hilt module for onboarding persistence
+- Navigation now skips onboarding if already completed
 
 ## Remaining for Phase 1
 - Proper Gradle wrapper files (generate via Android Studio or `gradle wrapper` once the project is open)
-- Persist onboarding completion (DataStore)
-- Additional reusable components (cards, sheets, buttons)
+- Additional reusable components (cards, sheets)
+- Basic unit tests for preferences / navigation
 
 ## Known CI note
-Previous runs failed because `gradlew` was missing. The workflow has been updated. New runs should succeed if the Gradle files are valid.
+CI previously failed due to missing AndroidX flag. Fixed. New runs should progress further.
