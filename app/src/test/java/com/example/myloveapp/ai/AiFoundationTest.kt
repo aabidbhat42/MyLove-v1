@@ -1,48 +1,85 @@
 package com.example.myloveapp.ai
 
-/**
- * Coordinates consent, routing, and the provider. UI and domain logic stay outside this class.
- */
-class AiCoordinator(
-    private val provider: AiProvider,
-    private val consent: AiConsent
-) {
-    fun prepare(userText: String): PreparedRequest {
-        val decision = IntentRouter.route(userText)
-        if (decision.blockReason != null) {
-            return PreparedRequest.Blocked(decision)
-        }
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
+class AiFoundationTest {
+
+    @Test
+    fun consent_blocksCycleDataWithoutPermission() {
         val request = AiRequest(
-            messages = listOf(ChatMessage(role = "user", content = userText)),
-            tools = listOfNotNull(decision.tool),
-            personalContext = personalContextFor(decision.intent)
+            messages = listOf(ChatMessage("user", "when is my next period")),
+            personalContext = PersonalContext(PersonalDataKind.CYCLE, "cycle")
         )
-
-        val consentFailure = ConsentPolicy.check(request, consent)
-        if (consentFailure != null) {
-            return PreparedRequest.ConsentDenied(decision, consentFailure)
-        }
-
-        return PreparedRequest.Ready(decision, request)
+        val result = ConsentPolicy.check(request, AiConsent())
+        assertTrue(result is AiResult.Failure)
+        assertEquals(AiError.ConsentRequired, (result as AiResult.Failure).error)
     }
 
-    suspend fun execute(prepared: PreparedRequest.Ready): AiResult {
-        if (!provider.isConfigured) {
-            return AiResult.Failure(AiError.NotConfigured)
-        }
-        return provider.generate(prepared.request)
+    @Test
+    fun consent_allowsCycleDataWhenGranted() {
+        val request = AiRequest(
+            messages = listOf(ChatMessage("user", "status")),
+            personalContext = PersonalContext(PersonalDataKind.CYCLE, "cycle")
+        )
+        val consent = AiConsent(remoteCallsAllowed = true, cycleDataAllowed = true)
+        assertEquals(null, ConsentPolicy.check(request, consent))
     }
 
-    private fun personalContextFor(intent: Intent): PersonalContext? = when (intent) {
-        Intent.CYCLE_STATUS -> PersonalContext(PersonalDataKind.CYCLE, "cycle status")
-        Intent.LOG_SYMPTOM -> PersonalContext(PersonalDataKind.CYCLE, "symptom log")
-        Intent.RELIGIOUS_CONTENT, Intent.GENERAL -> null
+    @Test
+    fun consent_requiresRemoteFlagEvenIfCategoryAllowed() {
+        val request = AiRequest(
+            messages = emptyList(),
+            personalContext = PersonalContext(PersonalDataKind.MOOD, "mood")
+        )
+        val consent = AiConsent(remoteCallsAllowed = false, moodDataAllowed = true)
+        assertEquals(AiError.ConsentRequired, (ConsentPolicy.check(request, consent) as AiResult.Failure).error)
     }
-}
 
-sealed class PreparedRequest {
-    data class Ready(val decision: RouteDecision, val request: AiRequest) : PreparedRequest()
-    data class Blocked(val decision: RouteDecision) : PreparedRequest()
-    data class ConsentDenied(val decision: RouteDecision, val result: AiResult) : PreparedRequest()
+    @Test
+    fun router_blocksReligiousGeneration() {
+        val decision = IntentRouter.route("quote a Quran verse about patience")
+        assertEquals(Intent.RELIGIOUS_CONTENT, decision.intent)
+        assertTrue(decision.blockReason != null)
+    }
+
+    @Test
+    fun router_cycleStatusDoesNotCalculate() {
+        val decision = IntentRouter.route("what is my cycle status")
+        assertEquals(Intent.CYCLE_STATUS, decision.intent)
+        assertEquals("cycle_status", decision.tool?.name)
+        assertFalse(decision.requiresConfirmation)
+    }
+
+    @Test
+    fun router_symptomLogRequiresConfirmation() {
+        val decision = IntentRouter.route("log symptom headache")
+        assertEquals(Intent.LOG_SYMPTOM, decision.intent)
+        assertTrue(decision.requiresConfirmation)
+    }
+
+    @Test
+    fun unavailableProvider_returnsNotConfigured() = runBlocking {
+        val provider = UnavailableProvider()
+        assertFalse(provider.isConfigured)
+        val result = provider.generate(AiRequest(listOf(ChatMessage("user", "hello"))))
+        assertEquals(AiError.NotConfigured, (result as AiResult.Failure).error)
+    }
+
+    @Test
+    fun coordinator_deniesPersonalRequestWithoutConsent() {
+        val coordinator = AiCoordinator(UnavailableProvider(), AiConsent())
+        val prepared = coordinator.prepare("what is my next period")
+        assertTrue(prepared is PreparedRequest.ConsentDenied)
+    }
+
+    @Test
+    fun coordinator_blocksReligiousRequest() {
+        val coordinator = AiCoordinator(UnavailableProvider(), AiConsent(remoteCallsAllowed = true))
+        val prepared = coordinator.prepare("explain this hadith")
+        assertTrue(prepared is PreparedRequest.Blocked)
+    }
 }
