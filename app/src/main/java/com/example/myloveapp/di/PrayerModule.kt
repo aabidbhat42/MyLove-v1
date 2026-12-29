@@ -4,6 +4,8 @@ import android.content.Context
 import com.example.myloveapp.islam.AndroidDeviceLocationReader
 import com.example.myloveapp.islam.AndroidTasbihFeedback
 import com.example.myloveapp.islam.DeviceLocationReader
+import com.example.myloveapp.islam.SystemTasbihClock
+import com.example.myloveapp.islam.TasbihClock
 import com.example.myloveapp.islam.TasbihFeedback
 import dagger.Module
 import dagger.Provides
@@ -26,4 +28,8 @@ object PrayerModule {
     fun provideTasbihFeedback(@ApplicationContext context: Context): TasbihFeedback {
         return AndroidTasbihFeedback(context)
     }
+
+    @Provides
+    @Singleton
+    fun provideTasbihClock(): TasbihClock = SystemTasbihClock()
 }
