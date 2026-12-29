@@ -72,6 +72,7 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("org.json:json:20240303")
+    implementation("com.github.pemistahl:lingua:1.2.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
