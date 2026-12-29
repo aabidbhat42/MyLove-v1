@@ -1,0 +1,59 @@
+package com.example.myloveapp.cycle
+
+import com.example.myloveapp.data.entity.PeriodEntry
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+
+enum class DayMarker {
+    NONE,
+    PERIOD,
+    PREDICTED_PERIOD,
+    FERTILE
+}
+
+object CycleCalendar {
+    fun monthDays(yearMonth: YearMonth): List<LocalDate> {
+        val first = yearMonth.atDay(1)
+        val daysInMonth = yearMonth.lengthOfMonth()
+        return (0 until daysInMonth).map { first.plusDays(it.toLong()) }
+    }
+
+    fun markerFor(
+        date: LocalDate,
+        entries: List<PeriodEntry>,
+        prediction: CyclePrediction
+    ): DayMarker {
+        val onPeriod = entries.any { entry ->
+            val end = entry.endDate ?: date
+            !date.isBefore(entry.startDate) && !date.isAfter(end)
+        }
+        if (onPeriod) return DayMarker.PERIOD
+
+        val nextStart = prediction.nextPeriodStart
+        val avgPeriod = prediction.averagePeriodLength ?: 5
+        if (nextStart != null) {
+            val predictedEnd = nextStart.plusDays((avgPeriod - 1).toLong())
+            if (!date.isBefore(nextStart) && !date.isAfter(predictedEnd)) {
+                return DayMarker.PREDICTED_PERIOD
+            }
+        }
+
+        val fertileStart = prediction.fertileWindowStart
+        val fertileEnd = prediction.fertileWindowEnd
+        if (fertileStart != null && fertileEnd != null &&
+            !date.isBefore(fertileStart) && !date.isAfter(fertileEnd)
+        ) {
+            return DayMarker.FERTILE
+        }
+
+        return DayMarker.NONE
+    }
+
+    fun isInPeriod(date: LocalDate, entries: List<PeriodEntry>): Boolean {
+        return entries.any { entry ->
+            val end = entry.endDate ?: LocalDate.MAX
+            !date.isBefore(entry.startDate) && !date.isAfter(end)
+        }
+    }
+}

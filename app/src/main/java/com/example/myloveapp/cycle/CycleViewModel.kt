@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 
 @HiltViewModel
@@ -39,15 +40,19 @@ class CycleViewModel @Inject constructor(
         viewModelScope.launch { repository.logPeriodEnd() }
     }
 
-    fun logSymptom(symptom: String, severity: Int) {
+    fun setFlowIntensity(intensity: String) {
+        viewModelScope.launch { repository.setFlowIntensity(intensity) }
+    }
+
+    fun logSymptom(symptom: String, severity: Int, notes: String?) {
         viewModelScope.launch {
-            repository.logSymptom(LocalDate.now(), symptom, severity)
+            repository.logSymptom(LocalDate.now(), symptom, severity, notes)
         }
     }
 
-    fun logMood(mood: String, intensity: Int) {
+    fun logMood(mood: String, intensity: Int, notes: String?) {
         viewModelScope.launch {
-            repository.logMood(LocalDate.now(), mood, intensity)
+            repository.logMood(LocalDate.now(), mood, intensity, notes)
         }
     }
 }
@@ -56,5 +61,6 @@ data class CycleUiState(
     val entries: List<PeriodEntry> = emptyList(),
     val prediction: CyclePrediction = CyclePrediction(null, null, null, null, false, null, null),
     val symptoms: List<SymptomEntry> = emptyList(),
-    val moods: List<MoodEntry> = emptyList()
+    val moods: List<MoodEntry> = emptyList(),
+    val visibleMonth: YearMonth = YearMonth.now()
 )

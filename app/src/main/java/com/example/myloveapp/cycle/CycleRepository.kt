@@ -30,24 +30,41 @@ class CycleRepository @Inject constructor(
         periodDao.update(open.copy(endDate = date))
     }
 
-    suspend fun logSymptom(date: LocalDate, symptom: String, severity: Int) {
+    suspend fun setFlowIntensity(intensity: String) {
+        val open = periodDao.getOpenPeriod() ?: return
+        periodDao.update(open.copy(flowIntensity = intensity))
+    }
+
+    suspend fun logSymptom(
+        date: LocalDate,
+        symptom: String,
+        severity: Int,
+        notes: String? = null
+    ) {
         val clamped = severity.coerceIn(1, 5)
         symptomDao.insert(
             SymptomEntry(
                 date = date,
                 symptomType = symptom,
-                severity = clamped
+                severity = clamped,
+                notes = notes?.takeIf { it.isNotBlank() }
             )
         )
     }
 
-    suspend fun logMood(date: LocalDate, mood: String, intensity: Int) {
+    suspend fun logMood(
+        date: LocalDate,
+        mood: String,
+        intensity: Int,
+        notes: String? = null
+    ) {
         val clamped = intensity.coerceIn(1, 5)
         moodDao.insert(
             MoodEntry(
                 date = date,
                 moods = mood,
-                intensity = clamped
+                intensity = clamped,
+                notes = notes?.takeIf { it.isNotBlank() }
             )
         )
     }
