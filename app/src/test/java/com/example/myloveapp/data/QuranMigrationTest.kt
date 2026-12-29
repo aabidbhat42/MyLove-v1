@@ -36,7 +36,7 @@ class QuranMigrationTest {
             }
         }
         assertEquals("keep", query("SELECT notes FROM period_entries WHERE id = 1"))
-        assertEquals("33", query("SELECT "count" FROM tasbih_session WHERE id = 4"))
+        assertEquals("33", query("""SELECT "count" FROM tasbih_session WHERE id = 4"""))
         assertEquals("hello", query("SELECT text FROM companion_messages WHERE id = 3"))
         assertEquals("255", query("SELECT ayah FROM quran_bookmark WHERE surah = 2"))
         assertEquals("18", query("SELECT surah FROM quran_progress WHERE id = 1"))
