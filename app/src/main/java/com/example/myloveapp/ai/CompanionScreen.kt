@@ -33,9 +33,6 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
 
     Scaffold(
         modifier = Modifier.imePadding(),
-        topBar = {
-            TopAppBar(title = { Text("Companion") })
-        },
         bottomBar = {
             Column(modifier = Modifier.navigationBarsPadding().padding(12.dp)) {
                 state.pendingConfirmation?.let { pending ->
@@ -89,7 +86,9 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("Assalamu alaikum", style = MaterialTheme.typography.headlineSmall)
+                Text("Companion", style = MaterialTheme.typography.headlineMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Assalamu alaikum", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "A private place to talk. Cycle answers come from your logged data. This is not medical advice.",
@@ -98,30 +97,38 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 suggestions.forEach { suggestion ->
-                    SuggestionChip(
+                    OutlinedButton(
                         onClick = { viewModel.send(suggestion) },
-                        label = { Text(suggestion) },
                         modifier = Modifier.padding(bottom = 8.dp)
-                    )
+                    ) {
+                        Text(suggestion)
+                    }
                 }
             }
         } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(state.messages, key = { it.id }) { message ->
-                    MessageBubble(message)
-                }
-                if (state.providerUnavailable) {
-                    item {
-                        Text(
-                            "Model not connected. Settings can enable remote AI later. No personal data was sent.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                Text(
+                    "Companion",
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(state.messages, key = { it.id }) { message ->
+                        MessageBubble(message)
+                    }
+                    if (state.providerUnavailable) {
+                        item {
+                            Text(
+                                "Model not connected. Settings can enable remote AI later. No personal data was sent.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
