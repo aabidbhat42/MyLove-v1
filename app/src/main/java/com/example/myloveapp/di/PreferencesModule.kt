@@ -1,6 +1,7 @@
 package com.example.myloveapp.di
 
 import android.content.Context
+import com.example.myloveapp.ai.AiConsentStore
 import com.example.myloveapp.data.preferences.UserPreferences
 import dagger.Module
 import dagger.Provides
@@ -17,4 +18,8 @@ object PreferencesModule {
     fun provideUserPreferences(@ApplicationContext context: Context): UserPreferences {
         return UserPreferences(context)
     }
+
+    @Provides
+    @Singleton
+    fun provideAiConsentStore(preferences: UserPreferences): AiConsentStore = preferences
 }

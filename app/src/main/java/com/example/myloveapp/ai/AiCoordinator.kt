@@ -2,10 +2,11 @@ package com.example.myloveapp.ai
 
 /**
  * Coordinates consent, routing, and the provider. UI and domain logic stay outside this class.
+ * Consent is read from the store on each prepare call so settings changes apply immediately.
  */
 class AiCoordinator(
     private val provider: AiProvider,
-    private val consent: AiConsent
+    private val consentStore: AiConsentStore
 ) {
     fun prepare(userText: String): PreparedRequest {
         val decision = IntentRouter.route(userText)
@@ -19,7 +20,7 @@ class AiCoordinator(
             personalContext = personalContextFor(decision.intent)
         )
 
-        val consentFailure = ConsentPolicy.check(request, consent)
+        val consentFailure = ConsentPolicy.check(request, consentStore.current())
         if (consentFailure != null) {
             return PreparedRequest.ConsentDenied(decision, consentFailure)
         }
