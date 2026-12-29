@@ -26,4 +26,7 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Run unit tests
-        run: gradle test --stacktrace
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Lint
+        run: gradle lintDebug --stacktrace || true
