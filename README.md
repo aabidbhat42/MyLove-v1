@@ -1,20 +1,26 @@
 # MyLove v1
 
-Premium private Android companion.
+Premium private Android companion application.
 
-**Branch:** `rebuild/mylove-v1`
+**Repository:** https://github.com/aabidbhat42/MyLove-v1  
+**Active branch:** `rebuild/mylove-v1`
 
-This is a fresh implementation. Legacy repository: https://github.com/aabidbhat42/MyLoveApp2
+## Status
 
-## Phase 0 complete
-Documentation in `/docs`.
+### Phase 0 — Complete
+Legacy assessment, product specification, architecture, design system, and privacy plan documented in `/docs`.
 
-## Next: Phase 1 — Foundation
-- Project structure
-- Design system
-- Navigation shell
-- Room foundation
-- DI
-- Basic CI
+### Phase 1 — Foundation (in progress)
+- Fresh Android project structure (Kotlin + Jetpack Compose + Material 3)
+- Hilt dependency injection
+- Room + DataStore ready
+- Navigation shell with five primary destinations
+- Basic theme (light/dark)
+- Application ID preserved as `com.example.myloveapp` for migration compatibility
 
-Built with care for privacy, correctness, and calm UX.
+Open the project in Android Studio, sync Gradle, and run.
+
+## Principles
+Local-first. No mandatory account. Privacy by design. Verified Islamic content. Deterministic cycle engine. Consent-gated AI.
+
+Legacy reference: https://github.com/aabidbhat42/MyLoveApp2
