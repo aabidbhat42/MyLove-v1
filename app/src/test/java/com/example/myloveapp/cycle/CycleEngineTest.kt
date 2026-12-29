@@ -54,13 +54,14 @@ class CycleEngineTest {
 
     @Test
     fun irregularCycles_areIgnored() {
+        // e1 -> e2 is 9 days (below the 15-day minimum) and must be ignored.
+        // e2 -> e3 is exactly 28 days and is the only valid cycle.
         val e1 = PeriodEntry(startDate = LocalDate.of(2025, 1, 1), endDate = LocalDate.of(2025, 1, 4))
-        val e2 = PeriodEntry(startDate = LocalDate.of(2025, 1, 10), endDate = LocalDate.of(2025, 1, 13)) // too short
-        val e3 = PeriodEntry(startDate = LocalDate.of(2025, 2, 8), endDate = LocalDate.of(2025, 2, 12))
+        val e2 = PeriodEntry(startDate = LocalDate.of(2025, 1, 10), endDate = LocalDate.of(2025, 1, 13))
+        val e3 = PeriodEntry(startDate = LocalDate.of(2025, 2, 7), endDate = LocalDate.of(2025, 2, 11))
 
         val result = CycleEngine.predict(listOf(e1, e2, e3), LocalDate.of(2025, 2, 15))
 
-        // Only the 28-day cycle should be counted
         assertEquals(28, result.averageCycleLength)
     }
 }
