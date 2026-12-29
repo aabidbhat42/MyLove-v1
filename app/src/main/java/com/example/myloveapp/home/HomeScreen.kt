@@ -23,7 +23,7 @@ fun HomeScreen() {
             text = "Assalamu alaikum",
             style = MaterialTheme.typography.headlineMedium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = today.format(formatter),
             style = MaterialTheme.typography.bodyLarge,
@@ -32,12 +32,27 @@ fun HomeScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text("Today’s overview", style = MaterialTheme.typography.titleMedium)
-        Text("Prayer times, cycle status, mood, and reminders will appear here once modules are connected.", style = MaterialTheme.typography.bodyMedium)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Today’s overview", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    "Prayer times, cycle status, and reminders will appear here once modules are connected.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text("Quick actions", style = MaterialTheme.typography.titleMedium)
-        Text("Log period · Log symptoms · Open Quran · Add memory · AI companion", style = MaterialTheme.typography.bodyMedium)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Quick actions", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Log period — use the Cycle tab", style = MaterialTheme.typography.bodyMedium)
+                Text("Islam content — coming soon", style = MaterialTheme.typography.bodyMedium)
+                Text("Memories — coming soon", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }

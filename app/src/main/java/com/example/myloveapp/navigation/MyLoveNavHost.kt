@@ -1,9 +1,16 @@
 package com.example.myloveapp.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,6 +21,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.myloveapp.cycle.CycleScreen
 import com.example.myloveapp.data.preferences.UserPreferences
 import com.example.myloveapp.home.HomeScreen
+import com.example.myloveapp.islam.IslamScreen
+import com.example.myloveapp.memories.MemoriesScreen
 import com.example.myloveapp.onboarding.OnboardingScreen
 import com.example.myloveapp.settings.SettingsScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,13 +31,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed class Screen(val route: String, val title: String) {
-    object Onboarding : Screen("onboarding", "Onboarding")
-    object Home : Screen("home", "Home")
-    object Islam : Screen("islam", "Islam")
-    object Cycle : Screen("cycle", "Cycle")
-    object Memories : Screen("memories", "Memories")
-    object Settings : Screen("settings", "Settings")
+sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
+    object Onboarding : Screen("onboarding", "Onboarding", Icons.Default.Home)
+    object Home : Screen("home", "Home", Icons.Default.Home)
+    object Islam : Screen("islam", "Islam", Icons.Default.Book)
+    object Cycle : Screen("cycle", "Cycle", Icons.Default.CalendarMonth)
+    object Memories : Screen("memories", "Memories", Icons.Default.PhotoLibrary)
+    object Settings : Screen("settings", "Settings", Icons.Default.Settings)
 }
 
 @HiltViewModel
@@ -72,7 +81,7 @@ fun MyLoveNavHost(
                                     restoreState = true
                                 }
                             },
-                            icon = { /* icon */ },
+                            icon = { Icon(screen.icon, contentDescription = screen.title) },
                             label = { Text(screen.title) }
                         )
                     }
@@ -98,9 +107,9 @@ fun MyLoveNavHost(
                 )
             }
             composable(Screen.Home.route) { HomeScreen() }
-            composable(Screen.Islam.route) { Text("Islam") }
+            composable(Screen.Islam.route) { IslamScreen() }
             composable(Screen.Cycle.route) { CycleScreen() }
-            composable(Screen.Memories.route) { Text("Memories") }
+            composable(Screen.Memories.route) { MemoriesScreen() }
             composable(Screen.Settings.route) { SettingsScreen() }
         }
     }

@@ -13,28 +13,35 @@ fun SettingsScreen() {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Text("Settings", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text("Profile", style = MaterialTheme.typography.titleMedium)
-        Text("Display name, language, timezone — coming soon", style = MaterialTheme.typography.bodyMedium)
+        SettingsSection(
+            title = "Profile",
+            body = "Display name, language, timezone — coming soon"
+        )
+        SettingsSection(
+            title = "Privacy & Data",
+            body = "App lock, encrypted backup, export, delete — coming soon"
+        )
+        SettingsSection(
+            title = "AI",
+            body = "Model provider, consent, conversation history — coming soon"
+        )
+        SettingsSection(
+            title = "Theme",
+            body = "Light / Dark / System — follows system for now"
+        )
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text("Privacy & Data", style = MaterialTheme.typography.titleMedium)
-        Text("App lock, encrypted backup, export, delete — coming soon", style = MaterialTheme.typography.bodyMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text("AI", style = MaterialTheme.typography.titleMedium)
-        Text("Model provider, consent, conversation history — coming soon", style = MaterialTheme.typography.bodyMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text("Theme", style = MaterialTheme.typography.titleMedium)
-        Text("Light / Dark / System — coming soon", style = MaterialTheme.typography.bodyMedium)
+@Composable
+private fun SettingsSection(title: String, body: String) {
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(body, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
