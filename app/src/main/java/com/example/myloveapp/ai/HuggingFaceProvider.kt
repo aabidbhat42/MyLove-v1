@@ -1,25 +1,36 @@
 package com.example.myloveapp.ai
 
 /**
- * Hugging Face Inference provider for Qwen2.5-Instruct.
- * Token must come from the user or a backend proxy. Never hard-code credentials.
- * Returns NotConfigured until a real Inference client is implemented.
+ * Hugging Face Inference Providers chat client.
+ * Token is supplied at runtime. Never hard-coded. Never logged.
  */
 class HuggingFaceProvider(
-    private val modelId: String = "Qwen/Qwen2.5-7B-Instruct",
-    private val apiTokenProvider: () -> String? = { null }
+    private val modelId: String = HuggingFaceModels.SELECTED,
+    private val tokenProvider: suspend () -> String?,
+    private val transport: HuggingFaceTransport,
+    private val endpoint: String = HuggingFaceModels.CHAT_ENDPOINT
 ) : AiProvider {
 
     override val name: String = "Hugging Face / $modelId"
 
-    override val isConfigured: Boolean
-        get() = !apiTokenProvider().isNullOrBlank()
+    override val isConfigured: Boolean = true
 
     override suspend fun generate(request: AiRequest): AiResult {
-        if (!isConfigured) {
-            return AiResult.Failure(AiError.NotConfigured)
+        val token = tokenProvider()?.takeIf { it.isNotBlank() }
+            ?: return AiResult.Failure(AiError.NotConfigured)
+
+        val messages = listOf(
+            ChatMessage(
+                role = "system",
+                content = "You are a private companion. Do not invent Quranic verses, Hadith, or religious rulings. Do not give medical diagnoses. Use only the conversation provided."
+            )
+        ) + request.messages
+
+        val body = HuggingFaceResponseParser.requestBody(modelId, messages, request.maxTokens)
+        return when (val outcome = transport.post(endpoint, token, body)) {
+            is HttpOutcome.Success -> HuggingFaceResponseParser.parse(outcome.body)
+            is HttpOutcome.HttpError -> AiResult.Failure(AiError.Provider(HuggingFaceResponseParser.errorForStatus(outcome.code)))
+            is HttpOutcome.Network -> AiResult.Failure(AiError.Provider(outcome.message))
         }
-        // Real Inference API call is not implemented in this increment.
-        return AiResult.Failure(AiError.Provider("Hugging Face Inference client is not implemented yet."))
     }
 }
