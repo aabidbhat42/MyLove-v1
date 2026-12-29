@@ -37,7 +37,9 @@ class CompanionViewModel @Inject constructor(
     fun send(text: String) {
         if (_state.value.isLoading) return
         requestJob = viewModelScope.launch {
-            _state.value = interactor.send(_state.value, text)
+            _state.value = interactor.send(_state.value, text) { partial ->
+                _state.value = partial
+            }
         }
     }
 
