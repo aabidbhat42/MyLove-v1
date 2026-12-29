@@ -63,7 +63,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                         value = input,
                         onValueChange = { input = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Write a message") },
+                        placeholder = { Text("Write in English") },
                         singleLine = true,
                         enabled = !state.isLoading
                     )
@@ -91,7 +91,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 Text("Assalamu alaikum", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "A private place to talk. Cycle answers come from your logged data. This is not medical advice.",
+                    "A private place to talk. This companion supports English only. Cycle answers come from your logged data. This is not medical advice.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -111,6 +111,12 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     "Companion",
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+                Text(
+                    "English only",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 LazyColumn(
                     state = listState,
