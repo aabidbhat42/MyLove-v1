@@ -2,16 +2,17 @@
 
 ## Completed so far
 - Project structure + Gradle
-- Navigation shell
-- Basic theme
-- AI provider abstraction (Hugging Face direction, no DeepSeek)
-- Design system color tokens started
+- Navigation shell (5 destinations)
+- Basic theme + color tokens
+- AI provider abstraction (Hugging Face / Qwen2.5 direction, no DeepSeek)
+- Room database skeleton with core entities:
+  - PeriodEntry, SymptomEntry, MoodEntry, SleepEntry, Memory, SpecialDate
 
 ## Remaining for Phase 1
-- Full design system (typography, spacing, components)
-- Room database skeleton + entities
-- Hilt modules
+- Full design system (typography, spacing, reusable components)
+- Hilt modules for DI
 - Onboarding shell
-- Settings foundation
-- Basic CI workflow
-- Empty / loading / error states
+- Settings foundation screens
+- Basic GitHub Actions CI workflow
+- Empty / loading / error state patterns
+- Type converters for LocalDate in Room
