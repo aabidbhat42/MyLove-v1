@@ -14,10 +14,15 @@ interface DeviceLocationReader {
 class AndroidDeviceLocationReader(
     private val context: Context
 ) : DeviceLocationReader {
-    override fun hasPermission(): Boolean = locationPermitted()
+    override fun hasPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+    }
 
     override fun lastKnown(): GeoPoint? {
-        if (!locationPermitted()) return null
+        if (!hasPermission()) return null
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val providers = listOf(
             LocationManager.NETWORK_PROVIDER,
@@ -25,8 +30,15 @@ class AndroidDeviceLocationReader(
             LocationManager.PASSIVE_PROVIDER
         )
         for (provider in providers) {
+            if (ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                return null
+            }
             val enabled = runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false)
-            if (!enabled || !locationPermitted()) continue
+            if (!enabled) continue
             val location = try {
                 manager.getLastKnownLocation(provider)
             } catch (security: SecurityException) {
@@ -35,12 +47,5 @@ class AndroidDeviceLocationReader(
             if (location != null) return GeoPoint(location.latitude, location.longitude)
         }
         return null
-    }
-
-    private fun locationPermitted(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
     }
 }
