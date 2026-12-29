@@ -152,8 +152,8 @@ class CompanionInteractor(
                     else current.copy(isLoading = false)
                 }
                 is StreamEvent.Error -> {
-                    if (accumulated.isBlank()) failureState(current, AiError.Provider(event.message))
-                    else current.copy(isLoading = false, error = event.message).withText(id, accumulated, interrupted = true)
+                    if (accumulated.isBlank()) failureState(current, event.error)
+                    else current.copy(isLoading = false, error = event.error.message()).withText(id, accumulated, interrupted = true)
                 }
             }
             onUpdate(current)
