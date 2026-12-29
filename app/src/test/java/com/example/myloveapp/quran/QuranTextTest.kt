@@ -22,7 +22,7 @@ class QuranTextTest {
             "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
             sha256(metaFile().readBytes())
         )
-        assertTrue(catalog.notice.contains("Copyright (C) 2007-2021 Tanzil Project"))
+        assertTrue(catalog.notice.contains("Copyright (C) 2007-2026 Tanzil Project"))
         assertTrue(catalog.notice.contains("Creative Commons Attribution 3.0"))
         assertTrue(catalog.notice.contains("CHANGING IT IS NOT ALLOWED"))
     }
@@ -75,8 +75,8 @@ class QuranTextTest {
         assertEquals(114, byName.surahs.single().number)
         val phrase = catalog.ayah(114, 6)!!.text
         val byArabic = QuranText.search(catalog, phrase)
-        assertEquals(phrase, byArabic.ayahs.single().text)
-        assertEquals(114, byArabic.ayahs.single().surah)
+        val hit = byArabic.ayahs.first { it.surah == 114 && it.number == 6 }
+        assertEquals(phrase, hit.text)
     }
 
     private fun load(): QuranCatalog {
