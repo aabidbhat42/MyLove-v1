@@ -41,6 +41,7 @@ class StreamingCompanionTest {
         assertTrue(updates.contains("Hello"))
         assertFalse(result.messages.last().interrupted)
         assertFalse(result.isLoading)
+        assertFalse(result.providerUnavailable)
     }
 
     @Test
