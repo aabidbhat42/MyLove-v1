@@ -24,8 +24,9 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val lastText = state.messages.lastOrNull()?.text
 
-    LaunchedEffect(state.messages.size) {
+    LaunchedEffect(state.messages.size, lastText) {
         if (state.messages.isNotEmpty()) {
             listState.animateScrollToItem(state.messages.lastIndex)
         }
@@ -53,7 +54,10 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Thinking", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            if (lastText.isNullOrBlank()) "Thinking" else "Writing",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = viewModel::cancel) { Text("Stop") }
                     }
@@ -145,6 +149,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
 @Composable
 private fun MessageBubble(message: ConversationMessage) {
     val isUser = message.author == MessageAuthor.USER
+    if (message.text.isBlank()) return
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
@@ -154,12 +159,16 @@ private fun MessageBubble(message: ConversationMessage) {
             shape = MaterialTheme.shapes.large,
             modifier = Modifier.widthIn(max = 280.dp)
         ) {
-            Text(
-                message.text,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Text(
+                    message.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (message.interrupted) {
+                    Text("Interrupted", style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 }
