@@ -20,11 +20,13 @@
 - Navigation skips onboarding if already completed
 - MyLoveApplication with @HiltAndroidApp
 - themes.xml (light + night) referenced by AndroidManifest
+- AndroidManifest cleaned of missing launcher icon references
 
 ## Remaining for Phase 1
 - Proper Gradle wrapper files (generate via Android Studio or `gradle wrapper` once the project is open)
 - Additional reusable components (cards, sheets)
 - Basic unit tests for preferences / navigation
+- Launcher icons (can be added later via Android Studio)
 
 ## Known CI note
-CI previously failed due to missing AndroidX flag and missing classes. These have been added. New runs should progress further.
+CI failed on missing mipmap/ic_launcher and Theme.MyLove. Themes added and icon references removed. New runs should succeed if no further resource or compile issues remain.
