@@ -13,18 +13,20 @@
 5. Data loss is only acceptable in explicit, user-initiated reset flows.
 
 ## Schema location
-Add to `app/build.gradle.kts` when ready for export:
+Configured in `app/build.gradle.kts`:
 ```kotlin
-android {
-    defaultConfig {
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments["room.schemaLocation"] = "$projectDir/schemas"
-            }
-        }
+javaCompileOptions {
+    annotationProcessorOptions {
+        arguments["room.schemaLocation"] = "$projectDir/schemas"
     }
 }
 ```
 
 ## Version history
 - v1: Initial entities (PeriodEntry, SymptomEntry, MoodEntry, SleepEntry, Memory, SpecialDate)
+  - PeriodEntry includes flowIntensity and notes
+  - SymptomEntry includes notes
+  - MoodEntry includes notes
+
+## Phase 2 note
+Flow intensity logging and symptom/mood notes were implemented against existing v1 columns. No migration was required and the database version remains 1.
