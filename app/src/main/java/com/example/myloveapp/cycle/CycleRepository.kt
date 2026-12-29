@@ -18,6 +18,8 @@ class CycleRepository @Inject constructor(
     private val moodDao: MoodDao
 ) {
     fun observePeriods(): Flow<List<PeriodEntry>> = periodDao.getAll()
+    fun observeSymptoms(): Flow<List<SymptomEntry>> = symptomDao.getAll()
+    fun observeMoods(): Flow<List<MoodEntry>> = moodDao.getAll()
 
     suspend fun logPeriodStart(date: LocalDate = LocalDate.now()) {
         periodDao.insert(PeriodEntry(startDate = date))
@@ -28,21 +30,24 @@ class CycleRepository @Inject constructor(
         periodDao.update(open.copy(endDate = date))
     }
 
-    suspend fun logSymptom(date: LocalDate, symptom: String) {
+    suspend fun logSymptom(date: LocalDate, symptom: String, severity: Int) {
+        val clamped = severity.coerceIn(1, 5)
         symptomDao.insert(
             SymptomEntry(
                 date = date,
                 symptomType = symptom,
-                severity = 3
+                severity = clamped
             )
         )
     }
 
-    suspend fun logMood(date: LocalDate, mood: String) {
+    suspend fun logMood(date: LocalDate, mood: String, intensity: Int) {
+        val clamped = intensity.coerceIn(1, 5)
         moodDao.insert(
             MoodEntry(
                 date = date,
-                moods = mood
+                moods = mood,
+                intensity = clamped
             )
         )
     }

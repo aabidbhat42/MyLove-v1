@@ -64,4 +64,38 @@ class CycleEngineTest {
 
         assertEquals(28, result.averageCycleLength)
     }
+
+    @Test
+    fun tooLongCycle_isIgnored() {
+        val e1 = PeriodEntry(startDate = LocalDate.of(2025, 1, 1), endDate = LocalDate.of(2025, 1, 5))
+        val e2 = PeriodEntry(startDate = LocalDate.of(2025, 4, 1), endDate = LocalDate.of(2025, 4, 5)) // 90 days
+
+        val result = CycleEngine.predict(listOf(e1, e2), LocalDate.of(2025, 4, 10))
+
+        assertNull(result.averageCycleLength)
+        assertNull(result.nextPeriodStart)
+    }
+
+    @Test
+    fun completedPeriod_notOnPeriodAfterEnd() {
+        val entry = PeriodEntry(
+            startDate = LocalDate.of(2025, 1, 1),
+            endDate = LocalDate.of(2025, 1, 5)
+        )
+        val result = CycleEngine.predict(listOf(entry), LocalDate.of(2025, 1, 10))
+
+        assertFalse(result.isOnPeriod)
+        assertEquals(10, result.currentCycleDay)
+    }
+
+    @Test
+    fun multipleValidCycles_averagesCorrectly() {
+        val e1 = PeriodEntry(startDate = LocalDate.of(2025, 1, 1), endDate = LocalDate.of(2025, 1, 4))
+        val e2 = PeriodEntry(startDate = LocalDate.of(2025, 1, 29), endDate = LocalDate.of(2025, 2, 1)) // 28
+        val e3 = PeriodEntry(startDate = LocalDate.of(2025, 2, 26), endDate = LocalDate.of(2025, 3, 1)) // 28
+
+        val result = CycleEngine.predict(listOf(e1, e2, e3), LocalDate.of(2025, 3, 5))
+
+        assertEquals(28, result.averageCycleLength)
+    }
 }
