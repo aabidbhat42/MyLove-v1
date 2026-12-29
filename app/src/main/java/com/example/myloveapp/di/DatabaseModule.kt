@@ -3,6 +3,12 @@ package com.example.myloveapp.di
 import android.content.Context
 import androidx.room.Room
 import com.example.myloveapp.data.AppDatabase
+import com.example.myloveapp.data.dao.MemoryDao
+import com.example.myloveapp.data.dao.MoodDao
+import com.example.myloveapp.data.dao.PeriodDao
+import com.example.myloveapp.data.dao.SleepDao
+import com.example.myloveapp.data.dao.SpecialDateDao
+import com.example.myloveapp.data.dao.SymptomDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,6 +27,26 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "mylove.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration()
+            .build()
     }
+
+    @Provides
+    fun providePeriodDao(database: AppDatabase): PeriodDao = database.periodDao()
+
+    @Provides
+    fun provideSymptomDao(database: AppDatabase): SymptomDao = database.symptomDao()
+
+    @Provides
+    fun provideMoodDao(database: AppDatabase): MoodDao = database.moodDao()
+
+    @Provides
+    fun provideSleepDao(database: AppDatabase): SleepDao = database.sleepDao()
+
+    @Provides
+    fun provideMemoryDao(database: AppDatabase): MemoryDao = database.memoryDao()
+
+    @Provides
+    fun provideSpecialDateDao(database: AppDatabase): SpecialDateDao = database.specialDateDao()
 }
