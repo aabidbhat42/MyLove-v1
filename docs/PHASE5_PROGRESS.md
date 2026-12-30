@@ -2,7 +2,7 @@
 
 **Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
 
-The automated result below is for the photo-loading commit. The hardening commit has its own CI run, recorded after that run finishes. None of the phone checks in `docs/PHASE5_DEVICE_TEST_CHECKLIST.md` have been done.
+Debug APK, unit tests, and lint passed on the hardening commit `70eae7c7f695422b94c65c45ba3658c127783c75`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52691179974. That run uploads the `app-debug` artifact. None of the phone checks in `docs/PHASE5_DEVICE_TEST_CHECKLIST.md` have been done.
 
 ## What was already there
 
