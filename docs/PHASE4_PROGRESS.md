@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times, Tasbih, the Quran reader, ClearQuran English text and audio, and the HadeethEnc Hadith library are implemented. Arabic recitation and duas are not.**
+**Status: prayer times, Tasbih, the Quran reader, ClearQuran English text and audio, the HadeethEnc Hadith library, and a small duas section are implemented. Arabic recitation is not.**
 
 ## Prayer times
 
@@ -77,6 +77,14 @@ Debug APK, unit tests, and lint passed on `b743f56`: https://github.com/aabidbha
 - Sunnah.com was not used.
 
 Debug APK, unit tests, and lint passed on `38936cfe006bc1cf36666cbc59fbb7baf3ed9d05`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52681602277
+
+## Duas and adhkar
+
+- A short Duas section is in the Islam tab. It is not a copy of Hisn al-Muslim.
+- Fifteen Quranic duas are ayah references. Arabic comes from the bundled Tanzil text and English from ClearQuran. The words are not rewritten. There is no separate transliteration, because no licensed transliteration was found.
+- Twelve Hadith duas are existing HadeethEnc entries: 5490 and 5485 for morning and evening, 3008 for evening, 6034 and 6167 for sleep, 6003 for travel, 5503 and 5482 for daily use, 5507 and 5402 for dhikr, and 3518 and 3096 for prayer. Grades and source lines stay in HadeethEnc's wording.
+- Saved duas use `dua_bookmark`. Migration 5 to 6 adds only that table.
+- Copy sends the Arabic, English, and reference to the clipboard. No audio and no reminders were added.
 
 ## Still not implemented
 
@@ -155,4 +163,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Arabic recitation, further translations, duas, and companion retrieval.
+Arabic recitation, further translations, and companion retrieval.

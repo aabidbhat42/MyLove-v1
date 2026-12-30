@@ -52,3 +52,7 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
 - v5: Added Hadith bookmarks.
   - `hadith_bookmark`: HadeethEnc id and created time. The Hadith text stays in the bundled SQLite files.
   - Migration `MIGRATION_4_5` creates only that table.
+
+- v6: Added dua bookmarks.
+  - `dua_bookmark`: a key such as `quran-2-201` or `hadith-5490`, plus the created time. The dua text is not copied into this table.
+  - Migration `MIGRATION_5_6` creates only that table.

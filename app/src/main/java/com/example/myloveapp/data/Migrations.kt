@@ -110,3 +110,20 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         HADITH_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val DUA_MIGRATION_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `dua_bookmark` (
+        `duaKey` TEXT NOT NULL,
+        `createdAt` INTEGER NOT NULL,
+        PRIMARY KEY(`duaKey`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        DUA_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}
