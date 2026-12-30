@@ -18,4 +18,6 @@ Theme follows the system by default. Settings has working Light, Dark, and Syste
 
 The phone photos from 30 December 2026, 16:34–16:36 IST, still show the previous interface: the generic “Location is unavailable” sentence, cycle rows of dashes, and the Hugging Face token field. Those strings are no longer in this source. CI for `b563fad` failed before it uploaded an APK, so that run could not have been the build in the photos.
 
+Automated checks for `6fc4d5a` passed on https://github.com/aabidbhat42/MyLove-v1/actions/runs/52742779319: debug APK, unit tests, lint, and an unsigned release (`SIGNED=no`, SHA-256 `12c704158e5d7ac1a41a8548de0e43545a5208368e0bb0120583465705421d7c`). Install the `app-debug` artifact from that run. Uninstall an older debug build first if Android refuses the install; the runner debug key is not stable, and backup is off, so uninstall deletes local data.
+
 No phone screenshots of the new theme. No check of large text, RTL Arabic, or every screen size. The app is not release-ready. Phase 7 and Phase 8 stay open.

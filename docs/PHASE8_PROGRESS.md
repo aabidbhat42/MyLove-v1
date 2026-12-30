@@ -4,6 +4,8 @@
 
 Phase 7 was not closed. No phone results were supplied. The audit commit is `3559d5d259247d17943b5c7ca80d2e4b84d2636a`. Debug build, unit tests, unsigned release build, and both artifact uploads passed on `3559d5d259247d17943b5c7ca80d2e4b84d2636a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865. The documentation commit `abc8c46` then failed in https://github.com/aabidbhat42/MyLove-v1/actions/runs/52711778671 because `:app:collectReleaseDependencies` ran out of Java heap. That is a build-memory failure, not a test failure. The Gradle heap is now 4 GB and the release APK is built in a fresh process. The lint step can still look green when lint fails, because the workflow ends that command with `|| true`.
 
+Commit `b563fad` removed that `|| true`. Commit `6fc4d5a` then passed debug, unit tests, lint, and unsigned release on https://github.com/aabidbhat42/MyLove-v1/actions/runs/52742779319. That run's `app-release-unsigned.apk` is `SIGNED=no`, SHA-256 `12c704158e5d7ac1a41a8548de0e43545a5208368e0bb0120583465705421d7c`. Phase 7 and Phase 8 remain open. Phone checks remain undone.
+
 Release file from the heap-fix run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52713249630 : `app-release-unsigned.apk`, `SIGNED=no`, SHA-256 `ebff738d4ad73f8e4ccd360ba0927174b8f17be81cf9cba321da67e8e861cd7b`. The artifact zip is about 102 MB. An earlier successful unsigned APK, run 52710079865, had SHA-256 `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`. The bytes differ because the package stores build timestamps. Use the `sha256sum` line from the run you download. It is not a signed release and not a Play upload. Phone testing should use `app-debug` from that same run.
 
 ## What was inspected

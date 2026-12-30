@@ -43,6 +43,7 @@ Legacy assessment, product specification, architecture, design system, and priva
 ### Prayer, cycle, and on-device model
 - Device location now requests a fresh fix and can fall back to saved coordinates. Cycle logging uses the selected date and reports what happened.
 - The default companion model is an on-device download, not a Hugging Face token. Phone checks are still open. See `docs/LOCAL_AI_MODEL.md` and `docs/UI_REDESIGN_DEVICE_TEST_CHECKLIST.md`.
+- Automated checks for `6fc4d5a` passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52742779319. Install `app-debug` from that run. The release APK in that run is unsigned.
 
 Open the project in Android Studio, sync Gradle, and run.
 
