@@ -15,8 +15,8 @@ class SleepRulesTest {
     fun overnightDurationIsPositiveAndInvalidRangesAreRejected() {
         val bed = LocalDateTime.of(2026, 4, 1, 23, 10)
         val wake = LocalDateTime.of(2026, 4, 2, 6, 40)
-        assertEquals(8 * 60 + 30, SleepRules.durationMinutes(bed, wake))
-        assertEquals("8h 30m", SleepRules.formatDuration(450))
+        assertEquals(7 * 60L + 30L, SleepRules.durationMinutes(bed, wake))
+        assertEquals("7h 30m", SleepRules.formatDuration(450))
         assertNull(SleepRules.durationMinutes(wake, bed))
         assertEquals("Wake time must be after bedtime.", SleepRules.problem(wake, bed, now))
         assertEquals("Bedtime cannot be in the future.", SleepRules.problem(now.plusHours(1), null, now))
@@ -40,7 +40,7 @@ class SleepRulesTest {
             SleepEntry(3, LocalDateTime.of(2026, 4, 2, 1, 0), null, 1),
             SleepEntry(4, LocalDateTime.of(2026, 3, 1, 23, 0), LocalDateTime.of(2026, 3, 2, 7, 0), 2)
         )
-        assertEquals((8 * 60 + 6 * 60) / 2, SleepRules.averageMinutes(entries, now))
+        assertEquals(420L, SleepRules.averageMinutes(entries, now))
         assertEquals(4.0, SleepRules.averageQuality(entries, now)!!, 0.01)
         assertEquals(2, SleepRules.completedInLastWeek(entries, now).size)
     }
