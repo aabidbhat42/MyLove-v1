@@ -24,10 +24,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,13 +49,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.collectAsState
 import com.example.myloveapp.R
 
 private val QuranTypeface = FontFamily(Font(R.font.scheherazade_new))
 
 @Composable
-fun QuranScreen(viewModel: QuranViewModel) {
+fun QuranScreen(
+    viewModel: QuranViewModel,
+    audioViewModel: QuranAudioViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsState()
     if (!state.ready) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -57,7 +69,7 @@ fun QuranScreen(viewModel: QuranViewModel) {
     }
     when (state.page) {
         QuranPage.LIST -> SurahList(state, viewModel)
-        QuranPage.READER -> Reader(state, viewModel)
+        QuranPage.READER -> Reader(state, viewModel, audioViewModel)
         QuranPage.BOOKMARKS -> Bookmarks(state, viewModel)
         QuranPage.ABOUT -> About(state.notice, state.translationNotice, viewModel::showList)
     }
@@ -176,7 +188,7 @@ private fun SurahList(state: QuranUiState, viewModel: QuranViewModel) {
 }
 
 @Composable
-private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
+private fun Reader(state: QuranUiState, viewModel: QuranViewModel, audioViewModel: QuranAudioViewModel) {
     val surah = state.openSurah ?: return
     val listState = rememberLazyListState()
     var jump by remember(surah.number) { mutableStateOf("") }
@@ -204,6 +216,7 @@ private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
             Text(if (state.showEnglish) "Arabic and English" else "Arabic only", modifier = Modifier.weight(1f))
             Switch(checked = state.showEnglish, onCheckedChange = viewModel::setShowEnglish)
         }
+        AudioBar(surah.number, state.openAyah, audioViewModel)
         Row(modifier = Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = jump,
@@ -255,6 +268,7 @@ private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(arabicNumber(ayah.number), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { audioViewModel.toggle(ayah.surah, ayah.number) }) { Text("Listen") }
                     IconButton(onClick = { viewModel.toggleBookmark(ayah.surah, ayah.number) }) {
                         Icon(
                             imageVector = if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
@@ -332,7 +346,48 @@ private fun About(notice: String, translationNotice: String, onBack: () -> Unit)
     }
 }
 
+@Composable
+private fun AudioBar(surah: Int, ayah: Int, audioViewModel: QuranAudioViewModel) {
+    val status by audioViewModel.status.collectAsState()
+    val context = LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        audioViewModel.toggle(surah, ayah)
+    }
+    fun listen() {
+        val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else audioViewModel.toggle(surah, ayah)
+    }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(
+            "English audio by Talal Itani. This is not an Arabic recitation.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = audioViewModel::previous) { Text("Previous") }
+            TextButton(onClick = { if (status.playing && status.surah == surah) audioViewModel.toggle(surah, ayah) else listen() }) {
+                Text(if (status.playing && status.surah == surah) "Pause" else "Play")
+            }
+            TextButton(onClick = audioViewModel::next) { Text("Next") }
+            TextButton(onClick = { audioViewModel.setRepeat(!status.repeatAyah) }) {
+                Text(if (status.repeatAyah) "Repeat on" else "Repeat")
+            }
+        }
+        if (status.durationMs > 0 && status.surah == surah) {
+            Slider(
+                value = status.positionMs.toFloat().coerceIn(0f, status.durationMs.toFloat()),
+                onValueChange = { audioViewModel.seekTo(it.toInt()) },
+                valueRange = 0f..status.durationMs.toFloat()
+            )
+        }
+        val place = if (status.surah != null && status.ayah != null) "${status.surah}:${status.ayah}" else "Not playing"
+        Text(status.message ?: place, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 private fun arabicNumber(value: Int): String {
+
     val digits = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
     return value.toString().map { digits[it.digitToInt()] }.joinToString("")
 }

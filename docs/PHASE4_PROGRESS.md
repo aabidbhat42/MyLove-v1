@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times, Tasbih, and the Quran reader with one English translation are implemented. Hadith, duas, audio, and AI retrieval are not.**
+**Status: prayer times, Tasbih, the Quran reader, ClearQuran English text, and ClearQuran English audio are implemented. Arabic recitation, Hadith, and duas are not.**
 
 ## Prayer times
 
@@ -53,6 +53,14 @@ Debug APK, unit tests, and lint passed on `0b052862ed38a8fe2f31aa56d37067770e364
 - The reader can show Arabic only, which is the default, or Arabic with the English line under it. Search can use the English wording. Bookmarks and the last-read place are unchanged. No database migration was required.
 
 Debug APK, unit tests, and lint passed on `b64d14e667ceaa81462c81853416a40074b10d1c`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52673515756
+
+## Quran audio
+
+- Arabic recitation is not included. EveryAyah and the Islamic Network do not grant an explicit licence, and the reciter keeps the copyright.
+- English ayah audio is Talal Itani’s ClearQuran, Allah Edition, verse-by-verse MP3 zip. The same CC BY-ND 4.0 terms as the text apply: words unchanged, credit required. The zip is not inside the app. It is about 269 MB, last modified 16 April 2026, at `https://d.clearquran.com/quran-in-english-clearquran-mp3-verse-by-verse-edtion-allah.zip`.
+- A bundled index maps all 6,236 ayahs to a byte range in that zip. Playback downloads one ayah, checks the range, decodes it, and caches the MP3. Play, pause, resume, seek, next, previous, and repeat-ayah are available. Playback continues in a media foreground service.
+- Files named `surah-000` are not treated as ayahs because the publisher did not number them as ayahs.
+- This needs a network connection the first time an ayah is played. It is not Arabic tajweed recitation.
 
 ## Still not implemented
 
@@ -131,4 +139,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Quran audio, further translations, hadith, duas, notifications, and companion retrieval.
+Arabic recitation, further translations, hadith, duas, and companion retrieval.
