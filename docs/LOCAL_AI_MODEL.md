@@ -38,4 +38,6 @@ No GGUF runtime was added. A llama.cpp build was not verified against this proje
 
 Unit tests cover the download gate, checksum failure, resume range, cancellation, local routing with zero hosted calls, and on-device consent. They do not load `libllm_inference_engine_jni` and do not generate text.
 
+CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52741440472 on `b563fad` compiled the debug APK, then failed one unit test: `CompanionInteractorTest.generalMessage_showsProviderUnavailable`. The reply now says the on-device model is not downloaded and that nothing was sent. The test was still looking for the old words “not connected”. Lint and the unsigned release did not run on that commit. The assertion is updated to the new sentence.
+
 On-device generation is therefore implemented against the MediaPipe 0.10.35 API and **not demonstrated on a phone**. Do not treat the companion as working until the device checklist is done.

@@ -9,7 +9,7 @@ The installed build only asked `LocationManager.getLastKnownLocation` for coarse
 ## What changed
 
 - The manifest requests both approximate and precise location.
-- `DeviceLocationReader.resolve()` checks permission, then whether any provider is enabled, then last-known, then a one-shot update with a short timeout.
+- `DeviceLocationReader.resolve()` checks permission, then whether any provider is enabled, then last-known, then a one-shot fix with a 12 second timeout. On Android 11 and later that one-shot uses `LocationManager.getCurrentLocation`. Older versions use `requestLocationUpdates` and implement every `LocationListener` method so older phones do not crash. Passive location is used only as a cached fix, because it does not produce a new one.
 - A granted permission with no fix is not stored as a permanent failure. “Try location again” calls `resolve()` again, including when the app resumes.
 - Saved coordinates are used when the phone has no fix, and the screen says which source was used: “This phone” or “Saved coordinates…”.
 - Latitude must be between -90 and 90, longitude between -180 and 180. Invalid numbers are rejected. Nothing is invented.

@@ -45,7 +45,7 @@ Evidence: Whether the saved line is shown, and whether the field is empty. Do no
 
 Action: Tap **Clear** next to the token. Open Companion and send "Help me organise my day."
 
-Expected: The reply says the companion model is not connected and that no remote request was sent. It does not claim an answer came from the model.
+Expected: If the on-device model is not downloaded and remote AI is off, the reply says the model is not downloaded yet and that nothing was sent off this phone. It does not claim an answer came from a model. A missing token only matters after remote AI is turned on.
 
 Failure: A stack trace, a raw HTTP error, or a normal model answer.
 

@@ -44,7 +44,8 @@ class CompanionInteractorTest {
         val result = interactor().send(CompanionState(), "Help me organise my day.")
         assertTrue(result.providerUnavailable)
         assertFalse(result.isLoading)
-        assertTrue(result.messages.any { it.text.contains("not connected") })
+        assertTrue(result.messages.any { it.text.contains("not downloaded") })
+        assertTrue(result.messages.any { it.text.contains("Nothing was sent") })
     }
 
     @Test

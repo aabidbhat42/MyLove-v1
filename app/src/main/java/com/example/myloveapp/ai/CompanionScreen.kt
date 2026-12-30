@@ -169,7 +169,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     if (state.providerUnavailable) {
                         item {
                             Text(
-                                "Model not connected. Settings can enable remote AI later. No personal data was sent.",
+                                "The on-device model is not downloaded. Open Settings to get it. Nothing was sent off this phone.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

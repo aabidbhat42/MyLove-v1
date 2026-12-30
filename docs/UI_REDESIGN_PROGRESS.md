@@ -16,4 +16,6 @@ Theme follows the system by default. Settings has working Light, Dark, and Syste
 
 ## Not done
 
-No phone screenshots of the new theme. No check of large text, RTL Arabic, or every screen size. The app is not release-ready.
+The phone photos from 30 December 2026, 16:34–16:36 IST, still show the previous interface: the generic “Location is unavailable” sentence, cycle rows of dashes, and the Hugging Face token field. Those strings are no longer in this source. CI for `b563fad` failed before it uploaded an APK, so that run could not have been the build in the photos.
+
+No phone screenshots of the new theme. No check of large text, RTL Arabic, or every screen size. The app is not release-ready. Phase 7 and Phase 8 stay open.

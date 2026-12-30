@@ -1,6 +1,6 @@
 # Device checklist
 
-Install `app-debug` from the CI run for this branch. Do not treat a green CI run as these checks. None of them were done on a phone in the session that wrote this file.
+Install `app-debug` from the latest green CI run for this branch, not from an older download. The photos from 30 December 2026 still show the previous build. Do not treat a green CI run as these checks. None of them were done on a phone in the session that wrote this file.
 
 ## Prayer
 
