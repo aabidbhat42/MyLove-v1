@@ -1,6 +1,6 @@
 # Phase 7 phone test guide
 
-These checks have not been run. Do them on a phone after installing the debug APK from the latest green GitHub Actions run on `rebuild/mylove-v1` that contains the Phase 7 audit fixes. Leave a box unchecked until that step has actually been seen.
+These checks have not been run. Install the debug APK from run 52706420619, commit `70d119185511d3576f2e39f66d111311b64d069a`. A later commit that only changes this document is the same app. Leave a box unchecked until that step has actually been seen.
 
 Do not paste a Hugging Face token, a sleep note, a memory caption, or a photo into the report. For each check, reply with the check number, Pass or Fail, and one sentence describing what you saw.
 
@@ -8,7 +8,7 @@ Do not paste a Hugging Face token, a sleep note, a memory caption, or a photo in
 
 The app id is `com.example.myloveapp`. It needs Android 8.0 or newer.
 
-1. Open the successful Actions run for this branch while signed in to GitHub.
+1. Open https://github.com/aabidbhat42/MyLove-v1/actions/runs/52706420619 while signed in to GitHub. The artifact is at the bottom of that page, under Artifacts.
 2. Download the `app-debug` artifact. It is a zip. Unzip it and install `app-debug.apk`.
 3. If Android blocks the install, allow installs from the app you used to open the file.
 4. If install says the app conflicts with an existing app, or "App not installed", uninstall the old MyLove build first, then install again. Debug builds from GitHub are not signed with one stable key, so a newer APK often cannot update an older one. Uninstalling deletes the data already in the app. Backup is off, so that data is not restored.

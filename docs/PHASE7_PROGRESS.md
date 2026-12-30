@@ -1,8 +1,10 @@
 # Phase 7 progress
 
-**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED ON THE PREVIOUS COMMIT — DEVICE VERIFICATION PENDING.**
+**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
 
-Debug APK, unit tests, and lint passed on `d90b80dd05215f0f608a2a68c45e3f38a728813a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52702437188. The documentation commit `5d897cd03e18ee1216f76d0e35599b275ef18585` also passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52703590674. Both runs upload the `app-debug` artifact. A later audit commit fixes three device-facing defects. Install the APK from that commit's green run, not from 52703590674, once that run exists. The phone checks have not been done.
+The phone build is commit `70d119185511d3576f2e39f66d111311b64d069a`. Debug APK build and unit tests passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52706420619. That run uploads the `app-debug` artifact (zip about 112 MB, not expired). The Lint step is green, but the workflow ends the lint command with `|| true`, so a lint problem would not fail the run. The phone checks in `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` have not been done.
+
+Earlier automated runs, before the three audit fixes: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52702437188 on `d90b80dd05215f0f608a2a68c45e3f38a728813a`, and https://github.com/aabidbhat42/MyLove-v1/actions/runs/52703590674 on `5d897cd03e18ee1216f76d0e35599b275ef18585`. Install the APK from run 52706420619, not those earlier runs.
 
 ## What was already there
 
