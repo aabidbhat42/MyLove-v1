@@ -32,7 +32,7 @@ jobs:
         run: gradle lintDebug --stacktrace || true
 
       - name: Build unsigned release APK
-        run: gradle assembleRelease --stacktrace
+        run: gradle --stop && gradle assembleRelease --no-daemon --stacktrace
 
       - name: Record release checksum
         run: |

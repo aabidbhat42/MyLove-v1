@@ -2,7 +2,7 @@
 
 **Status: AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING. Not release-ready. Not published.**
 
-Phase 7 was not closed. No phone results were supplied. The audit commit is `3559d5d259247d17943b5c7ca80d2e4b84d2636a`. Debug build, unit tests, unsigned release build, and both artifact uploads passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865. The lint step is green, but lint still ends with `|| true`, so that step does not prove lint is clean.
+Phase 7 was not closed. No phone results were supplied. The audit commit is `3559d5d259247d17943b5c7ca80d2e4b84d2636a`. Debug build, unit tests, unsigned release build, and both artifact uploads passed on `3559d5d259247d17943b5c7ca80d2e4b84d2636a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865. The documentation commit `abc8c46` then failed in https://github.com/aabidbhat42/MyLove-v1/actions/runs/52711778671 because `:app:collectReleaseDependencies` ran out of Java heap. That is a build-memory failure, not a test failure. The Gradle heap is now 4 GB and the release APK is built in a fresh process. The lint step can still look green when lint fails, because the workflow ends that command with `|| true`.
 
 Release file: `app-release-unsigned.apk`. Log line `SIGNED=no`. SHA-256 `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`. The artifact zip is about 102 MB. It is not a signed release and not a Play upload. Phone testing should use the `app-debug` artifact from the same run.
 
