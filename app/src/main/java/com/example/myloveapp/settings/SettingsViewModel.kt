@@ -45,6 +45,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { consentStore.setMemoryDataAllowed(enabled) }
     }
 
+    fun disablePersonalSharing() {
+        viewModelScope.launch {
+            consentStore.setCycleDataAllowed(false)
+            consentStore.setMoodDataAllowed(false)
+            consentStore.setSleepDataAllowed(false)
+            consentStore.setMemoryDataAllowed(false)
+        }
+    }
+
     fun saveToken(token: String) {
         viewModelScope.launch { tokenStore.setToken(token) }
     }

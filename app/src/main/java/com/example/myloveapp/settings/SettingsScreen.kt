@@ -85,6 +85,9 @@ fun SettingsScreen(
                     onCheckedChange = viewModel::setMemoryDataAllowed,
                     enabled = consent.remoteCallsAllowed
                 )
+                TextButton(onClick = viewModel::disablePersonalSharing) {
+                    Text("Turn off cycle, mood, sleep, and memory sharing")
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     if (hasToken) "A token is saved on this device." else "No token saved.",

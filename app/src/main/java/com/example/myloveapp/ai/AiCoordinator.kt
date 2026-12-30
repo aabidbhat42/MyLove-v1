@@ -17,7 +17,7 @@ class AiCoordinator(
         val request = AiRequest(
             messages = listOf(ChatMessage(role = "user", content = userText)),
             tools = listOfNotNull(decision.tool),
-            personalContext = personalContextFor(decision.intent)
+            personalContext = personalContextFor(decision.intent, userText)
         )
 
         val consentFailure = ConsentPolicy.check(request, consentStore.current())
@@ -29,6 +29,9 @@ class AiCoordinator(
     }
 
     suspend fun execute(prepared: PreparedRequest.Ready): AiResult {
+        if (!stillAllowed(prepared.request)) {
+            return AiResult.Failure(AiError.ConsentRequired)
+        }
         if (!provider.isConfigured) {
             return AiResult.Failure(AiError.NotConfigured)
         }
@@ -36,6 +39,10 @@ class AiCoordinator(
     }
 
     suspend fun stream(prepared: PreparedRequest.Ready, onEvent: suspend (StreamEvent) -> Unit) {
+        if (!stillAllowed(prepared.request)) {
+            onEvent(StreamEvent.Error(AiError.ConsentRequired))
+            return
+        }
         if (!provider.isConfigured) {
             onEvent(StreamEvent.Error(AiError.NotConfigured))
             return
@@ -43,10 +50,32 @@ class AiCoordinator(
         provider.stream(prepared.request, onEvent)
     }
 
-    private fun personalContextFor(intent: Intent): PersonalContext? = when (intent) {
-        Intent.CYCLE_STATUS -> PersonalContext(PersonalDataKind.CYCLE, "cycle status")
-        Intent.LOG_SYMPTOM -> PersonalContext(PersonalDataKind.CYCLE, "symptom log")
-        Intent.RELIGIOUS_CONTENT, Intent.GENERAL -> null
+    suspend fun stillAllowed(request: AiRequest): Boolean {
+        return ConsentPolicy.check(request, consentStore.current()) == null
+    }
+
+    fun withFacts(prepared: PreparedRequest.Ready, facts: String): PreparedRequest.Ready {
+        val question = prepared.request.messages.lastOrNull()?.content.orEmpty()
+        val content = if (facts.isBlank()) {
+            question
+        } else {
+            "Use only these recorded facts. Do not invent missing values. Call estimates estimates. Do not diagnose.\n" +
+                facts.trim() + "\n\nUser question: " + question
+        }
+        return prepared.copy(
+            request = prepared.request.copy(messages = listOf(ChatMessage(role = "user", content = content)))
+        )
+    }
+
+    private fun personalContextFor(intent: Intent, text: String): PersonalContext? {
+        val kinds = ContextPlan.categories(text).toMutableSet()
+        when (intent) {
+            Intent.CYCLE_STATUS, Intent.LOG_SYMPTOM -> kinds += PersonalDataKind.CYCLE
+            else -> Unit
+        }
+        if (kinds.isEmpty()) return null
+        val first = kinds.first()
+        return PersonalContext(first, "", kinds)
     }
 }
 

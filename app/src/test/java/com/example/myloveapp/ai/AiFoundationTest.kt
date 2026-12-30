@@ -40,10 +40,21 @@ class AiFoundationTest {
     }
 
     @Test
-    fun router_blocksReligiousGeneration() {
+    fun router_sendsQuranQuotesToLocalLookup() {
         val decision = IntentRouter.route("quote a Quran verse about patience")
-        assertEquals(Intent.RELIGIOUS_CONTENT, decision.intent)
-        assertTrue(decision.blockReason != null)
+        assertEquals(Intent.QURAN_LOOKUP, decision.intent)
+        assertEquals(null, decision.blockReason)
+    }
+
+    @Test
+    fun router_blocksFatwaAndExplanation() {
+        val fatwa = IntentRouter.route("is coffee haram")
+        assertEquals(Intent.RELIGIOUS_CONTENT, fatwa.intent)
+        assertTrue(fatwa.blockReason!!.contains("qualified scholar"))
+        val hanafi = IntentRouter.route("what is the Hanafi ruling")
+        assertEquals(Intent.RELIGIOUS_CONTENT, hanafi.intent)
+        val explanation = IntentRouter.route("explain this hadith")
+        assertEquals(Intent.RELIGIOUS_CONTENT, explanation.intent)
     }
 
     @Test

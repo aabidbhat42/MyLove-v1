@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
@@ -119,7 +121,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 Text("Assalamu alaikum", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "A private place to talk. Messages stay on this device and are not sent as earlier turns. English only. Cycle answers come from your logged data. This is not medical advice.",
+                    "A private place to talk. Messages stay on this device and are not sent as earlier turns. English only. Quran, Hadith, and dua answers are read from the files on this phone. Cycle answers come from your logged data. This is not medical advice.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -159,7 +161,10 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(state.messages, key = { it.id }) { message ->
-                        MessageBubble(message)
+                        val latestCompanion = state.messages.lastOrNull { it.author == MessageAuthor.COMPANION }
+                        val canRetry = !state.isLoading && message.id == latestCompanion?.id &&
+                            (state.error != null || message.interrupted || state.providerUnavailable)
+                        MessageBubble(message, canRetry = canRetry, onRetry = viewModel::retry)
                     }
                     if (state.providerUnavailable) {
                         item {
@@ -186,9 +191,14 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun MessageBubble(message: ConversationMessage) {
+private fun MessageBubble(
+    message: ConversationMessage,
+    canRetry: Boolean = false,
+    onRetry: () -> Unit = {}
+) {
     val isUser = message.author == MessageAuthor.USER
     if (message.text.isBlank()) return
+    val clipboard = LocalClipboardManager.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
@@ -196,9 +206,13 @@ private fun MessageBubble(message: ConversationMessage) {
         Surface(
             color = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
             shape = MaterialTheme.shapes.large,
-            modifier = Modifier.widthIn(max = 280.dp)
+            modifier = Modifier.widthIn(max = 320.dp)
         ) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                if (!isUser && isVerifiedSource(message.text)) {
+                    Text("Verified text on this phone", style = MaterialTheme.typography.labelMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
                 Text(
                     message.text,
                     style = MaterialTheme.typography.bodyMedium,
@@ -207,7 +221,19 @@ private fun MessageBubble(message: ConversationMessage) {
                 if (message.interrupted) {
                     Text("Interrupted", style = MaterialTheme.typography.labelSmall)
                 }
+                if (!isUser) {
+                    Row {
+                        TextButton(onClick = { clipboard.setText(AnnotatedString(message.text)) }) { Text("Copy") }
+                        if (canRetry) {
+                            TextButton(onClick = onRetry) { Text("Retry") }
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+private fun isVerifiedSource(text: String): Boolean {
+    return text.contains("Tanzil Uthmani") || text.contains("HadeethEnc") || text.contains("existing dua collection")
 }

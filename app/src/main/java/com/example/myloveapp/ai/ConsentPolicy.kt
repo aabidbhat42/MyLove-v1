@@ -22,16 +22,17 @@ data class AiConsent(
 object ConsentPolicy {
     fun check(request: AiRequest, consent: AiConsent): AiResult? {
         val context = request.personalContext ?: return null
-        if (!consent.allows(context.kind)) {
+        val kinds = context.kinds.ifEmpty { setOf(context.kind) }
+        if (kinds.any { !consent.allows(it) }) {
             return AiResult.Failure(AiError.ConsentRequired)
         }
         return null
     }
 
     fun disclosure(kind: PersonalDataKind): String = when (kind) {
-        PersonalDataKind.CYCLE -> "Menstrual cycle dates and predictions would be sent to the remote AI provider."
-        PersonalDataKind.MOOD -> "Mood entries would be sent to the remote AI provider."
-        PersonalDataKind.SLEEP -> "Sleep entries would be sent to the remote AI provider."
-        PersonalDataKind.MEMORY -> "Private memories would be sent to the remote AI provider."
+        PersonalDataKind.CYCLE -> "Cycle dates and the app's own estimates can be sent to the hosted model at Hugging Face. You can turn this off at any time. It is not sent unless remote AI is also on."
+        PersonalDataKind.MOOD -> "Recent mood names and dates can be sent to the hosted model. Notes are not included. You can turn this off at any time."
+        PersonalDataKind.SLEEP -> "Recent sleep times and durations calculated on this phone can be sent to the hosted model. Notes are not included. You can turn this off at any time."
+        PersonalDataKind.MEMORY -> "Recent memory titles and dates can be sent to the hosted model. Photos are never sent. A caption is included only when you ask about what you wrote. You can turn this off at any time."
     }
 }

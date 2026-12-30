@@ -27,7 +27,8 @@ data class CompanionState(
 
 /**
  * Conversation rules. Never invents a model answer.
- * Cycle status comes from the deterministic reader. Religious content is blocked.
+ * Cycle status comes from the deterministic reader. Direct Quran, Hadith, and dua lookups
+ * are read from local files. Explanations, fatwas, and rulings are refused.
  * Data changes wait for confirmation. Non-English and uncertain input never reach the provider.
  */
 class CompanionInteractor(
@@ -35,6 +36,8 @@ class CompanionInteractor(
     private val cycleStatus: suspend () -> String,
     private val logSymptom: suspend (String) -> Unit,
     private val languagePolicy: LanguagePolicy,
+    private val lookup: suspend (Intent, String) -> String = { _, _ -> ReligiousRetrieval.NOT_FOUND },
+    private val factsFor: suspend (Set<PersonalDataKind>, String) -> String = { _, _ -> "" },
     private val ids: AtomicLong = AtomicLong(1)
 ) {
     /** Next new message id is one past the highest restored id. Never rewinds. */
@@ -55,25 +58,36 @@ class CompanionInteractor(
     suspend fun send(
         state: CompanionState,
         text: String,
+        reuseUser: Boolean = false,
         onUpdate: suspend (CompanionState) -> Unit = {}
     ): CompanionState {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || state.isLoading) return state
 
-        val withUser = state.copy(
-            messages = state.messages + ConversationMessage(ids.getAndIncrement(), MessageAuthor.USER, trimmed),
-            isLoading = true,
-            error = null,
-            providerUnavailable = false,
-            pendingConfirmation = null
-        )
-
-        val decision = languagePolicy.decide(trimmed)
-        if (decision != LanguageDecision.ALLOW) {
-            return withUser.copy(
-                isLoading = false,
-                messages = withUser.messages + companion(languagePolicy.message(decision))
+        val withUser = if (reuseUser && state.messages.any { it.author == MessageAuthor.USER && it.text == trimmed }) {
+            val last = state.messages.lastOrNull()
+            val messages = if (last?.author == MessageAuthor.COMPANION) state.messages.dropLast(1) else state.messages
+            state.copy(messages = messages, isLoading = true, error = null, providerUnavailable = false, pendingConfirmation = null)
+        } else {
+            state.copy(
+                messages = state.messages + ConversationMessage(ids.getAndIncrement(), MessageAuthor.USER, trimmed),
+                isLoading = true,
+                error = null,
+                providerUnavailable = false,
+                pendingConfirmation = null
             )
+        }
+
+        val route = IntentRouter.route(trimmed)
+        val localLookup = route.intent == Intent.QURAN_LOOKUP || route.intent == Intent.HADITH_LOOKUP || route.intent == Intent.DUA_LOOKUP
+        if (!localLookup) {
+            val decision = languagePolicy.decide(trimmed)
+            if (decision != LanguageDecision.ALLOW) {
+                return withUser.copy(
+                    isLoading = false,
+                    messages = withUser.messages + companion(languagePolicy.message(decision))
+                )
+            }
         }
 
         return when (val prepared = coordinator.prepare(trimmed)) {
@@ -140,6 +154,10 @@ class CompanionInteractor(
                     prompt = "Save this as a symptom entry? Nothing is written until you confirm."
                 )
             )
+            Intent.QURAN_LOOKUP, Intent.HADITH_LOOKUP, Intent.DUA_LOOKUP -> state.copy(
+                isLoading = false,
+                messages = state.messages + companion(lookup(prepared.decision.intent, state.messages.last().text))
+            )
             Intent.RELIGIOUS_CONTENT -> state.copy(
                 isLoading = false,
                 messages = state.messages + companion(prepared.decision.blockReason ?: "Religious content is not generated here.")
@@ -153,11 +171,19 @@ class CompanionInteractor(
         prepared: PreparedRequest.Ready,
         onUpdate: suspend (CompanionState) -> Unit
     ): CompanionState {
+        val kinds = prepared.request.personalContext?.kinds.orEmpty()
+        var ready = prepared
+        if (kinds.isNotEmpty()) {
+            if (!coordinator.stillAllowed(prepared.request)) return consentState(state)
+            val facts = factsFor(kinds, state.messages.last { it.author == MessageAuthor.USER }.text)
+            if (!coordinator.stillAllowed(prepared.request)) return consentState(state)
+            ready = coordinator.withFacts(prepared, facts)
+        }
         val id = ids.getAndIncrement()
         var current = state.copy(messages = state.messages + ConversationMessage(id, MessageAuthor.COMPANION, ""))
         onUpdate(current)
         var accumulated = ""
-        coordinator.stream(prepared) { event ->
+        coordinator.stream(ready) { event ->
             current = when (event) {
                 is StreamEvent.Token -> {
                     accumulated += event.text
@@ -165,7 +191,7 @@ class CompanionInteractor(
                 }
                 is StreamEvent.Done -> {
                     if (accumulated.isBlank()) failureState(current, AiError.Provider("Empty response."))
-                    else current.copy(isLoading = false)
+                    else current.copy(isLoading = false).withText(id, accumulated + contextSuffix(kinds))
                 }
                 is StreamEvent.Error -> {
                     if (accumulated.isBlank()) failureState(current, event.error)
@@ -207,6 +233,19 @@ class CompanionInteractor(
     private fun dropBlankTail(state: CompanionState): List<ConversationMessage> {
         val last = state.messages.lastOrNull()
         return if (last?.author == MessageAuthor.COMPANION && last.text.isBlank()) state.messages.dropLast(1) else state.messages
+    }
+
+    private fun contextSuffix(kinds: Set<PersonalDataKind>): String {
+        if (kinds.isEmpty()) return ""
+        val names = kinds.joinToString { it.name.lowercase() }
+        return "\n\nAllowed context was included: $names. Photos and notes were not sent."
+    }
+
+    private fun consentState(state: CompanionState): CompanionState {
+        return state.copy(
+            isLoading = false,
+            messages = dropBlankTail(state) + companion("I cannot send that. Remote AI or the required data permission is off. You can change this in Settings.")
+        )
     }
 
     private fun companion(text: String, interrupted: Boolean = false) =

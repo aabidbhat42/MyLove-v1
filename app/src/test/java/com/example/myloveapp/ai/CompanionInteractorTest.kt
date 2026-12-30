@@ -63,9 +63,59 @@ class CompanionInteractorTest {
     }
 
     @Test
-    fun religiousQuestion_isBlocked() = runBlocking {
-        val result = interactor().send(CompanionState(), "quote a Quran verse")
-        assertTrue(result.messages.last().text.contains("verified sources"))
+    fun quranLookup_usesTheLocalReaderNotTheModel() = runBlocking {
+        var seen: Intent? = null
+        val session = CompanionInteractor(
+            coordinator = AiCoordinator(UnavailableProvider(), InMemoryAiConsentStore()),
+            cycleStatus = { "unused" },
+            logSymptom = { },
+            languagePolicy = english,
+            lookup = { intent, _ ->
+                seen = intent
+                "LOCAL TEXT"
+            }
+        )
+        val result = session.send(CompanionState(), "quote a Quran verse about patience")
+        assertEquals(Intent.QURAN_LOOKUP, seen)
+        assertEquals("LOCAL TEXT", result.messages.last().text)
+        assertFalse(result.providerUnavailable)
+    }
+
+    @Test
+    fun fatwaQuestion_isBlocked() = runBlocking {
+        val result = interactor().send(CompanionState(), "is coffee haram")
+        assertTrue(result.messages.last().text.contains("qualified scholar"))
+        assertFalse(result.providerUnavailable)
+    }
+
+    @Test
+    fun arabicLookup_staysLocalAndOtherArabicStaysBlocked() = runBlocking {
+        var lookups = 0
+        val session = CompanionInteractor(
+            coordinator = AiCoordinator(UnavailableProvider(), InMemoryAiConsentStore(AiConsent(remoteCallsAllowed = true))),
+            cycleStatus = { "unused" },
+            logSymptom = { },
+            languagePolicy = english,
+            lookup = { _, _ ->
+                lookups += 1
+                "LOCAL ARABIC"
+            }
+        )
+        val found = session.send(CompanionState(), "quran بِسْمِ")
+        assertEquals(1, lookups)
+        assertEquals("LOCAL ARABIC", found.messages.last().text)
+        val blocked = session.send(CompanionState(), "مرحبا")
+        assertEquals(LanguagePolicy.ENGLISH_ONLY_MESSAGE, blocked.messages.last().text)
+        assertEquals(1, lookups)
+    }
+
+    @Test
+    fun retry_doesNotDuplicateTheUserMessage() = runBlocking {
+        val session = interactor()
+        val first = session.send(CompanionState(), "hello")
+        val retried = session.send(first, "hello", reuseUser = true)
+        assertEquals(1, retried.messages.count { it.author == MessageAuthor.USER && it.text == "hello" })
+        assertEquals(1, retried.messages.count { it.author == MessageAuthor.COMPANION })
     }
 
     @Test

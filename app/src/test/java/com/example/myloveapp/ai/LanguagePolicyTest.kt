@@ -13,6 +13,12 @@ class LanguagePolicyTest {
     private fun policy(identifier: LanguageIdentifier = confidentEnglish) = LanguagePolicy(identifier)
 
     @Test
+    fun numericReference_isAllowed() {
+        assertEquals(LanguageDecision.ALLOW, policy().decide("1:1"))
+        assertEquals(LanguageDecision.ALLOW, policy().decide("114:6"))
+    }
+
+    @Test
     fun normalEnglish_isAllowed() {
         assertEquals(LanguageDecision.ALLOW, policy().decide("Help me organise my day."))
     }

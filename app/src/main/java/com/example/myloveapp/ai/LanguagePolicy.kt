@@ -10,6 +10,7 @@ class LanguagePolicy(
 ) {
     fun decide(text: String): LanguageDecision {
         if (hasNonLatinLetter(text)) return LanguageDecision.REJECT
+        if (isNumericReference(text)) return LanguageDecision.ALLOW
         if (isShortClearEnglish(text)) return LanguageDecision.ALLOW
         if (RomanizedSouthAsianSignal.isStrong(text)) return LanguageDecision.REJECT
 
@@ -29,6 +30,11 @@ class LanguagePolicy(
         LanguageDecision.REJECT -> ENGLISH_ONLY_MESSAGE
         LanguageDecision.UNCERTAIN -> UNCERTAIN_MESSAGE
         LanguageDecision.ALLOW -> ""
+    }
+
+    private fun isNumericReference(text: String): Boolean {
+        val trimmed = text.trim()
+        return trimmed.isNotEmpty() && trimmed.length <= 40 && trimmed.matches(Regex("""[0-9\s:/.#-]+"""))
     }
 
     private fun isShortClearEnglish(text: String): Boolean {
@@ -54,7 +60,7 @@ class LanguagePolicy(
         const val UNCERTAIN_MESSAGE =
             "I could not confirm this is English. Please rephrase in English."
         const val SYSTEM_INSTRUCTION =
-            "Respond exclusively in English. If the user writes in another language, reply only in English that this companion currently supports English only. Do not translate and do not reply in Urdu, Arabic, Hindi, or any other language. Do not invent Quranic verses, Hadith, or religious rulings. Do not give medical diagnoses."
+            "Respond exclusively in English. If the user writes in another language, reply only in English that this companion currently supports English only. Do not translate and do not reply in Urdu, Arabic, Hindi, or any other language. Be calm, brief, and respectful. Do not claim to be a person, a friend, a doctor, a therapist, or a religious scholar. Do not invent Quranic verses, Hadith, duas, grades, or religious rulings. Do not give medical diagnoses or contraceptive guarantees. If recorded facts are supplied, use only those facts, call estimates estimates, and do not fill in missing values."
 
         private val SHORT_ENGLISH = setOf("hi", "hello", "hey", "ok", "okay", "yes", "no", "thanks", "thank", "help")
     }

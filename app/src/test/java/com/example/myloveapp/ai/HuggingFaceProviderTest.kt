@@ -40,14 +40,29 @@ class HuggingFaceProviderTest {
     fun authenticationFailure_isNotSuccess() = runBlocking {
         val result = provider(FakeTransport(HttpOutcome.HttpError(401)))
             .generate(AiRequest(listOf(ChatMessage("user", "hi"))))
-        assertEquals("Authentication failed.", (result as AiResult.Failure).error.let { (it as AiError.Provider).message })
+        assertEquals("The saved token was rejected. Check it in Settings.", (result as AiResult.Failure).error.let { (it as AiError.Provider).message })
     }
 
     @Test
     fun rateLimit_isNotSuccess() = runBlocking {
         val result = provider(FakeTransport(HttpOutcome.HttpError(429)))
             .generate(AiRequest(listOf(ChatMessage("user", "hi"))))
-        assertEquals("The provider is rate limited. Try again later.", (result as AiResult.Failure).error.let { (it as AiError.Provider).message })
+        assertEquals("The provider is rate limited. Wait before trying again.", (result as AiResult.Failure).error.let { (it as AiError.Provider).message })
+    }
+
+    @Test
+    fun serverError_isNotSuccess() = runBlocking {
+        val result = provider(FakeTransport(HttpOutcome.HttpError(503)))
+            .generate(AiRequest(listOf(ChatMessage("user", "hi"))))
+        assertEquals("The provider is unavailable.", (result as AiResult.Failure).error.let { (it as AiError.Provider).message })
+    }
+
+    @Test
+    fun offlineFailure_doesNotEchoTheException() {
+        assertEquals("No connection. Check the network and try again.", connectionFailureMessage(java.net.UnknownHostException()))
+        val other = connectionFailureMessage(IllegalStateException("token hf_secret"))
+        assertEquals("The request could not be completed.", other)
+        assertFalse(other.contains("hf_secret"))
     }
 
     @Test

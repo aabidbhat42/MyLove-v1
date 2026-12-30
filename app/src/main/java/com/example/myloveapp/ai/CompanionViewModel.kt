@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myloveapp.cycle.CycleEngine
 import com.example.myloveapp.cycle.CycleRepository
+import com.example.myloveapp.dua.DuaCatalog
+import com.example.myloveapp.hadith.HadithRepository
+import com.example.myloveapp.memories.MemoriesRepository
+import com.example.myloveapp.quran.QuranRepository
+import com.example.myloveapp.sleep.SleepRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -24,14 +29,20 @@ class CompanionViewModel @Inject constructor(
     coordinator: AiCoordinator,
     private val cycleRepository: CycleRepository,
     languagePolicy: LanguagePolicy,
-    private val conversationStore: ConversationStore
+    private val conversationStore: ConversationStore,
+    private val sleepRepository: SleepRepository,
+    private val memoriesRepository: MemoriesRepository,
+    private val quranRepository: QuranRepository,
+    private val hadithRepository: HadithRepository
 ) : ViewModel() {
 
     private val interactor = CompanionInteractor(
         coordinator = coordinator,
         cycleStatus = { describeCycle() },
         logSymptom = { text -> cycleRepository.logSymptom(java.time.LocalDate.now(), text, 3) },
-        languagePolicy = languagePolicy
+        languagePolicy = languagePolicy,
+        lookup = { intent, text -> lookup(intent, text) },
+        factsFor = { kinds, question -> facts(kinds, question) }
     )
 
     private val _state = MutableStateFlow(CompanionState())
@@ -94,6 +105,21 @@ class CompanionViewModel @Inject constructor(
         }
     }
 
+    fun retry() {
+        val question = _state.value.messages.lastOrNull { it.author == MessageAuthor.USER }?.text ?: return
+        if (_state.value.isLoading) return
+        requestJob = viewModelScope.launch {
+            historyReady.await()
+            val generation = clearGeneration.get()
+            val result = interactor.send(_state.value, question, reuseUser = true) { partial ->
+                if (generation == clearGeneration.get()) _state.value = partial
+            }
+            if (generation != clearGeneration.get()) return@launch
+            _state.value = result
+            persist(generation)
+        }
+    }
+
     fun cancel() {
         requestJob?.cancel()
         val generation = clearGeneration.get()
@@ -147,6 +173,38 @@ class CompanionViewModel @Inject constructor(
             append("Average cycle ${prediction.averageCycleLength ?: "unknown"} days. ")
             append("Next period ${prediction.nextPeriodStart?.format(formatter) ?: "unknown"}. ")
             append("This comes from the cycle engine, not the language model. This is not medical advice.")
+        }
+    }
+
+    private suspend fun facts(kinds: Set<PersonalDataKind>, question: String): String {
+        return buildString {
+            if (PersonalDataKind.CYCLE in kinds) {
+                val periods = cycleRepository.observePeriods().first()
+                appendLine(ContextFacts.cycle(CycleEngine.predict(periods), periods.isNotEmpty()))
+            }
+            if (PersonalDataKind.MOOD in kinds) {
+                appendLine(ContextFacts.mood(cycleRepository.observeMoods().first()))
+            }
+            if (PersonalDataKind.SLEEP in kinds) {
+                appendLine(ContextFacts.sleep(sleepRepository.observe().first(), java.time.LocalDateTime.now()))
+            }
+            if (PersonalDataKind.MEMORY in kinds) {
+                appendLine(ContextFacts.memory(memoriesRepository.library().first().memories, ContextPlan.wantsMemoryCaption(question)))
+            }
+        }
+    }
+
+    private suspend fun lookup(intent: Intent, text: String): String {
+        return when (intent) {
+            Intent.QURAN_LOOKUP -> ReligiousRetrieval.quran(quranRepository.catalog(), quranRepository.translation(), text)
+            Intent.HADITH_LOOKUP -> ReligiousRetrieval.hadith(hadithRepository.library(), text)
+            Intent.DUA_LOOKUP -> {
+                val catalog = quranRepository.catalog()
+                val translation = quranRepository.translation()
+                val records = hadithRepository.library().records.associateBy { it.id }
+                ReligiousRetrieval.dua(DuaCatalog.resolve(catalog, translation, records), text)
+            }
+            else -> ReligiousRetrieval.NOT_FOUND
         }
     }
 }

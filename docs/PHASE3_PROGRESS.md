@@ -38,9 +38,12 @@
 - On-device inference is not implemented and is not claimed
 - A stream that ends without `[DONE]` is an error, even if some text arrived
 
-## Not yet implemented
-- Verified Quran/Hadith retrieval
-- On-device inference
+## Not yet implemented in this phase
+- Verified Quran, Hadith, and dua retrieval was not part of Phase 3. Phase 7 reads those bundled files locally. See `docs/PHASE7_PROGRESS.md`. The Phase 3 block on model-written religious text is still in place for explanations and rulings.
+- On-device inference is not implemented and is not claimed
+
+## Later update
+Phase 7 adds consented personal context and local religious lookup on top of this foundation. The implementation history above is unchanged. Saved turns are still not replayed to Hugging Face.
 
 ## Notes
 Phase 1 and Phase 2 behaviour is unchanged. The version 2 migration only adds a table. No credentials are embedded. Streaming tests use mocked SSE. No real token is used in CI. Transcript persistence compiled and its unit tests passed in CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52592682910 on `7778f9d44dce5aeb94727a9545fed02d6d8f75e1` (debug APK, unit tests, lint step). The migration itself was not executed on a device or emulator. Clear-conversation unit tests cover a full delete, cancelling the dialog, leaving unrelated rows untouched, saving a new message afterwards, and a failed delete. Those tests, the debug APK build, and lint passed in CI run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52595238800 on `5634bfdee5ea44dcb6498d85697d3066175f7ce7`.

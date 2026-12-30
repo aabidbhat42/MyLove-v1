@@ -31,6 +31,11 @@ Legacy assessment, product specification, architecture, design system, and priva
 - Home shows prayer, cycle, sleep, and the next reminder when that information exists. Cards can be hidden.
 - See `docs/PHASE6_PROGRESS.md`.
 
+### Phase 7 — Companion context and verified lookup
+- Optional, separate consent for cycle, mood, sleep, and memory context. All stay off until enabled.
+- Quran, Hadith, and dua answers are read from the bundled files. Fatwas and tafsir are refused.
+- See `docs/PHASE7_PROGRESS.md`. Device checks are still open.
+
 Open the project in Android Studio, sync Gradle, and run.
 
 ## Principles

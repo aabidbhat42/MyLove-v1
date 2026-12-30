@@ -30,9 +30,9 @@ object HuggingFaceResponseParser {
     }
 
     fun errorForStatus(code: Int): String = when (code) {
-        401, 403 -> "Authentication failed."
+        401, 403 -> "The saved token was rejected. Check it in Settings."
         404 -> "The model is unavailable."
-        429 -> "The provider is rate limited. Try again later."
+        429 -> "The provider is rate limited. Wait before trying again."
         in 500..599 -> "The provider is unavailable."
         else -> "The provider returned an error."
     }

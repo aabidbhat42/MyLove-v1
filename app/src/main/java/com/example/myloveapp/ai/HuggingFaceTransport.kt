@@ -71,10 +71,17 @@ class HttpUrlConnectionTransport : HuggingFaceTransport {
             read(connection, connection.responseCode)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
-            HttpOutcome.Network("The request could not be completed.")
+        } catch (failed: Exception) {
+            HttpOutcome.Network(connectionFailureMessage(failed))
         } finally {
             connection?.disconnect()
         }
     }
+}
+
+internal fun connectionFailureMessage(failed: Exception): String {
+    val offline = failed is java.net.UnknownHostException ||
+        failed is java.net.ConnectException ||
+        failed is java.net.SocketTimeoutException
+    return if (offline) "No connection. Check the network and try again." else "The request could not be completed."
 }

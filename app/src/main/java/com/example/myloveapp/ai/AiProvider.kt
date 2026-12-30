@@ -46,7 +46,8 @@ data class AiTool(
 
 data class PersonalContext(
     val kind: PersonalDataKind,
-    val summary: String
+    val summary: String,
+    val kinds: Set<PersonalDataKind> = setOf(kind)
 )
 
 enum class PersonalDataKind {
