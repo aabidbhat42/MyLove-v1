@@ -150,12 +150,6 @@ class CareScheduler @Inject constructor(
         WorkManager.getInstance(context).cancelUniqueWork(name)
     }
 
-    private suspend fun <T> kotlinx.coroutines.flow.Flow<T>.firstOrNull(): T? = try {
-        kotlinx.coroutines.flow.first(this)
-    } catch (failed: Exception) {
-        null
-    }
-
     companion object {
         const val CHANNEL_SLEEP = "sleep-routine"
         const val CHANNEL_WATER = "hydration"
