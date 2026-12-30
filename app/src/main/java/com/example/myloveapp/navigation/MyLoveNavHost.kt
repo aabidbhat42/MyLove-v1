@@ -14,7 +14,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -75,7 +77,7 @@ fun MyLoveNavHost(
                 NavigationBar {
                     mainScreens.forEach { screen ->
                         NavigationBarItem(
-                            selected = currentRoute == screen.route,
+                            selected = currentRoute == screen.route || (screen == Screen.Memories && currentRoute?.startsWith("memories") == true),
                             onClick = {
                                 navController.navigate(screen.route) {
                                     popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -110,13 +112,28 @@ fun MyLoveNavHost(
             }
             composable(Screen.Home.route) {
                 HomeScreen(
-                    onOpenCompanion = { navController.navigate(Screen.Companion.route) }
+                    onOpenCompanion = { navController.navigate(Screen.Companion.route) },
+                    onOpenMemories = { navController.navigate(Screen.Memories.route) },
+                    onOpenMemory = { id -> navController.navigate("memories/memory/$id") },
+                    onOpenDate = { id -> navController.navigate("memories/date/$id") }
                 )
             }
             composable(Screen.Companion.route) { CompanionScreen() }
             composable(Screen.Islam.route) { IslamScreen() }
             composable(Screen.Cycle.route) { CycleScreen() }
             composable(Screen.Memories.route) { MemoriesScreen() }
+            composable(
+                route = "memories/memory/{memoryId}",
+                arguments = listOf(navArgument("memoryId") { type = NavType.LongType })
+            ) { entry ->
+                MemoriesScreen(initialMemoryId = entry.arguments?.getLong("memoryId"))
+            }
+            composable(
+                route = "memories/date/{dateId}",
+                arguments = listOf(navArgument("dateId") { type = NavType.LongType })
+            ) { entry ->
+                MemoriesScreen(initialDateId = entry.arguments?.getLong("dateId"))
+            }
             composable(Screen.Settings.route) { SettingsScreen() }
         }
     }

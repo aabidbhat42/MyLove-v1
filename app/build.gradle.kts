@@ -71,6 +71,7 @@ dependencies {
     kapt("androidx.room:room-compiler:2.6.1")
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("org.json:json:20240303")
     implementation("com.github.pemistahl:lingua:1.2.2")
     implementation("com.batoulapps.adhan:adhan2-jvm:0.0.5")

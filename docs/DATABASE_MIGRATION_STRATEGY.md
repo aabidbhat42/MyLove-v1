@@ -56,3 +56,9 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
 - v6: Added dua bookmarks.
   - `dua_bookmark`: a key such as `quran-2-201` or `hadith-5490`, plus the created time. The dua text is not copied into this table.
   - Migration `MIGRATION_5_6` creates only that table.
+
+- v7: Added memory details, albums, and special-date reminder fields.
+  - `memories` gains title, tags, favourite, and contentHash. Existing photo rows stay.
+  - `albums` is a new table. Deleting an album does not delete photos unless the user asks.
+  - `special_dates` gains reminder fields and optional links. Reminders default off.
+  - Migration `MIGRATION_6_7` does not drop or rewrite other tables.

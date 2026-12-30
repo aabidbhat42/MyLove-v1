@@ -127,3 +127,34 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         DUA_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val MEMORY_MIGRATION_SQL = listOf(
+    "ALTER TABLE `memories` ADD COLUMN `title` TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE `memories` ADD COLUMN `tags` TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE `memories` ADD COLUMN `favourite` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `memories` ADD COLUMN `contentHash` TEXT NOT NULL DEFAULT ''",
+    "CREATE INDEX IF NOT EXISTS `index_memories_albumId` ON `memories` (`albumId`)",
+    "CREATE INDEX IF NOT EXISTS `index_memories_memoryDate` ON `memories` (`memoryDate`)",
+    """
+    CREATE TABLE IF NOT EXISTS `albums` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `name` TEXT NOT NULL,
+        `description` TEXT NOT NULL DEFAULT '',
+        `coverMemoryId` INTEGER,
+        `createdAt` INTEGER NOT NULL
+    )
+    """.trimIndent(),
+    "CREATE UNIQUE INDEX IF NOT EXISTS `index_albums_name` ON `albums` (`name`)",
+    "ALTER TABLE `special_dates` ADD COLUMN `reminderEnabled` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `special_dates` ADD COLUMN `reminderDaysBefore` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `special_dates` ADD COLUMN `linkedMemoryId` INTEGER",
+    "ALTER TABLE `special_dates` ADD COLUMN `linkedAlbumId` INTEGER",
+    "ALTER TABLE `special_dates` ADD COLUMN `coverPath` TEXT"
+)
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MEMORY_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

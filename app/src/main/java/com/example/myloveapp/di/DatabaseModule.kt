@@ -14,7 +14,9 @@ import com.example.myloveapp.data.MIGRATION_2_3
 import com.example.myloveapp.data.MIGRATION_3_4
 import com.example.myloveapp.data.MIGRATION_4_5
 import com.example.myloveapp.data.MIGRATION_5_6
+import com.example.myloveapp.data.MIGRATION_6_7
 import com.example.myloveapp.data.dao.CompanionMessageDao
+import com.example.myloveapp.data.dao.AlbumDao
 import com.example.myloveapp.data.dao.MemoryDao
 import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
@@ -44,7 +46,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "mylove.db"
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             // No fallbackToDestructiveMigration.
             // Future schema changes must ship an explicit Migration and be added here.
             .build()
@@ -64,6 +66,9 @@ object DatabaseModule {
 
     @Provides
     fun provideMemoryDao(database: AppDatabase): MemoryDao = database.memoryDao()
+
+    @Provides
+    fun provideAlbumDao(database: AppDatabase): AlbumDao = database.albumDao()
 
     @Provides
     fun provideSpecialDateDao(database: AppDatabase): SpecialDateDao = database.specialDateDao()

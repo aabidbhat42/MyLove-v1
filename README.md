@@ -21,6 +21,11 @@ Legacy assessment, product specification, architecture, design system, and priva
 - A short duas section from the Quran text already in the app and from HadeethEnc
 - Arabic recitation and Hisn al-Muslim are not included. See `docs/PHASE4_PROGRESS.md`.
 
+### Phase 5 — Memories
+- Private photo journal, albums, search, and special dates.
+- Photos are copied into app-private storage. Android backup stays off.
+- See `docs/PHASE5_PROGRESS.md`.
+
 Open the project in Android Studio, sync Gradle, and run.
 
 ## Principles
