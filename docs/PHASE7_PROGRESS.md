@@ -1,8 +1,8 @@
 # Phase 7 progress
 
-**Status: IMPLEMENTED — AUTOMATED CHECKS NOT YET RECORDED — DEVICE VERIFICATION PENDING.**
+**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
 
-The phone checks in `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` have not been done. This commit does not claim a green CI run. The run will be recorded after GitHub Actions finishes.
+Debug APK, unit tests, and lint passed on `d90b80dd05215f0f608a2a68c45e3f38a728813a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52702437188. That run uploads the `app-debug` artifact. The phone checks in `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` have not been done.
 
 ## What was already there
 
