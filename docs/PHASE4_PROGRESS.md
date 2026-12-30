@@ -52,6 +52,8 @@ Debug APK, unit tests, and lint passed on `0b052862ed38a8fe2f31aa56d37067770e364
 - Tanzil prefixes the basmala to ayah 1 of most surahs. This translation numbers the basmala only as 1:1, so 2:1 remains “Alif, Lam, Meem.” Neither text was changed to hide that difference.
 - The reader can show Arabic only, which is the default, or Arabic with the English line under it. Search can use the English wording. Bookmarks and the last-read place are unchanged. No database migration was required.
 
+Debug APK, unit tests, and lint passed on `b64d14e667ceaa81462c81853416a40074b10d1c`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52673515756
+
 ## Still not implemented
 
 - Quran audio
