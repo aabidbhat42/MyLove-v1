@@ -1,8 +1,8 @@
 # Phase 7 progress
 
-**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
+**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED ON THE PREVIOUS COMMIT — DEVICE VERIFICATION PENDING.**
 
-Debug APK, unit tests, and lint passed on `d90b80dd05215f0f608a2a68c45e3f38a728813a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52702437188. That run uploads the `app-debug` artifact. The phone checks in `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` have not been done.
+Debug APK, unit tests, and lint passed on `d90b80dd05215f0f608a2a68c45e3f38a728813a`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52702437188. The documentation commit `5d897cd03e18ee1216f76d0e35599b275ef18585` also passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52703590674. Both runs upload the `app-debug` artifact. A later audit commit fixes three device-facing defects. Install the APK from that commit's green run, not from 52703590674, once that run exists. The phone checks have not been done.
 
 ## What was already there
 
@@ -56,6 +56,27 @@ Only a general companion question, and only when remote AI is on and a token is 
 - English remains required for model calls. A local Quran, Hadith, or dua lookup may include Arabic because that text never goes to the model.
 - Room stays at version 8. No table was added for context.
 - This was not installed on a phone. Streaming, the token screen, and a real Hugging Face error still need the device checklist.
+
+## Device-verification gate
+
+Audited on `5d897cd03e18ee1216f76d0e35599b275ef18585` before the fixes below. No phone was used. Every box in `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` is still pending.
+
+Code inspection found three defects, and those are fixed in this commit:
+
+- A Quran, Hadith, or dua question that also contained a personal-data phrase, such as "my sleep", was refused when that category was off. The lookup never left the phone, but it did not run. Those three intents now carry no personal context, so consent cannot block them and the records are not read.
+- A Hadith or dua found by words was shown in the same shape as an exact id or citation. Keyword results now start with "Search matches". An exact HadeethEnc id, and a dua cited as a single stored `surah:ayah`, do not.
+- Stop could lose to a token that arrived at the same time, because the in-flight job was still allowed to replace the screen. Stop now invalidates that job and keeps the partial text as interrupted.
+
+Not changed, because the code and tests already match the intended rule:
+
+- Consent is checked before facts are read, again after they are read, and again inside the provider call. A call that has already started cannot be pulled off the network.
+- Retry removes the previous companion reply and does not add a second copy of the same user line. It goes through routing and consent again.
+- The token is stored as ciphertext, sent only as the Authorization header, and is not written into the message JSON, the transcript, or a log statement in this code. Settings shows "A token is saved on this device." and clears the field after save.
+- The hosted model is not called for Quran, Hadith, dua, fatwa, tafsir, or a cycle-only question. Cycle-only answers still require remote AI and cycle sharing to be on, because that was the existing consent rule. The answer text comes from CycleEngine.
+- Arabic and English religious lines are copied from the bundled files. The app does not rewrite them.
+- Missing token, rejected token, rate limit, and no-connection use separate sentences. A failure is not sent again by itself.
+
+The workflow runs lint, then `|| true`, so a lint failure does not fail GitHub Actions. Build and unit tests do fail the run. No signing config and no application id were changed for this gate.
 
 ## Tests
 

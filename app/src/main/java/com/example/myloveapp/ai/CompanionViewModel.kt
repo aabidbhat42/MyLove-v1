@@ -121,12 +121,13 @@ class CompanionViewModel @Inject constructor(
     }
 
     fun cancel() {
+        if (!_state.value.isLoading) return
+        val generation = clearGeneration.incrementAndGet()
         requestJob?.cancel()
-        val generation = clearGeneration.get()
+        requestJob = null
         _state.value = interactor.cancel(_state.value)
         viewModelScope.launch {
             historyReady.await()
-            if (generation != clearGeneration.get()) return@launch
             persist(generation)
         }
     }

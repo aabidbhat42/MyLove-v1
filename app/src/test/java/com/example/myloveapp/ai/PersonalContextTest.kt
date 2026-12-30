@@ -45,6 +45,14 @@ class PersonalContextTest {
     }
 
     @Test
+    fun religiousLookupDoesNotRequirePersonalConsent() = runBlocking {
+        val prepared = coordinator(AiConsent()).prepare("show the quran verse about my sleep")
+        val ready = prepared as PreparedRequest.Ready
+        assertEquals(Intent.QURAN_LOOKUP, ready.decision.intent)
+        assertNull(ready.request.personalContext)
+    }
+
+    @Test
     fun oneDisabledCategoryBlocksTheWholeRequest() = runBlocking {
         val consent = AiConsent(remoteCallsAllowed = true, sleepDataAllowed = true)
         val prepared = coordinator(consent).prepare("how long did i sleep and what is my mood")

@@ -71,7 +71,8 @@ object ReligiousRetrieval {
         }
         val rows = library.search(stripReligiousWords(query)).take(3)
         if (rows.isEmpty()) return NOT_FOUND
-        return rows.joinToString("\n\n") { formatHadith(it) }
+        return "Search matches from the HadeethEnc file on this phone. These are text matches, not a chosen or generated narration.\n\n" +
+            rows.joinToString("\n\n") { formatHadith(it) }
     }
 
     fun dua(entries: List<DuaEntry>, query: String): String {
@@ -83,7 +84,7 @@ object ReligiousRetrieval {
         }
         val rows = (byText + byCategory).distinctBy { it.key }.take(3)
         if (rows.isEmpty()) return NOT_FOUND
-        return rows.joinToString("\n\n") { entry ->
+        val body = rows.joinToString("\n\n") { entry ->
             buildString {
                 append(entry.title)
                 append("\nArabic:\n")
@@ -97,6 +98,14 @@ object ReligiousRetrieval {
                 append(entry.attribution)
                 append("\nThis wording is from the app's existing dua collection. It was not written by the model.")
             }
+        }
+        val cited = explicitAyah(query)
+        val exactCitation = cited != null && rows.size == 1 &&
+            rows.single().reference.contains("${cited.first}:${cited.second}")
+        return if (exactCitation) {
+            body
+        } else {
+            "Search matches from the dua collection on this phone. These are stored entries, not a new dua.\n\n$body"
         }
     }
 

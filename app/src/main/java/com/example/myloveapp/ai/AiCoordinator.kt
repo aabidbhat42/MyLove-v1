@@ -68,6 +68,9 @@ class AiCoordinator(
     }
 
     private fun personalContextFor(intent: Intent, text: String): PersonalContext? {
+        if (intent == Intent.QURAN_LOOKUP || intent == Intent.HADITH_LOOKUP || intent == Intent.DUA_LOOKUP) {
+            return null
+        }
         val kinds = ContextPlan.categories(text).toMutableSet()
         when (intent) {
             Intent.CYCLE_STATUS, Intent.LOG_SYMPTOM -> kinds += PersonalDataKind.CYCLE

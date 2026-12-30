@@ -82,6 +82,25 @@ class CompanionInteractorTest {
     }
 
     @Test
+    fun quranLookup_isNotBlockedByAnUnrelatedPersonalWord() = runBlocking {
+        var seen: Intent? = null
+        val session = CompanionInteractor(
+            coordinator = AiCoordinator(UnavailableProvider(), InMemoryAiConsentStore()),
+            cycleStatus = { "unused" },
+            logSymptom = { },
+            languagePolicy = english,
+            lookup = { intent, _ ->
+                seen = intent
+                "LOCAL TEXT"
+            }
+        )
+        val result = session.send(CompanionState(), "show quran verse about my sleep")
+        assertEquals(Intent.QURAN_LOOKUP, seen)
+        assertEquals("LOCAL TEXT", result.messages.last().text)
+        assertFalse(result.messages.last().text.contains("permission"))
+    }
+
+    @Test
     fun fatwaQuestion_isBlocked() = runBlocking {
         val result = interactor().send(CompanionState(), "is coffee haram")
         assertTrue(result.messages.last().text.contains("qualified scholar"))

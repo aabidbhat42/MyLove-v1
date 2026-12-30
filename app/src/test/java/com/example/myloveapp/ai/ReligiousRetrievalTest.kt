@@ -77,7 +77,9 @@ class ReligiousRetrievalTest {
         assertFalse(answer.contains("Sahih al-Bukhari 1"))
         val snippet = record.english.take(16)
         val searched = ReligiousRetrieval.hadith(library, "find hadith about $snippet")
+        assertTrue(searched.contains("Search matches"))
         assertTrue(searched.contains(record.arabic))
+        assertFalse(answer.contains("Search matches"))
         assertEquals(ReligiousRetrieval.NOT_FOUND, ReligiousRetrieval.hadith(library, "hadith 12"))
         assertEquals(ReligiousRetrieval.NOT_FOUND, ReligiousRetrieval.hadith(library, "hadith 999999"))
     }
@@ -89,8 +91,10 @@ class ReligiousRetrievalTest {
         val answer = ReligiousRetrieval.dua(entries, "dua 2:201")
         assertTrue(answer.contains(ayah.arabic))
         assertTrue(answer.contains(ayah.english))
+        assertFalse(answer.contains("Search matches"))
         assertEquals(catalog.ayah(2, 201)!!.text, ayah.arabic)
         val morning = ReligiousRetrieval.dua(entries, "morning dua")
+        assertTrue(morning.contains("Search matches"))
         val morningArabic = entries.filter { DuaCategory.MORNING in it.categories }.map { it.arabic }
         assertTrue(morningArabic.any { morning.contains(it) })
         assertEquals(
