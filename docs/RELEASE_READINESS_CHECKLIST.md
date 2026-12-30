@@ -27,11 +27,12 @@ Debug:
 
 Release:
 
-- Workflow step `Build unsigned release APK` on run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865
+- Latest green release build: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52713249630
 - Artifact name `app-release-unsigned`
 - File: `app-release-unsigned.apk`
 - `SIGNED=no`
-- SHA-256: `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`
+- SHA-256 for that run: `ebff738d4ad73f8e4ccd360ba0927174b8f17be81cf9cba321da67e8e861cd7b`
+- An earlier green run, 52710079865, hashed to `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`. Rebuilds change the hash.
 - This file is not a distributable release. Install `app-debug` from the same run for phone checks.
 
 ## Signing process
