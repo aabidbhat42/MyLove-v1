@@ -41,6 +41,8 @@ private object TinySource : QuranSource {
             notice = ""
         )
     }
+
+    override fun loadTranslation(): QuranTranslation = QuranTranslation(emptyMap(), "")
 }
 
 private class ManualQuranClock(var time: Long) : QuranClock {

@@ -37,6 +37,7 @@ class UserPreferences(
     private val prayerLongitude = stringPreferencesKey("prayer_manual_longitude")
     private val tasbihVibrationKey = booleanPreferencesKey("tasbih_vibration")
     private val tasbihSelectedKey = stringPreferencesKey("tasbih_selected_dhikr")
+    private val quranShowEnglishKey = booleanPreferencesKey("quran_show_english")
 
     val onboardingCompleted: Flow<Boolean> = dataStore.data
         .map { prefs -> prefs[onboardingCompletedKey] ?: false }
@@ -107,6 +108,12 @@ class UserPreferences(
     suspend fun setTasbihSelectedId(id: Long) {
         dataStore.edit { prefs -> prefs[tasbihSelectedKey] = id.toString() }
     }
+
+    val quranShowEnglish: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[quranShowEnglishKey] ?: false
+    }
+
+    suspend fun setQuranShowEnglish(enabled: Boolean) = set(quranShowEnglishKey, enabled)
 
     private suspend fun set(key: Preferences.Key<Boolean>, enabled: Boolean) {
         dataStore.edit { prefs -> prefs[key] = enabled }

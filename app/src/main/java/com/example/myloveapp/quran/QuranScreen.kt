@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -22,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,7 +59,7 @@ fun QuranScreen(viewModel: QuranViewModel) {
         QuranPage.LIST -> SurahList(state, viewModel)
         QuranPage.READER -> Reader(state, viewModel)
         QuranPage.BOOKMARKS -> Bookmarks(state, viewModel)
-        QuranPage.ABOUT -> About(state.notice, viewModel::showList)
+        QuranPage.ABOUT -> About(state.notice, state.translationNotice, viewModel::showList)
     }
 }
 
@@ -72,10 +75,14 @@ private fun SurahList(state: QuranUiState, viewModel: QuranViewModel) {
                 }
             }
             Text(
-                "Arabic Uthmani text from Tanzil. No translation is shown.",
+                "Arabic text from Tanzil. English is a separate translation and stays off until you turn it on.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("Show English", modifier = Modifier.weight(1f))
+                Switch(checked = state.showEnglish, onCheckedChange = viewModel::setShowEnglish)
+            }
             state.progress?.let { place ->
                 val name = state.surahs.firstOrNull { it.number == place.surah }?.transliteration ?: "Surah ${place.surah}"
                 Card(
@@ -95,7 +102,7 @@ private fun SurahList(state: QuranUiState, viewModel: QuranViewModel) {
                 value = state.query,
                 onValueChange = viewModel::setQuery,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                label = { Text("Search name, number, or Arabic") },
+                label = { Text("Search name, number, Arabic, or English") },
                 singleLine = true
             )
         }
@@ -132,6 +139,20 @@ private fun SurahList(state: QuranUiState, viewModel: QuranViewModel) {
         }
         if (state.ayahHits.isNotEmpty()) {
             item { Text("Ayahs", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+        }
+        if (state.englishHits.isNotEmpty()) {
+            item { Text("English", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+        }
+        items(state.englishHits, key = { "en:${it.surah}:${it.ayah}" }) { hit ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { viewModel.open(hit.surah, hit.ayah) }
+                    .padding(vertical = 8.dp)
+            ) {
+                Text("${hit.surah}:${hit.ayah}", style = MaterialTheme.typography.labelLarge)
+                Text(hit.text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start)
+            }
         }
         items(state.ayahHits, key = { "${it.surah}:${it.number}" }) { ayah ->
             Column(
@@ -176,6 +197,13 @@ private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
             TextButton(onClick = viewModel::previousSurah, enabled = surah.number > 1) { Text("Prev") }
             TextButton(onClick = viewModel::nextSurah, enabled = surah.number < 114) { Text("Next") }
         }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(if (state.showEnglish) "Arabic and English" else "Arabic only", modifier = Modifier.weight(1f))
+            Switch(checked = state.showEnglish, onCheckedChange = viewModel::setShowEnglish)
+        }
         Row(modifier = Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = jump,
@@ -185,6 +213,12 @@ private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
                 singleLine = true
             )
             TextButton(onClick = { viewModel.jump(jump) }) { Text("Go") }
+        }
+        if (state.showEnglish) {
+            val links = LocalUriHandler.current
+            TextButton(onClick = { links.openUri("https://clearquran.com") }) {
+                Text("Translation by Talal Itani, ClearQuran.com")
+            }
         }
         state.message?.let {
             Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
@@ -209,6 +243,16 @@ private fun Reader(state: QuranUiState, viewModel: QuranViewModel) {
                     textAlign = TextAlign.End,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
+                if (state.showEnglish) {
+                    val english = state.openEnglish[ayah.number]
+                    Text(
+                        english ?: "This ayah has no bundled translation.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Start,
+                        color = if (english == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(arabicNumber(ayah.number), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     IconButton(onClick = { viewModel.toggleBookmark(ayah.surah, ayah.number) }) {
@@ -258,9 +302,9 @@ private fun Bookmarks(state: QuranUiState, viewModel: QuranViewModel) {
 }
 
 @Composable
-private fun About(notice: String, onBack: () -> Unit) {
+private fun About(notice: String, translationNotice: String, onBack: () -> Unit) {
     val links = LocalUriHandler.current
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TextButton(onClick = onBack) { Text("Back") }
         Text("Source", style = MaterialTheme.typography.headlineMedium)
         Text(
@@ -270,6 +314,16 @@ private fun About(notice: String, onBack: () -> Unit) {
         )
         Text(notice, style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { links.openUri("https://tanzil.net/") }) { Text("Open tanzil.net") }
+        Text(
+            "English: ClearQuran, Allah Edition, by Talal Itani. Downloaded 30 December 2026. Last update in the file: 9 October 2026. The wording is unchanged. It is a translation of the meanings, not the Quran. Licence: CC BY-ND 4.0. Commercial use is allowed. The words may not be changed.",
+            modifier = Modifier.padding(vertical = 12.dp),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (translationNotice.isNotEmpty()) {
+            Text(translationNotice, style = MaterialTheme.typography.bodySmall)
+        }
+        TextButton(onClick = { links.openUri("https://clearquran.com") }) { Text("Open ClearQuran.com") }
+        TextButton(onClick = { links.openUri("https://creativecommons.org/licenses/by-nd/4.0/") }) { Text("CC BY-ND 4.0") }
         Text(
             "Arabic typeface: Scheherazade New, SIL Open Font License.",
             style = MaterialTheme.typography.bodySmall,

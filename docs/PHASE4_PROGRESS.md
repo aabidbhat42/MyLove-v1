@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times, Tasbih, and the Arabic Quran reader are implemented. Hadith, duas, translations, and AI retrieval are not.**
+**Status: prayer times, Tasbih, and the Quran reader with one English translation are implemented. Hadith, duas, audio, and AI retrieval are not.**
 
 ## Prayer times
 
@@ -41,9 +41,21 @@ Debug APK, unit tests, and lint passed on `093979f8b3cdce3f93d5dacb74efc604e759e
 
 Debug APK, unit tests, and lint passed on `0b052862ed38a8fe2f31aa56d37067770e3649a4`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52610703500
 
+## English translation
+
+- One translation only: ClearQuran, Allah Edition, by Talal Itani.
+- Source: https://clearquran.com/download/ and the plain-text file https://d.clearquran.com/text/clearquran-txt-allah-edition.zip
+- File date: 9 October 2026. Downloaded 30 December 2026. SHA-256 `138b00041d6013f2dd96e84038529044da53748e8c534942af37edd2a4ca3eb5`.
+- Licence: CC BY-ND 4.0. The translator also allows commercial use and format conversion. The words must not be changed, added, or removed. Credit: “Translation by Talal Itani, ClearQuran.com”.
+- Saheeh International was not bundled. Tanzil’s translation terms are non-commercial and do not grant redistribution. A separate publisher grant for an offline commercial app was not verified.
+- The file has 6,236 lines and the same surah and ayah numbers as the Tanzil Arabic text. The Arabic file was not edited. English is stored separately.
+- Tanzil prefixes the basmala to ayah 1 of most surahs. This translation numbers the basmala only as 1:1, so 2:1 remains “Alif, Lam, Meem.” Neither text was changed to hide that difference.
+- The reader can show Arabic only, which is the default, or Arabic with the English line under it. Search can use the English wording. Bookmarks and the last-read place are unchanged. No database migration was required.
+
 ## Still not implemented
 
 - Quran audio
+- A second English translation
 - Hadith
 - Duas and adhkar
 - Prayer notifications
@@ -117,4 +129,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Quran audio, English translation, hadith, duas, notifications, and companion retrieval.
+Quran audio, further translations, hadith, duas, notifications, and companion retrieval.

@@ -2,9 +2,11 @@ package com.example.myloveapp.quran
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myloveapp.data.preferences.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -30,27 +32,37 @@ data class QuranUiState(
     val bookmarks: List<QuranBookmarkRow> = emptyList(),
     val progress: QuranPlace? = null,
     val notice: String = "",
+    val translationNotice: String = "",
+    val showEnglish: Boolean = false,
+    val englishHits: List<QuranEnglishHit> = emptyList(),
+    val openEnglish: Map<Int, String> = emptyMap(),
     val message: String? = null
 )
 
 @HiltViewModel
 class QuranViewModel @Inject constructor(
-    private val repository: QuranRepository
+    private val repository: QuranRepository,
+    private val preferences: UserPreferences
 ) : ViewModel() {
     private val _state = MutableStateFlow(QuranUiState())
     val state: StateFlow<QuranUiState> = _state.asStateFlow()
     private var catalog: QuranCatalog? = null
+    private var translation: QuranTranslation? = null
 
     init {
         viewModelScope.launch {
             val loaded = repository.catalog()
+            val english = repository.translation()
             catalog = loaded
+            translation = english
             _state.value = _state.value.copy(
                 ready = true,
                 surahs = loaded.surahs,
                 bookmarks = rows(repository.bookmarks()),
                 progress = repository.progress(),
-                notice = loaded.notice
+                notice = loaded.notice,
+                translationNotice = english.notice,
+                showEnglish = preferences.quranShowEnglish.first()
             )
         }
     }
@@ -58,7 +70,20 @@ class QuranViewModel @Inject constructor(
     fun setQuery(value: String) {
         val loaded = catalog ?: return
         val result = QuranText.search(loaded, value)
-        _state.value = _state.value.copy(query = value, surahs = result.surahs, ayahHits = result.ayahs)
+        val english = translation?.let { QuranTranslationText.search(it, value) }.orEmpty()
+        _state.value = _state.value.copy(
+            query = value,
+            surahs = result.surahs,
+            ayahHits = result.ayahs,
+            englishHits = english
+        )
+    }
+
+    fun setShowEnglish(enabled: Boolean) {
+        viewModelScope.launch {
+            preferences.setQuranShowEnglish(enabled)
+            _state.value = _state.value.copy(showEnglish = enabled)
+        }
     }
 
     fun open(surahNumber: Int, ayah: Int = 1) {
@@ -72,6 +97,7 @@ class QuranViewModel @Inject constructor(
                 openSurah = surah,
                 openAyah = target,
                 ayahs = loaded.ayahs(surah.number),
+                openEnglish = translation?.forSurah(surah.number).orEmpty(),
                 progress = repository.progress(),
                 bookmarks = rows(repository.bookmarks()),
                 message = null
