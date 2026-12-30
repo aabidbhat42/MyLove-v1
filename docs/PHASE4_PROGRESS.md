@@ -86,14 +86,16 @@ Debug APK, unit tests, and lint passed on `38936cfe006bc1cf36666cbc59fbb7baf3ed9
 - Saved duas use `dua_bookmark`. Migration 5 to 6 adds only that table.
 - Copy sends the Arabic, English, and reference to the clipboard. No audio and no reminders were added.
 
+Debug APK, unit tests, and lint passed on `136aae234c359cf825d59d290a956ccdac4272fd`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52682900707
+
 ## Still not implemented
 
-- Quran audio
-- A second English translation
-- Hadith
-- Duas and adhkar
-- Prayer notifications
-- Companion retrieval of religious sources
+- Arabic Quran recitation. No explicit reciter licence was found.
+- A licensed transliteration of the duas.
+- Hisn al-Muslim or any other adhkar book whose redistribution terms were not established.
+- A second English Quran translation.
+- Prayer notifications.
+- Companion retrieval of religious sources. The companion still refuses to generate Quran, Hadith, or rulings.
 
 ## Limitations
 
@@ -106,17 +108,43 @@ Debug APK, unit tests, and lint passed on `38936cfe006bc1cf36666cbc59fbb7baf3ed9
 Debug APK, unit tests, and lint passed on `4fc9dba6907748e3f2125894c8d580daf1bff8bc`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52601474648
 
 
-## This commit
+## Original audit snapshot
 
-Documentation only. No dataset, dependency, schema change, screen change, or companion change.
+This snapshot is how the repository looked before Phase 4 was built. It is not the current state.
 
-## Repository findings
+- `IslamScreen` was a coming-soon card.
+- There was no `app/src/main/assets` directory.
+- Room was version 2.
+- DataStore held onboarding and AI consent only.
 
-- `IslamScreen` is a coming-soon card. Navigation route: `islam`.
-- No `app/src/main/assets` directory.
-- No Quran, Hadith, dua, tasbih, or prayer source file.
-- Room version 2. Tables: period, symptom, mood, sleep, memory, special date, companion messages.
-- DataStore holds onboarding and AI consent only.
+## Phase 4 closure
+
+Checked against the code on `136aae234c359cf825d59d290a956ccdac4272fd`. This was a source and CI audit, not a phone test.
+
+| Area | Result |
+| --- | --- |
+| Prayer times | Implemented. Adhan 0.0.5. Unit tests for the published fixture, Hanafi and Shafi'i Asr, and missing location. |
+| Tasbih | Implemented. Room migration 2 to 3. Unit tests for the counter rules, persistence, and migration. |
+| Arabic Quran | Tanzil Uthmani, 114 surahs and 6,236 ayahs, unchanged. |
+| English Quran | Talal Itani, ClearQuran, Allah edition, CC BY-ND 4.0. |
+| Quran audio | ClearQuran English ayah audio. The zip is not in the app. Arabic recitation is not included. |
+| Hadith | HadeethEnc English and Arabic SQLite files, unchanged. Migration 4 to 5 adds bookmarks only. |
+| Duas | 15 Quranic passages and 12 HadeethEnc entries. Migration 5 to 6 adds bookmarks only. |
+| Database | Versions 1 through 6 have explicit migrations. Destructive migration is off. |
+| Privacy | Records stay in Room. AI consent still defaults off. The Hugging Face token stays in the Android Keystore. No analytics SDK was added. |
+| CI | The duas commit passed its debug build, unit tests, and lint. Earlier Phase 4 commits have their own green runs recorded above. |
+| Device | Not tested on a phone or emulator. |
+| Licensing | Tanzil, ClearQuran, and HadeethEnc are documented. Arabic recitation and Hisn al-Muslim remain blocked. |
+
+The companion blocks religious generation in `IntentRouter`: "Religious content must come from verified sources. The AI will not invent Quranic verses, Hadith, or rulings." That check was not weakened.
+
+### Still needs a device
+
+- Arabic font and long Quran scrolling
+- English audio download, headphones, and the media notification
+- First copy of the Hadith database
+- Vibration, coarse location, and notification permission
+- The Islam section on a narrow screen
 - `AndroidManifest.xml` has no location permission and `android:allowBackup="false"`.
 - Dependencies do not include a prayer library, a media player, or an Islamic SDK.
 - The companion blocks religious prompts and is not a retrieval system.

@@ -10,13 +10,16 @@ Premium private Android companion application.
 ### Phase 0 — Complete
 Legacy assessment, product specification, architecture, design system, and privacy plan documented in `/docs`.
 
-### Phase 1 — Foundation (in progress)
-- Fresh Android project structure (Kotlin + Jetpack Compose + Material 3)
-- Hilt dependency injection
-- Room + DataStore ready
-- Navigation shell with five primary destinations
-- Basic theme (light/dark)
-- Application ID preserved as `com.example.myloveapp` for migration compatibility
+### Phase 1 — Foundation
+- Kotlin, Jetpack Compose, Material 3, Hilt, Room, and DataStore
+- Navigation shell with Home, Islam, Cycle, Memories, and Settings
+- Application ID `com.example.myloveapp`
+
+### Phase 4 — Islam section, closed with limits
+- Prayer times, Tasbih, Tanzil Arabic Quran, ClearQuran English text and English audio
+- HadeethEnc Hadith library
+- A short duas section from the Quran text already in the app and from HadeethEnc
+- Arabic recitation and Hisn al-Muslim are not included. See `docs/PHASE4_PROGRESS.md`.
 
 Open the project in Android Studio, sync Gradle, and run.
 
