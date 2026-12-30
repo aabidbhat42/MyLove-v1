@@ -1,6 +1,8 @@
 package com.example.myloveapp.islam
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.myloveapp.hadith.HadithScreen
+import com.example.myloveapp.hadith.HadithViewModel
 import com.example.myloveapp.quran.QuranScreen
 import com.example.myloveapp.quran.QuranViewModel
 
@@ -24,23 +28,27 @@ import com.example.myloveapp.quran.QuranViewModel
 fun IslamScreen(
     prayerViewModel: PrayerTimesViewModel = hiltViewModel(),
     tasbihViewModel: TasbihViewModel = hiltViewModel(),
-    quranViewModel: QuranViewModel = hiltViewModel()
+    quranViewModel: QuranViewModel = hiltViewModel(),
+    hadithViewModel: HadithViewModel = hiltViewModel()
 ) {
     var section by rememberSaveable { mutableStateOf("prayer") }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp)
         ) {
-            SectionButton("Prayer", section == "prayer", Modifier.weight(1f)) { section = "prayer" }
-            SectionButton("Quran", section == "quran", Modifier.weight(1f).padding(horizontal = 8.dp)) { section = "quran" }
-            SectionButton("Tasbih", section == "tasbih", Modifier.weight(1f)) { section = "tasbih" }
+            SectionButton("Prayer", section == "prayer", Modifier.padding(end = 8.dp)) { section = "prayer" }
+            SectionButton("Quran", section == "quran", Modifier.padding(end = 8.dp)) { section = "quran" }
+            SectionButton("Tasbih", section == "tasbih", Modifier.padding(end = 8.dp)) { section = "tasbih" }
+            SectionButton("Hadith", section == "hadith", Modifier) { section = "hadith" }
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (section) {
                 "quran" -> QuranScreen(quranViewModel)
                 "tasbih" -> TasbihScreen(tasbihViewModel)
+                "hadith" -> HadithScreen(hadithViewModel)
                 else -> PrayerTimesScreen(prayerViewModel)
             }
         }

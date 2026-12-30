@@ -48,3 +48,7 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
   - `quran_bookmark`: surah, ayah, created time. The Arabic text is not copied into this table.
   - `quran_progress`: one row for the last-read surah and ayah.
   - Migration `MIGRATION_3_4` creates only those objects. The Tanzil text stays in app assets.
+
+- v5: Added Hadith bookmarks.
+  - `hadith_bookmark`: HadeethEnc id and created time. The Hadith text stays in the bundled SQLite files.
+  - Migration `MIGRATION_4_5` creates only that table.

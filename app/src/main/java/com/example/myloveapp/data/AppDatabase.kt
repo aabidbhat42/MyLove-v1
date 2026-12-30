@@ -9,6 +9,7 @@ import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
 import com.example.myloveapp.data.dao.SleepDao
 import com.example.myloveapp.data.dao.SpecialDateDao
+import com.example.myloveapp.data.dao.HadithDao
 import com.example.myloveapp.data.dao.QuranDao
 import com.example.myloveapp.data.dao.TasbihDao
 import com.example.myloveapp.data.dao.SymptomDao
@@ -19,6 +20,7 @@ import com.example.myloveapp.data.entity.PeriodEntry
 import com.example.myloveapp.data.entity.SleepEntry
 import com.example.myloveapp.data.entity.SpecialDate
 import com.example.myloveapp.data.entity.SymptomEntry
+import com.example.myloveapp.data.entity.HadithBookmarkEntity
 import com.example.myloveapp.data.entity.QuranBookmarkEntity
 import com.example.myloveapp.data.entity.QuranProgressEntity
 import com.example.myloveapp.data.entity.TasbihDailyEntity
@@ -38,9 +40,10 @@ import com.example.myloveapp.data.entity.TasbihSessionEntity
         TasbihSessionEntity::class,
         TasbihDailyEntity::class,
         QuranBookmarkEntity::class,
-        QuranProgressEntity::class
+        QuranProgressEntity::class,
+        HadithBookmarkEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -54,4 +57,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun companionMessageDao(): CompanionMessageDao
     abstract fun tasbihDao(): TasbihDao
     abstract fun quranDao(): QuranDao
+    abstract fun hadithDao(): HadithDao
 }

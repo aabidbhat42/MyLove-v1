@@ -1,6 +1,6 @@
 # Phase 4 progress
 
-**Status: prayer times, Tasbih, the Quran reader, ClearQuran English text, and ClearQuran English audio are implemented. Arabic recitation, Hadith, and duas are not.**
+**Status: prayer times, Tasbih, the Quran reader, ClearQuran English text and audio, and the HadeethEnc Hadith library are implemented. Arabic recitation and duas are not.**
 
 ## Prayer times
 
@@ -63,6 +63,18 @@ Debug APK, unit tests, and lint passed on `b64d14e667ceaa81462c81853416a40074b10
 - This needs a network connection the first time an ayah is played. It is not Arabic tajweed recitation.
 
 Debug APK, unit tests, and lint passed on `b743f56`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52679222127
+
+## Hadith
+
+- Source: HadeethEnc English and Arabic SQLite editions, downloaded unchanged on 30 December 2026.
+- Terms, from https://hadeethenc.com/en/api-docs: the wording must stay intact, HadeethEnc.com must be credited, and translations must not be placed behind a paywall. Offline storage in an app is allowed.
+- English file SHA-256 `20e794ba8a0549dee3e08f3ab96dcd80b467e681ab165839faee3b30dfd9cabb`. Arabic file SHA-256 `0eaec8283524c4d2bf9fb8cf1d0c0a77c753d472ac962cb51413a2c3cd8da70a`.
+- 2,328 entries have English and Arabic. 1,254 further entries are Arabic only. No English was written for them.
+- Grades and source lines are copied as HadeethEnc worded them. The app does not turn those grades into a claim that every scholar agrees.
+- The files do not give a separate book number and Hadith number for every entry, so the app does not invent them. Reference notes are shown when the Arabic edition includes them.
+- Two entries have different Arabic in the two editions. The screen keeps the Arabic that was packaged with the English translation and says so.
+- Saved Hadiths use a new `hadith_bookmark` table. The database migration is 4 to 5 and does not change other tables.
+- Sunnah.com was not used.
 
 ## Still not implemented
 
@@ -141,4 +153,4 @@ No product code changed in that commit, so this is a baseline rerun rather than 
 
 ## Not started
 
-Arabic recitation, further translations, hadith, duas, and companion retrieval.
+Arabic recitation, further translations, duas, and companion retrieval.

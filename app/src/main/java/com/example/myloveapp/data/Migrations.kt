@@ -93,3 +93,20 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         QURAN_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val HADITH_MIGRATION_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `hadith_bookmark` (
+        `hadithId` INTEGER NOT NULL,
+        `createdAt` INTEGER NOT NULL,
+        PRIMARY KEY(`hadithId`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        HADITH_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}
