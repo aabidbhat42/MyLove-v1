@@ -1,16 +1,16 @@
 # Phase 8 progress
 
-**Status: AUTOMATED AUDIT IN PROGRESS — DEVICE VERIFICATION PENDING. Not release-ready. Not published.**
+**Status: AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING. Not release-ready. Not published.**
 
-Phase 7 was not closed. `docs/PHASE7_PROGRESS.md` still says device verification is pending, and `docs/PHASE7_DEVICE_TEST_CHECKLIST.md` has no recorded phone results. No phone results were supplied for this phase either. Phases 5 and 6 have the same open device checklists.
+Phase 7 was not closed. No phone results were supplied. The audit commit is `3559d5d259247d17943b5c7ca80d2e4b84d2636a`. Debug build, unit tests, unsigned release build, and both artifact uploads passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865. The lint step is green, but lint still ends with `|| true`, so that step does not prove lint is clean.
 
-This pass did not add features, did not change Room, and did not change consent, religious text, or photo bytes.
+Release file: `app-release-unsigned.apk`. Log line `SIGNED=no`. SHA-256 `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`. The artifact zip is about 102 MB. It is not a signed release and not a Play upload. Phone testing should use the `app-debug` artifact from the same run.
 
 ## What was inspected
 
 Branch `rebuild/mylove-v1` at the Phase 7 documentation tip `b2e11fce0d1e53bcc5bb58f0da47ddf3176bc248`, then the release-audit commit that adds this file.
 
-Reviewed: manifest, Gradle, navigation, Room version 8 and migrations 1→8, DataStore consent, companion routing, prayer location, photo import, audio service, CI, and the licence notes already in `docs/PHASE4_PROGRESS.md` against the files in `app/src/main/assets`.
+Reviewed: manifest, Gradle, navigation, Room version 8 and migrations 1→8, DataStore consent, companion routing, prayer location, photo import, audio service, CI, and the licence notes already in `docs/PHASE4_PROGRESS.md` against the files in `app/src/main/assets`. Room, consent, religious text, and photo bytes were not changed.
 
 There is no Android SDK in the writing environment. Unit tests were not re-run locally. GitHub Actions is the check. There are no instrumentation tests and no emulator step in CI, so navigation, TalkBack, rotation, and real permission prompts are not automated.
 
@@ -77,7 +77,7 @@ Checked against the files and `docs/PHASE4_PROGRESS.md`. The words were not edit
 
 ## Release build
 
-`assembleRelease` is now in CI, with `signingConfig = null`. The APK is not a Play upload. No keystore, password, or token was added. The SHA-256 is whatever the successful run prints. Until that run is recorded below, do not quote a checksum.
+`assembleRelease` is in CI, with `signingConfig = null`. Run 52710079865 printed `SIGNED=no` and SHA-256 `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09` for `app-release-unsigned.apk`. No keystore, password, or token was added.
 
 Signing, when you choose to do it, stays outside chat:
 

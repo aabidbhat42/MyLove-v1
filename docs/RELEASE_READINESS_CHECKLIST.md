@@ -27,11 +27,12 @@ Debug:
 
 Release:
 
-- Workflow step `Build unsigned release APK`
+- Workflow step `Build unsigned release APK` on run https://github.com/aabidbhat42/MyLove-v1/actions/runs/52710079865
 - Artifact name `app-release-unsigned`
-- `signingConfig` is null. Check the log line `SIGNED=no` before treating it as unsigned.
-- The log line from `sha256sum` is the checksum. Copy it into this file only after the run exists.
-- This file is not a distributable release.
+- File: `app-release-unsigned.apk`
+- `SIGNED=no`
+- SHA-256: `909115b3a3470c846f5ed7bba3ffbd6dc2401ae13d506cb823f0e9dcb6ac1f09`
+- This file is not a distributable release. Install `app-debug` from the same run for phone checks.
 
 ## Signing process
 
