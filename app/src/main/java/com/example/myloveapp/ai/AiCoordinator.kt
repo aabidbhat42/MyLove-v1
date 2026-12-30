@@ -20,7 +20,9 @@ class AiCoordinator(
             personalContext = personalContextFor(decision.intent, userText)
         )
 
-        val consentFailure = ConsentPolicy.check(request, consentStore.current())
+        val consent = consentStore.current()
+        provider.noteConsent(consent)
+        val consentFailure = ConsentPolicy.check(request, consent, onDevice = onDevice(consent))
         if (consentFailure != null) {
             return PreparedRequest.ConsentDenied(decision, consentFailure)
         }
@@ -29,7 +31,9 @@ class AiCoordinator(
     }
 
     suspend fun execute(prepared: PreparedRequest.Ready): AiResult {
-        if (!stillAllowed(prepared.request)) {
+        val consent = consentStore.current()
+        provider.noteConsent(consent)
+        if (ConsentPolicy.check(prepared.request, consent, onDevice(consent)) != null) {
             return AiResult.Failure(AiError.ConsentRequired)
         }
         if (!provider.isConfigured) {
@@ -39,7 +43,9 @@ class AiCoordinator(
     }
 
     suspend fun stream(prepared: PreparedRequest.Ready, onEvent: suspend (StreamEvent) -> Unit) {
-        if (!stillAllowed(prepared.request)) {
+        val consent = consentStore.current()
+        provider.noteConsent(consent)
+        if (ConsentPolicy.check(prepared.request, consent, onDevice(consent)) != null) {
             onEvent(StreamEvent.Error(AiError.ConsentRequired))
             return
         }
@@ -51,7 +57,13 @@ class AiCoordinator(
     }
 
     suspend fun stillAllowed(request: AiRequest): Boolean {
-        return ConsentPolicy.check(request, consentStore.current()) == null
+        val consent = consentStore.current()
+        provider.noteConsent(consent)
+        return ConsentPolicy.check(request, consent, onDevice(consent)) == null
+    }
+
+    private fun onDevice(consent: AiConsent): Boolean {
+        return !consent.remoteCallsAllowed && provider.runsOnDevice
     }
 
     fun withFacts(prepared: PreparedRequest.Ready, facts: String): PreparedRequest.Ready {

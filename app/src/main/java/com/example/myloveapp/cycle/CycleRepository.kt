@@ -21,18 +21,31 @@ class CycleRepository @Inject constructor(
     fun observeSymptoms(): Flow<List<SymptomEntry>> = symptomDao.getAll()
     fun observeMoods(): Flow<List<MoodEntry>> = moodDao.getAll()
 
-    suspend fun logPeriodStart(date: LocalDate = LocalDate.now()) {
+    suspend fun logPeriodStart(date: LocalDate = LocalDate.now()): PeriodAction {
+        val existing = periodDao.getAllOnce()
+        val decision = CycleRules.start(existing, date)
+        if (decision !is PeriodAction.Started) return decision
         periodDao.insert(PeriodEntry(startDate = date))
+        return decision
     }
 
-    suspend fun logPeriodEnd(date: LocalDate = LocalDate.now()) {
-        val open = periodDao.getOpenPeriod() ?: return
+    suspend fun logPeriodEnd(date: LocalDate = LocalDate.now()): PeriodAction {
+        val open = periodDao.getOpenPeriod()
+        val decision = CycleRules.end(open, date, LocalDate.now())
+        if (decision !is PeriodAction.Ended || open == null) return decision
         periodDao.update(open.copy(endDate = date))
+        return decision
     }
 
-    suspend fun setFlowIntensity(intensity: String) {
-        val open = periodDao.getOpenPeriod() ?: return
+    suspend fun deletePeriod(id: Long): PeriodAction {
+        periodDao.delete(id)
+        return PeriodAction.Deleted
+    }
+
+    suspend fun setFlowIntensity(intensity: String): Boolean {
+        val open = periodDao.getOpenPeriod() ?: return false
         periodDao.update(open.copy(flowIntensity = intensity))
+        return true
     }
 
     suspend fun logSymptom(

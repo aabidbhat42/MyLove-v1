@@ -17,15 +17,23 @@ data class AiConsent(
         PersonalDataKind.SLEEP -> remoteCallsAllowed && sleepDataAllowed
         PersonalDataKind.MEMORY -> remoteCallsAllowed && memoryDataAllowed
     }
+
+    fun allowsOnDevice(kind: PersonalDataKind): Boolean = when (kind) {
+        PersonalDataKind.CYCLE -> cycleDataAllowed
+        PersonalDataKind.MOOD -> moodDataAllowed
+        PersonalDataKind.SLEEP -> sleepDataAllowed
+        PersonalDataKind.MEMORY -> memoryDataAllowed
+    }
 }
 
 object ConsentPolicy {
-    fun check(request: AiRequest, consent: AiConsent): AiResult? {
+    fun check(request: AiRequest, consent: AiConsent, onDevice: Boolean = false): AiResult? {
         val context = request.personalContext ?: return null
         val kinds = context.kinds.ifEmpty { setOf(context.kind) }
-        if (kinds.any { !consent.allows(it) }) {
-            return AiResult.Failure(AiError.ConsentRequired)
+        val blocked = kinds.any { kind ->
+            if (onDevice) !consent.allowsOnDevice(kind) else !consent.allows(kind)
         }
+        if (blocked) return AiResult.Failure(AiError.ConsentRequired)
         return null
     }
 

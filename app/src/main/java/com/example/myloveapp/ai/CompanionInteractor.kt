@@ -212,7 +212,7 @@ class CompanionInteractor(
             AiError.NotConfigured -> state.copy(
                 isLoading = false,
                 providerUnavailable = true,
-                messages = dropBlankTail(state) + companion("The companion model is not connected yet. No remote request was sent.")
+                messages = dropBlankTail(state) + companion("The on-device model is not downloaded yet. Get it in Settings. Nothing was sent off this phone.")
             )
             AiError.ConsentRequired -> state.copy(
                 isLoading = false,

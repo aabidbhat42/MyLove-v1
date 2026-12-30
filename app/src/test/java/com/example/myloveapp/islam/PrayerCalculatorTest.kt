@@ -106,6 +106,25 @@ class PrayerCalculatorTest {
     }
 
     @Test
+    fun savedManualCoordinatesAreUsedWhenThePhoneHasNoFix() {
+        val result = calculator.calculate(
+            PrayerSettings(
+                useDeviceLocation = true,
+                method = PrayerCalculationMethod.NORTH_AMERICA,
+                asr = AsrJuristicMethod.HANAFI,
+                manualLatitude = "35.7750",
+                manualLongitude = "-78.6336"
+            ),
+            deviceLocation = null,
+            date = date,
+            zone = zone,
+            locale = locale
+        ) as PrayerDayResult.Ready
+        assertEquals("04:42 AM", result.times.first { it.name == "Fajr" }.label)
+        assertTrue(result.sourceLabel.contains("Saved coordinates"))
+    }
+
+    @Test
     fun savedManualCoordinatesAreUsed() {
         val result = calculator.calculate(
             PrayerSettings(

@@ -1,0 +1,19 @@
+# UI redesign progress
+
+## Direction
+
+Light theme uses warm ivory (`#F7F1E8`) and cream surfaces, sage (`#3F5C45`) as the primary, and muted rose for cycle content. Dark theme uses a forest charcoal rather than plain grey. Cards use the theme’s container colours instead of the same grey on grey. Corners are shared through `MaterialTheme.shapes`.
+
+Theme follows the system by default. Settings has working Light, Dark, and System choices stored in DataStore.
+
+## Screens
+
+- Home is a shorter dashboard: greeting, date, prayer, cycle, sleep, memory, and icon actions for period, prayer, tasbih, Quran, memories, and sleep. A location problem is one line plus a tap through, not the whole page.
+- Cycle uses a rose summary, a coloured month, and confirmation before logging.
+- Prayer keeps its existing controls and now states the location source.
+- Settings leads with the on-device model. The Hugging Face token is shown only after remote AI is turned on.
+- Quran, Hadith, tasbih, duas, memories, and sleep inherit the theme. Their text, sources, and licences were not rewritten.
+
+## Not done
+
+No phone screenshots of the new theme. No check of large text, RTL Arabic, or every screen size. The app is not release-ready.

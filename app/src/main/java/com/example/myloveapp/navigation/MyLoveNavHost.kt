@@ -121,6 +121,7 @@ fun MyLoveNavHost(
                     onOpenCycle = { navController.navigate(Screen.Cycle.route) },
                     onOpenPrayer = { navController.navigate(Screen.Islam.route) },
                     onOpenTasbih = { navController.navigate("islam/tasbih") },
+                    onOpenQuran = { navController.navigate("islam/quran") },
                     onOpenSleep = { navController.navigate("sleep") },
                     onOpenCare = { navController.navigate("care") }
                 )
@@ -128,6 +129,7 @@ fun MyLoveNavHost(
             composable(Screen.Companion.route) { CompanionScreen() }
             composable(Screen.Islam.route) { IslamScreen() }
             composable("islam/tasbih") { IslamScreen(startSection = "tasbih") }
+            composable("islam/quran") { IslamScreen(startSection = "quran") }
             composable("sleep") { SleepScreen() }
             composable("care") { CareScreen() }
             composable(Screen.Cycle.route) { CycleScreen() }

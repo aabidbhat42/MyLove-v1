@@ -13,6 +13,7 @@ import com.example.myloveapp.ai.AiConsentStore
 import com.example.myloveapp.islam.AsrJuristicMethod
 import com.example.myloveapp.islam.PrayerCalculationMethod
 import com.example.myloveapp.islam.PrayerSettings
+import com.example.myloveapp.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -38,6 +39,8 @@ class UserPreferences(
     private val tasbihVibrationKey = booleanPreferencesKey("tasbih_vibration")
     private val tasbihSelectedKey = stringPreferencesKey("tasbih_selected_dhikr")
     private val quranShowEnglishKey = booleanPreferencesKey("quran_show_english")
+    private val themeModeKey = stringPreferencesKey("theme_mode")
+    private val modelWifiOnlyKey = booleanPreferencesKey("model_wifi_only")
 
     val onboardingCompleted: Flow<Boolean> = dataStore.data
         .map { prefs -> prefs[onboardingCompletedKey] ?: false }
@@ -114,6 +117,20 @@ class UserPreferences(
     }
 
     suspend fun setQuranShowEnglish(enabled: Boolean) = set(quranShowEnglishKey, enabled)
+
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
+        ThemeMode.fromStorage(prefs[themeModeKey])
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { prefs -> prefs[themeModeKey] = mode.name }
+    }
+
+    val modelWifiOnly: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[modelWifiOnlyKey] ?: true
+    }
+
+    suspend fun setModelWifiOnly(wifiOnly: Boolean) = set(modelWifiOnlyKey, wifiOnly)
 
     private suspend fun set(key: Preferences.Key<Boolean>, enabled: Boolean) {
         dataStore.edit { prefs -> prefs[key] = enabled }

@@ -13,6 +13,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myloveapp.ai.PersonalDataKind
+import com.example.myloveapp.ai.local.ModelPhase
+import com.example.myloveapp.ui.theme.ThemeMode
 
 @Composable
 fun SettingsScreen(
@@ -22,7 +24,10 @@ fun SettingsScreen(
 ) {
     val consent by viewModel.consent.collectAsState()
     val hasToken by viewModel.hasToken.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
+    val model by viewModel.modelState.collectAsState()
     var tokenInput by remember { mutableStateOf("") }
+    var confirmDeleteModel by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -31,7 +36,32 @@ fun SettingsScreen(
             .padding(16.dp)
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+        ModelCard(
+            phase = model.phase,
+            downloaded = model.downloadedBytes,
+            total = model.totalBytes,
+            message = model.message,
+            wifiOnly = model.wifiOnly,
+            onDownload = viewModel.models::download,
+            onPause = viewModel.models::cancel,
+            onDelete = { confirmDeleteModel = true },
+            onWifiOnly = viewModel.models::setWifiOnly
+        )
+        if (confirmDeleteModel) {
+            AlertDialog(
+                onDismissRequest = { confirmDeleteModel = false },
+                title = { Text("Delete the on-device model?") },
+                text = { Text("This removes the downloaded file from private app storage. Conversations, cycle records, and memories stay.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.models.delete()
+                        confirmDeleteModel = false
+                    }) { Text("Delete model") }
+                },
+                dismissButton = { TextButton(onClick = { confirmDeleteModel = false }) { Text("Cancel") } }
+            )
+        }
 
         SettingsSection(
             title = "Profile",
@@ -47,66 +77,80 @@ fun SettingsScreen(
                 Text("AI consent", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Remote AI is off by default. Prompts go to Hugging Face Inference Providers only after you allow remote AI and save a token on this device. Cycle, mood, sleep, and memory data are not sent unless you also enable that category.",
+                    "The companion answers on this phone by default. Remote AI stays off. Cycle, mood, sleep, and memory details are added to an on-device prompt only when that category is on. They are sent to Hugging Face only if remote AI is also on.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 ConsentToggle(
                     title = "Allow remote AI requests",
-                    body = "Enables sending prompts to Hugging Face. No personal data is included unless a category below is also enabled.",
+                    body = "Optional. Sends prompts to a hosted Hugging Face model. This is never used automatically, and the on-device model is not a fallback for it.",
                     checked = consent.remoteCallsAllowed,
                     onCheckedChange = viewModel::setRemoteCallsAllowed
                 )
                 ConsentToggle(
                     title = "Share cycle data",
-                    body = viewModel.disclosure(PersonalDataKind.CYCLE),
+                    body = if (consent.remoteCallsAllowed) {
+                        viewModel.disclosure(PersonalDataKind.CYCLE)
+                    } else {
+                        "Included only in the on-device prompt. It stays on this phone."
+                    },
                     checked = consent.cycleDataAllowed,
-                    onCheckedChange = viewModel::setCycleDataAllowed,
-                    enabled = consent.remoteCallsAllowed
+                    onCheckedChange = viewModel::setCycleDataAllowed
                 )
                 ConsentToggle(
                     title = "Share mood data",
-                    body = viewModel.disclosure(PersonalDataKind.MOOD),
+                    body = if (consent.remoteCallsAllowed) {
+                        viewModel.disclosure(PersonalDataKind.MOOD)
+                    } else {
+                        "Included only in the on-device prompt. It stays on this phone."
+                    },
                     checked = consent.moodDataAllowed,
-                    onCheckedChange = viewModel::setMoodDataAllowed,
-                    enabled = consent.remoteCallsAllowed
+                    onCheckedChange = viewModel::setMoodDataAllowed
                 )
                 ConsentToggle(
                     title = "Share sleep data",
-                    body = viewModel.disclosure(PersonalDataKind.SLEEP),
+                    body = if (consent.remoteCallsAllowed) {
+                        viewModel.disclosure(PersonalDataKind.SLEEP)
+                    } else {
+                        "Included only in the on-device prompt. It stays on this phone."
+                    },
                     checked = consent.sleepDataAllowed,
-                    onCheckedChange = viewModel::setSleepDataAllowed,
-                    enabled = consent.remoteCallsAllowed
+                    onCheckedChange = viewModel::setSleepDataAllowed
                 )
                 ConsentToggle(
                     title = "Share memories",
-                    body = viewModel.disclosure(PersonalDataKind.MEMORY),
+                    body = if (consent.remoteCallsAllowed) {
+                        viewModel.disclosure(PersonalDataKind.MEMORY)
+                    } else {
+                        "Included only in the on-device prompt. Photos are never included."
+                    },
                     checked = consent.memoryDataAllowed,
-                    onCheckedChange = viewModel::setMemoryDataAllowed,
-                    enabled = consent.remoteCallsAllowed
+                    onCheckedChange = viewModel::setMemoryDataAllowed
                 )
                 TextButton(onClick = viewModel::disablePersonalSharing) {
                     Text("Turn off cycle, mood, sleep, and memory sharing")
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    if (hasToken) "A token is saved on this device." else "No token saved.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                OutlinedTextField(
-                    value = tokenInput,
-                    onValueChange = { tokenInput = it },
-                    label = { Text("Hugging Face token") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        viewModel.saveToken(tokenInput)
-                        tokenInput = ""
-                    }, enabled = tokenInput.isNotBlank()) { Text("Save token") }
-                    TextButton(onClick = viewModel::clearToken, enabled = hasToken) { Text("Clear") }
+                if (consent.remoteCallsAllowed) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        if (hasToken) "A token is saved on this device." else "No token saved. Remote chat needs one. The on-device model does not.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = tokenInput,
+                        onValueChange = { tokenInput = it },
+                        label = { Text("Hugging Face token") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            viewModel.saveToken(tokenInput)
+                            tokenInput = ""
+                        }, enabled = tokenInput.isNotBlank()) { Text("Save token") }
+                        TextButton(onClick = viewModel::clearToken, enabled = hasToken) { Text("Clear") }
+                    }
                 }
             }
         }
@@ -119,10 +163,81 @@ fun SettingsScreen(
                 TextButton(onClick = onOpenCare) { Text("Reminders and quiet hours") }
             }
         }
-        SettingsSection(
-            title = "Theme",
-            body = "Light / Dark / System — follows system for now"
-        )
+        Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Theme", style = MaterialTheme.typography.titleMedium)
+                Text("Light, dark, or follow the system.", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = themeMode == mode,
+                            onClick = { viewModel.setTheme(mode) },
+                            label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModelCard(
+    phase: ModelPhase,
+    downloaded: Long,
+    total: Long,
+    message: String?,
+    wifiOnly: Boolean,
+    onDownload: () -> Unit,
+    onPause: () -> Unit,
+    onDelete: () -> Unit,
+    onWifiOnly: (Boolean) -> Unit
+) {
+    val fraction = if (total > 0L) (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
+    val percent = (fraction * 100).toInt()
+    val status = when (phase) {
+        ModelPhase.NOT_DOWNLOADED -> "Not downloaded"
+        ModelPhase.DOWNLOADING -> "Downloading"
+        ModelPhase.PAUSED -> "Paused"
+        ModelPhase.FAILED -> "Download failed"
+        ModelPhase.VERIFYING -> "Verifying the file"
+        ModelPhase.LOADING -> "Loading the model"
+        ModelPhase.READY -> "Ready on this phone"
+        ModelPhase.UNAVAILABLE -> "Unavailable on this phone"
+    }
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("On-device model", style = MaterialTheme.typography.titleMedium)
+            Text("Qwen2.5 0.5B Instruct · Apache-2.0 · about 522 MB", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "Downloaded from Hugging Face into private app storage. Personal records are not sent with the download. No token is required.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(status, style = MaterialTheme.typography.titleSmall)
+            if (phase == ModelPhase.DOWNLOADING || phase == ModelPhase.VERIFYING || phase == ModelPhase.PAUSED) {
+                LinearProgressIndicator(progress = fraction, modifier = Modifier.fillMaxWidth())
+                Text("$percent% · ${downloaded / (1024 * 1024)} MB of ${total / (1024 * 1024)} MB")
+            }
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Wi-Fi only", modifier = Modifier.weight(1f))
+                Switch(checked = wifiOnly, onCheckedChange = onWifiOnly)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (phase) {
+                    ModelPhase.DOWNLOADING, ModelPhase.VERIFYING -> TextButton(onClick = onPause) { Text("Pause") }
+                    ModelPhase.READY, ModelPhase.LOADING -> TextButton(onClick = onDelete) { Text("Delete model") }
+                    else -> Button(onClick = onDownload) { Text(if (phase == ModelPhase.PAUSED) "Resume" else "Download model") }
+                }
+                if (phase == ModelPhase.FAILED || phase == ModelPhase.UNAVAILABLE) {
+                    TextButton(onClick = onDownload) { Text("Try again") }
+                }
+                if (phase == ModelPhase.READY) {
+                    Text("Offline ready", color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
     }
 }
 

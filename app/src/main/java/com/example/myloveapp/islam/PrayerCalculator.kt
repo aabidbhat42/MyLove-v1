@@ -23,23 +23,26 @@ class PrayerCalculator @Inject constructor() {
         locale: Locale
     ): PrayerDayResult {
         val point = when {
-            settings.useDeviceLocation && deviceLocation == null -> {
-                return PrayerDayResult.Unavailable(
-                    "Location is unavailable. Allow location for this app, or turn off device location and enter latitude and longitude."
-                )
-            }
-            settings.useDeviceLocation && deviceLocation != null -> deviceLocation
+            settings.useDeviceLocation && deviceLocation != null -> deviceLocation to "This phone"
             else -> parseManual(settings.manualLatitude, settings.manualLongitude).let { parsed ->
                 when (parsed) {
                     is ManualPoint.Missing -> return PrayerDayResult.Unavailable(
-                        "Enter a latitude and longitude, or turn on device location."
+                        if (settings.useDeviceLocation) {
+                            "A device location fix is not available yet. Save a latitude and longitude, or try again."
+                        } else {
+                            "Enter a latitude and longitude, or turn on device location."
+                        }
                     )
                     is ManualPoint.Invalid -> return PrayerDayResult.Unavailable(parsed.message)
-                    is ManualPoint.Ok -> parsed.point
+                    is ManualPoint.Ok -> parsed.point to if (settings.useDeviceLocation) {
+                        "Saved coordinates, because this phone has not returned a fix"
+                    } else {
+                        "Saved coordinates"
+                    }
                 }
             }
         }
-        return calculateAt(point, settings.method, settings.asr, date, zone, locale)
+        return calculateAt(point.first, settings.method, settings.asr, date, zone, locale, point.second)
     }
 
     fun calculateAt(
@@ -48,7 +51,8 @@ class PrayerCalculator @Inject constructor() {
         asr: AsrJuristicMethod,
         date: LocalDate,
         zone: ZoneId,
-        locale: Locale
+        locale: Locale,
+        sourceLabel: String = "Saved coordinates"
     ): PrayerDayResult {
         if (point.latitude !in -90.0..90.0 || point.longitude !in -180.0..180.0) {
             return PrayerDayResult.Unavailable(
@@ -89,7 +93,8 @@ class PrayerCalculator @Inject constructor() {
             zoneLabel = zone.id,
             methodLabel = method.label,
             asrLabel = asr.label,
-            times = rows
+            times = rows,
+            sourceLabel = sourceLabel
         )
     }
 

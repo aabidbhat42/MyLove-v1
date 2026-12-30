@@ -7,6 +7,9 @@ import com.example.myloveapp.ai.AiConsentStore
 import com.example.myloveapp.ai.AiTokenStore
 import com.example.myloveapp.ai.ConsentPolicy
 import com.example.myloveapp.ai.PersonalDataKind
+import com.example.myloveapp.ai.local.ModelController
+import com.example.myloveapp.data.preferences.UserPreferences
+import com.example.myloveapp.ui.theme.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -16,7 +19,9 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val consentStore: AiConsentStore,
-    private val tokenStore: AiTokenStore
+    private val tokenStore: AiTokenStore,
+    private val preferences: UserPreferences,
+    val models: ModelController
 ) : ViewModel() {
 
     val consent = consentStore.consent
@@ -24,6 +29,16 @@ class SettingsViewModel @Inject constructor(
 
     val hasToken = tokenStore.hasToken
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val themeMode = preferences.themeMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
+
+    val modelState = models.state
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), models.state.value)
+
+    fun setTheme(mode: ThemeMode) {
+        viewModelScope.launch { preferences.setThemeMode(mode) }
+    }
 
     fun setRemoteCallsAllowed(enabled: Boolean) {
         viewModelScope.launch { consentStore.setRemoteCallsAllowed(enabled) }

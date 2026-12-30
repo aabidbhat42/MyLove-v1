@@ -14,11 +14,22 @@ import com.example.myloveapp.ai.LanguagePolicy
 import com.example.myloveapp.ai.LinguaLanguageIdentifier
 import com.example.myloveapp.ai.SharedPrefsCiphertextStore
 import com.example.myloveapp.ai.TokenCipher
+import com.example.myloveapp.ai.local.AndroidHttpFetch
+import com.example.myloveapp.ai.local.CompanionProvider
+import com.example.myloveapp.ai.local.HttpFetch
+import com.example.myloveapp.ai.local.LocalAiProvider
+import com.example.myloveapp.ai.local.LocalGenerator
+import com.example.myloveapp.ai.local.LocalModelStore
+import com.example.myloveapp.ai.local.MediaPipeGenerator
+import com.example.myloveapp.ai.local.ModelActivity
+import com.example.myloveapp.ai.local.ModelController
+import com.example.myloveapp.ai.local.ModelTransfer
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -45,12 +56,50 @@ object AiModule {
 
     @Provides
     @Singleton
-    fun provideAiProvider(tokenStore: AiTokenStore): AiProvider {
+    fun provideLocalModelStore(@ApplicationContext context: Context): LocalModelStore {
+        return LocalModelStore(File(context.filesDir, "models"))
+    }
+
+    @Provides
+    @Singleton
+    fun provideHttpFetch(): HttpFetch = AndroidHttpFetch()
+
+    @Provides
+    @Singleton
+    fun provideModelTransfer(fetch: HttpFetch): ModelTransfer = ModelTransfer(fetch)
+
+    @Provides
+    @Singleton
+    fun provideLocalGenerator(@ApplicationContext context: Context): LocalGenerator = MediaPipeGenerator(context)
+
+    @Provides
+    @Singleton
+    fun provideModelActivity(controller: ModelController): ModelActivity = controller
+
+    @Provides
+    @Singleton
+    fun provideLocalAiProvider(
+        store: LocalModelStore,
+        generator: LocalGenerator,
+        activity: ModelActivity
+    ): LocalAiProvider = LocalAiProvider(store, generator, activity)
+
+    @Provides
+    @Singleton
+    fun provideHuggingFaceProvider(tokenStore: AiTokenStore): HuggingFaceProvider {
         return HuggingFaceProvider(
             tokenProvider = { tokenStore.currentToken() },
             transport = HttpUrlConnectionTransport()
         )
     }
+
+    @Provides
+    @Singleton
+    fun provideAiProvider(
+        local: LocalAiProvider,
+        remote: HuggingFaceProvider,
+        consentStore: AiConsentStore
+    ): AiProvider = CompanionProvider(local, remote, consentStore)
 
     @Provides
     @Singleton

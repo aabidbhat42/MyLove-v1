@@ -11,12 +11,14 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 data class PrayerUiState(
     val settings: PrayerSettings = PrayerSettings(),
     val result: PrayerDayResult = PrayerDayResult.Unavailable("Enter a latitude and longitude, or turn on device location."),
-    val notice: String? = null
+    val notice: String? = null,
+    val searching: Boolean = false
 )
 
 @HiltViewModel
@@ -30,8 +32,8 @@ class PrayerTimesViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            preferences.prayerSettings.collect { settings ->
-                publish(settings, _state.value.notice)
+            preferences.prayerSettings.collectLatest { settings ->
+                resolve(settings, _state.value.notice)
             }
         }
     }
@@ -52,9 +54,14 @@ class PrayerTimesViewModel @Inject constructor(
         viewModelScope.launch { preferences.setManualCoordinates(latitude, longitude) }
     }
 
+    fun refresh() {
+        viewModelScope.launch { resolve(_state.value.settings, null) }
+    }
+
     fun onLocationPermissionDenied() {
         _state.value = _state.value.copy(
-            notice = "Location permission was not granted. Enter latitude and longitude instead."
+            searching = false,
+            notice = "Location permission was not granted. Save latitude and longitude instead."
         )
     }
 
@@ -62,9 +69,37 @@ class PrayerTimesViewModel @Inject constructor(
         _state.value = _state.value.copy(notice = null)
     }
 
-    private fun publish(settings: PrayerSettings, notice: String?) {
+    private suspend fun resolve(settings: PrayerSettings, notice: String?) {
+        if (!settings.useDeviceLocation) {
+            publish(settings, null, notice, searching = false)
+            return
+        }
+        _state.value = _state.value.copy(settings = settings, searching = true, notice = notice)
+        when (val read = locations.resolve()) {
+            is LocationRead.Found -> publish(settings, read.point, notice, searching = false)
+            LocationRead.PermissionDenied -> publish(
+                settings,
+                null,
+                "Location permission is off. Allow approximate or precise location, or save coordinates below.",
+                searching = false
+            )
+            LocationRead.ServicesDisabled -> publish(
+                settings,
+                null,
+                "This phone's location services are off. Turn them on in system settings, or save coordinates below.",
+                searching = false
+            )
+            LocationRead.Unavailable -> publish(
+                settings,
+                null,
+                "No location fix yet. Move near a window and try again, or save coordinates below.",
+                searching = false
+            )
+        }
+    }
+
+    private fun publish(settings: PrayerSettings, device: GeoPoint?, notice: String?, searching: Boolean) {
         val zone = ZoneId.systemDefault()
-        val device = if (settings.useDeviceLocation) locations.lastKnown() else null
         val result = calculator.calculate(
             settings = settings,
             deviceLocation = device,
@@ -72,6 +107,6 @@ class PrayerTimesViewModel @Inject constructor(
             zone = zone,
             locale = Locale.getDefault()
         )
-        _state.value = PrayerUiState(settings = settings, result = result, notice = notice)
+        _state.value = PrayerUiState(settings = settings, result = result, notice = notice, searching = searching)
     }
 }

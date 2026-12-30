@@ -10,6 +10,10 @@ import kotlinx.coroutines.CancellationException
 interface AiProvider {
     val name: String
     val isConfigured: Boolean
+    val runsOnDevice: Boolean
+        get() = false
+
+    fun noteConsent(consent: AiConsent) {}
 
     suspend fun generate(request: AiRequest): AiResult
 
@@ -79,7 +83,7 @@ sealed class AiError {
     data class Cancelled(val cause: CancellationException) : AiError()
 
     fun message(): String = when (this) {
-        NotConfigured -> "The companion model is not connected yet."
+        NotConfigured -> "Download the on-device model in Settings. A hosted model is used only if you turn that on separately."
         ConsentRequired -> "Consent is required before any personal data can be sent."
         is Provider -> message
         is Cancelled -> "Stopped."

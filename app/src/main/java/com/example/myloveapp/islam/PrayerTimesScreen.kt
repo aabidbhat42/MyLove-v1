@@ -34,6 +34,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.collectAsState
 
 @Composable
@@ -44,9 +48,19 @@ fun PrayerTimesScreen(viewModel: PrayerTimesViewModel) {
     var latitude by remember(settings.manualLatitude) { mutableStateOf(settings.manualLatitude) }
     var longitude by remember(settings.manualLongitude) { mutableStateOf(settings.manualLongitude) }
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) viewModel.setUseDeviceLocation(true) else viewModel.onLocationPermissionDenied()
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val allowed = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (allowed) viewModel.setUseDeviceLocation(true) else viewModel.onLocationPermissionDenied()
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     if (showMethods) {
@@ -81,11 +95,15 @@ fun PrayerTimesScreen(viewModel: PrayerTimesViewModel) {
             is PrayerDayResult.Ready -> ReadyCard(result)
             is PrayerDayResult.Unavailable -> {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        result.message,
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            if (state.searching) "Looking for a location fix." else result.message,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (settings.useDeviceLocation && !state.searching) {
+                            TextButton(onClick = viewModel::refresh) { Text("Try location again") }
+                        }
+                    }
                 }
             }
         }
@@ -132,7 +150,12 @@ fun PrayerTimesScreen(viewModel: PrayerTimesViewModel) {
                             if (!enabled) {
                                 viewModel.setUseDeviceLocation(false)
                             } else {
-                                permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                permissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                                        Manifest.permission.ACCESS_FINE_LOCATION
+                                    )
+                                )
                             }
                         }
                     )
@@ -143,6 +166,10 @@ fun PrayerTimesScreen(viewModel: PrayerTimesViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (!settings.useDeviceLocation) {
+                    Text("Device location is off. These saved coordinates are used instead.")
+                } else {
+                    Text("If this phone cannot provide a fix, these saved coordinates are used.")
+                }
                     OutlinedTextField(
                         value = latitude,
                         onValueChange = { latitude = it },
@@ -162,7 +189,6 @@ fun PrayerTimesScreen(viewModel: PrayerTimesViewModel) {
                     Button(onClick = { viewModel.setManualCoordinates(latitude, longitude) }) {
                         Text("Save coordinates")
                     }
-                }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -178,6 +204,7 @@ private fun ReadyCard(result: PrayerDayResult.Ready) {
                 "${result.methodLabel} · Asr ${result.asrLabel}",
                 style = MaterialTheme.typography.bodyMedium
             )
+            Text(result.sourceLabel, style = MaterialTheme.typography.bodyMedium)
             Text(
                 "Times shown in ${result.zoneLabel}",
                 style = MaterialTheme.typography.bodySmall,

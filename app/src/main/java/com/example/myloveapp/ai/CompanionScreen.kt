@@ -121,7 +121,7 @@ fun CompanionScreen(viewModel: CompanionViewModel = hiltViewModel()) {
                 Text("Assalamu alaikum", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "A private place to talk. Messages stay on this device and are not sent as earlier turns. English only. Quran, Hadith, and dua answers are read from the files on this phone. Cycle answers come from your logged data. This is not medical advice.",
+                    "A private place to talk. The default model runs on this phone after you download it in Settings. Hosted Hugging Face is optional and stays off. English only. Quran, Hadith, and dua answers are read from the files on this phone. This is not medical advice, and the companion is software, not a person.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

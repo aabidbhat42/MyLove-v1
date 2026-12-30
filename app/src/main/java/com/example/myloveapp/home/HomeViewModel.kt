@@ -28,6 +28,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -36,7 +37,8 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val dateLabel: String = "",
-    val prayer: String = "",
+    val prayerTitle: String = "",
+    val prayerDetail: String = "",
     val cycle: String? = null,
     val sleep: String? = null,
     val memoryTitle: String? = null,
@@ -58,11 +60,13 @@ class HomeViewModel @Inject constructor(
     private val location: DeviceLocationReader,
     private val scheduler: CareScheduler
 ) : ViewModel() {
+    private val locationTick = MutableStateFlow(0)
+
     val state: StateFlow<HomeUiState> = combine(
         combine(memories.library(), sleepRepository.observe(), cycleRepository.observePeriods()) { library, sleeps, periods ->
             Triple(library, sleeps, periods)
         },
-        combine(careStore.settings, careReminders.observe(), prayerPreferences.prayerSettings) { settings, reminders, prayers ->
+        combine(careStore.settings, careReminders.observe(), prayerPreferences.prayerSettings, locationTick) { settings, reminders, prayers, _ ->
             Triple(settings, reminders, prayers)
         }
     ) { personal, care ->
@@ -72,6 +76,12 @@ class HomeViewModel @Inject constructor(
     init {
         viewModelScope.launch { memories.refreshReminders() }
         viewModelScope.launch { scheduler.reconcile() }
+        viewModelScope.launch {
+            prayerPreferences.prayerSettings.collect { settings ->
+                if (settings.useDeviceLocation) location.resolve()
+                locationTick.value = locationTick.value + 1
+            }
+        }
     }
 
     private fun build(
@@ -116,9 +126,11 @@ class HomeViewModel @Inject constructor(
                 planned.add(UpcomingItem(reminder.title.ifBlank { "Reminder" }, it.toInstant().toEpochMilli()))
             }
         }
+        val prayerCopy = HomeSummary.prayerCopy(prayerToday, prayerTomorrow, now.toInstant().toEpochMilli())
         return HomeUiState(
             dateLabel = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
-            prayer = HomeSummary.prayerLine(prayerToday, prayerTomorrow, now.toInstant().toEpochMilli()),
+            prayerTitle = prayerCopy.first,
+            prayerDetail = prayerCopy.second,
             cycle = if (settings.home.showCycle) HomeSummary.cycleLine(CycleEngine.predict(periods, today)) else null,
             sleep = if (settings.home.showSleep) HomeSummary.sleepLine(sleeps, LocalDateTime.now()) else null,
             memoryTitle = recent?.let { (it.title.ifBlank { "A saved memory" }) + " · " + it.memoryDate },

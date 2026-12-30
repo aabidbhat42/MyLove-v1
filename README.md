@@ -40,6 +40,10 @@ Legacy assessment, product specification, architecture, design system, and priva
 - Repository audit and an unsigned release build. Phone checks for Phases 5–8 are still open.
 - Not published. See `docs/PHASE8_PROGRESS.md` and `docs/RELEASE_READINESS_CHECKLIST.md`.
 
+### Prayer, cycle, and on-device model
+- Device location now requests a fresh fix and can fall back to saved coordinates. Cycle logging uses the selected date and reports what happened.
+- The default companion model is an on-device download, not a Hugging Face token. Phone checks are still open. See `docs/LOCAL_AI_MODEL.md` and `docs/UI_REDESIGN_DEVICE_TEST_CHECKLIST.md`.
+
 Open the project in Android Studio, sync Gradle, and run.
 
 ## Principles

@@ -60,7 +60,8 @@ sealed class PrayerDayResult {
         val zoneLabel: String,
         val methodLabel: String,
         val asrLabel: String,
-        val times: List<PrayerTime>
+        val times: List<PrayerTime>,
+        val sourceLabel: String
     ) : PrayerDayResult()
 
     data class Unavailable(val message: String) : PrayerDayResult()

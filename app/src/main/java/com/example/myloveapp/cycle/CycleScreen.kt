@@ -1,13 +1,18 @@
 package com.example.myloveapp.cycle
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import java.time.LocalDate
@@ -30,6 +35,53 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
     var moodText by remember { mutableStateOf("") }
     var moodIntensity by remember { mutableStateOf(3) }
     var moodNotes by remember { mutableStateOf("") }
+    var pendingDelete by remember { mutableStateOf<Long?>(null) }
+    var confirmStart by remember { mutableStateOf(false) }
+    var confirmEnd by remember { mutableStateOf(false) }
+    val dateLabel = selectedDate.format(formatter)
+
+    pendingDelete?.let { id ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete this period?") },
+            text = { Text("This removes that period record only. Symptoms, mood, sleep, and memories stay.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deletePeriod(id)
+                    pendingDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } }
+        )
+    }
+    if (confirmStart) {
+        AlertDialog(
+            onDismissRequest = { confirmStart = false },
+            title = { Text("Log period start") },
+            text = { Text("Save $dateLabel as the first day of a period?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.logPeriodStart(selectedDate)
+                    confirmStart = false
+                }) { Text("Save start") }
+            },
+            dismissButton = { TextButton(onClick = { confirmStart = false }) { Text("Cancel") } }
+        )
+    }
+    if (confirmEnd) {
+        AlertDialog(
+            onDismissRequest = { confirmEnd = false },
+            title = { Text("Log period end") },
+            text = { Text("Save $dateLabel as the last day of the open period?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.logPeriodEnd(selectedDate)
+                    confirmEnd = false
+                }) { Text("Save end") }
+            },
+            dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text("Cancel") } }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -38,24 +90,41 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
             .padding(16.dp)
     ) {
         Text("Cycle", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            "Estimates only. A fertile window is not contraception or medical advice.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(12.dp))
 
-        if (state.entries.isEmpty()) {
-            Text("No period data yet. Log your first period to start predictions.")
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = { viewModel.logPeriodStart() }) {
-                Text("Log period start")
-            }
-        } else {
-            val p = state.prediction
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Current cycle day: ${p.currentCycleDay ?: "—"}")
-                    Text("On period: ${if (p.isOnPeriod) "Yes" else "No"}")
-                    Text("Average cycle length: ${p.averageCycleLength ?: "—"} days")
-                    Text("Average period length: ${p.averagePeriodLength ?: "—"} days")
-                    Text("Next period: ${p.nextPeriodStart?.format(formatter) ?: "—"}")
-                    Text("Fertile window: ${p.fertileWindowStart?.format(formatter) ?: "—"} – ${p.fertileWindowEnd?.format(formatter) ?: "—"}")
+        val p = state.prediction
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Cycle day ${p.currentCycleDay ?: "not started"}", style = MaterialTheme.typography.titleMedium)
+                    Text(if (p.isOnPeriod) "On a period" else "Not on a period")
+                    Text(
+                        p.averageCycleLength?.let { "Average cycle: $it days" }
+                            ?: "Log another cycle to calculate your personal averages."
+                    )
+                    Text(
+                        p.averagePeriodLength?.let { "Average period: $it days" }
+                            ?: "End a period to calculate its length."
+                    )
+                    Text(
+                        p.nextPeriodStart?.let { "Next period estimate: ${it.format(formatter)}" }
+                            ?: "A next-period estimate needs at least two cycles."
+                    )
+                    Text(
+                        if (p.fertileWindowStart != null && p.fertileWindowEnd != null) {
+                            "Fertile-window estimate: ${p.fertileWindowStart.format(formatter)} – ${p.fertileWindowEnd.format(formatter)}. This is not contraception or medical advice."
+                        } else {
+                            "A fertile-window estimate needs more cycle history. It would be an estimate, not contraception."
+                        }
+                    )
+                    state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                 }
             }
 
@@ -77,21 +146,22 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
 
             Spacer(modifier = Modifier.height(16.dp))
             Row {
-                Button(onClick = { viewModel.logPeriodStart() }) {
+                Button(onClick = { confirmStart = true }) {
                     Text("Log start")
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = { viewModel.logPeriodEnd() }, enabled = p.isOnPeriod) {
+                Button(onClick = { confirmEnd = true }) {
                     Text("Log end")
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
             Text("Flow intensity", style = MaterialTheme.typography.titleMedium)
+            val open = state.entries.firstOrNull { it.endDate == null }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("spotting", "light", "medium", "heavy").forEach { level ->
                     FilterChip(
-                        selected = false,
+                        selected = open?.flowIntensity == level,
                         onClick = { viewModel.setFlowIntensity(level) },
                         label = { Text(level) }
                     )
@@ -106,10 +176,14 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
             Text("Period history", style = MaterialTheme.typography.titleMedium)
             state.entries.forEach { entry ->
                 val flow = entry.flowIntensity?.let { " · $it" } ?: ""
-                Text(
-                    "${entry.startDate.format(formatter)} – ${entry.endDate?.format(formatter) ?: "open"}$flow",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "${entry.startDate.format(formatter)} – ${entry.endDate?.format(formatter) ?: "open"}$flow",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { pendingDelete = entry.id }) { Text("Delete") }
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -136,7 +210,7 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
             Button(
                 onClick = {
                     if (symptomText.isNotBlank()) {
-                        viewModel.logSymptom(symptomText.trim(), symptomSeverity, symptomNotes.trim().ifBlank { null })
+                        viewModel.logSymptom(selectedDate, symptomText.trim(), symptomSeverity, symptomNotes.trim().ifBlank { null })
                         symptomText = ""
                         symptomNotes = ""
                     }
@@ -180,7 +254,7 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
             Button(
                 onClick = {
                     if (moodText.isNotBlank()) {
-                        viewModel.logMood(moodText.trim(), moodIntensity, moodNotes.trim().ifBlank { null })
+                        viewModel.logMood(selectedDate, moodText.trim(), moodIntensity, moodNotes.trim().ifBlank { null })
                         moodText = ""
                         moodNotes = ""
                     }
@@ -199,7 +273,6 @@ fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
                     )
                 }
             }
-        }
     }
 }
 
@@ -250,14 +323,38 @@ private fun MonthCalendar(
                             if (day != null) {
                                 val marker = CycleCalendar.markerFor(day, entries, prediction)
                                 val isSelected = day == selectedDate
-                                val label = when {
-                                    isSelected -> "[${day.dayOfMonth}]"
-                                    marker == DayMarker.PERIOD -> "${day.dayOfMonth}*"
-                                    marker == DayMarker.PREDICTED_PERIOD -> "${day.dayOfMonth}~"
-                                    marker == DayMarker.FERTILE -> "${day.dayOfMonth}+"
-                                    else -> day.dayOfMonth.toString()
+                                val fill = when {
+                                    marker == DayMarker.PERIOD -> MaterialTheme.colorScheme.secondary
+                                    marker == DayMarker.PREDICTED_PERIOD -> MaterialTheme.colorScheme.secondaryContainer
+                                    marker == DayMarker.FERTILE -> MaterialTheme.colorScheme.primaryContainer
+                                    else -> MaterialTheme.colorScheme.surface
                                 }
-                                Text(label, style = MaterialTheme.typography.bodySmall)
+                                val ink = if (marker == DayMarker.PERIOD) {
+                                    MaterialTheme.colorScheme.onSecondary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(fill)
+                                        .then(
+                                            if (isSelected) {
+                                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                                            } else {
+                                                Modifier
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        day.dayOfMonth.toString(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = ink,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
@@ -267,7 +364,7 @@ private fun MonthCalendar(
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text("* period   ~ predicted   + fertile   [selected]", style = MaterialTheme.typography.labelSmall)
+            Text("Recorded period · soft rose is a prediction · sage is a fertile estimate · ring is selected", style = MaterialTheme.typography.labelSmall)
         }
     }
 }

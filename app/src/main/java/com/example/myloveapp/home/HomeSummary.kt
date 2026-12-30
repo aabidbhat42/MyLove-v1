@@ -36,6 +36,23 @@ object HomeSummary {
         }
     }
 
+    fun prayerCopy(today: PrayerDayResult, tomorrow: PrayerDayResult, nowMillis: Long): Pair<String, String> {
+        if (today is PrayerDayResult.Unavailable) {
+            return "Prayer times need a place" to "Open prayer times to use this phone or save coordinates."
+        }
+        val readyToday = today as? PrayerDayResult.Ready
+        val next = readyToday?.let { nextClock(it.times, nowMillis) }
+        if (next != null && readyToday != null) {
+            return "Next · ${next.name}" to "${next.label} · ${readyToday.methodLabel}, ${readyToday.asrLabel}"
+        }
+        val readyTomorrow = tomorrow as? PrayerDayResult.Ready
+        val tomorrowNext = readyTomorrow?.let { nextClock(it.times, Long.MIN_VALUE) }
+        if (readyTomorrow != null && tomorrowNext != null) {
+            return "Next · ${tomorrowNext.name}" to "${tomorrowNext.label} tomorrow · ${readyTomorrow.methodLabel}"
+        }
+        return "Prayer times" to "No later prayer time is available for this date."
+    }
+
     fun prayerLine(today: PrayerDayResult, tomorrow: PrayerDayResult, nowMillis: Long): String {
         if (today is PrayerDayResult.Unavailable) return today.message
         val readyToday = today as? PrayerDayResult.Ready
