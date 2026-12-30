@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -205,7 +206,7 @@ private fun Editor(state: MemoriesUiState, viewModel: MemoriesViewModel) {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             if (draft.existingId == null) {
-                Button(onClick = { picker.launch(ActivityResultContracts.PickVisualMedia.ImageOnly) }) { Text("Choose a photo") }
+                Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Choose a photo") }
                 draft.stagedPath?.let { MemoryPhoto(viewModel.file(it), "Selected photo", 720, Modifier.padding(top = 8.dp)) }
             } else {
                 MemoryPhoto(viewModel.file(draft.photoPath), "Saved photo", 720)
