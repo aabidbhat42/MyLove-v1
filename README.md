@@ -36,6 +36,10 @@ Legacy assessment, product specification, architecture, design system, and priva
 - Quran, Hadith, and dua answers are read from the bundled files. Fatwas and tafsir are refused.
 - See `docs/PHASE7_PROGRESS.md`. Device checks are still open.
 
+### Phase 8 — Release audit, not closed
+- Repository audit and an unsigned release build. Phone checks for Phases 5–8 are still open.
+- Not published. See `docs/PHASE8_PROGRESS.md` and `docs/RELEASE_READINESS_CHECKLIST.md`.
+
 Open the project in Android Studio, sync Gradle, and run.
 
 ## Principles
