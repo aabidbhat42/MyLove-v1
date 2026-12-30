@@ -26,6 +26,11 @@ Legacy assessment, product specification, architecture, design system, and priva
 - Photos are copied into app-private storage. Android backup stays off.
 - See `docs/PHASE5_PROGRESS.md`.
 
+### Phase 6 — Everyday care
+- Sleep journal, bedtime and wake reminders, hydration reminders, optional prayer reminders, and personal reminders.
+- Home shows prayer, cycle, sleep, and the next reminder when that information exists. Cards can be hidden.
+- See `docs/PHASE6_PROGRESS.md`.
+
 Open the project in Android Studio, sync Gradle, and run.
 
 ## Principles

@@ -158,3 +158,38 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         MEMORY_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val SLEEP_CARE_MIGRATION_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS `sleep_entries_new` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `bedtime` TEXT NOT NULL,
+        `wakeTime` TEXT,
+        `quality` INTEGER,
+        `notes` TEXT
+    )
+    """.trimIndent(),
+    """
+    INSERT INTO `sleep_entries_new` (`id`, `bedtime`, `wakeTime`, `quality`, `notes`)
+    SELECT `id`, `bedtime`, `wakeTime`, `quality`, `notes` FROM `sleep_entries`
+    """.trimIndent(),
+    "DROP TABLE `sleep_entries`",
+    "ALTER TABLE `sleep_entries_new` RENAME TO `sleep_entries`",
+    """
+    CREATE TABLE IF NOT EXISTS `care_reminders` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `title` TEXT NOT NULL,
+        `description` TEXT NOT NULL,
+        `minutes` INTEGER NOT NULL,
+        `daysMask` INTEGER NOT NULL,
+        `enabled` INTEGER NOT NULL
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        SLEEP_CARE_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

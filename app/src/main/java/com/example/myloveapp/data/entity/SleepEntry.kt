@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 data class SleepEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val bedtime: LocalDateTime,
-    val wakeTime: LocalDateTime,
-    val quality: Int? = null, // 1-5
+    val wakeTime: LocalDateTime?,
+    val quality: Int? = null,
     val notes: String? = null
 )

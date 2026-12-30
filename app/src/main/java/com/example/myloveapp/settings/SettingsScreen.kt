@@ -15,7 +15,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myloveapp.ai.PersonalDataKind
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onOpenSleep: () -> Unit = {},
+    onOpenCare: () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel()
+) {
     val consent by viewModel.consent.collectAsState()
     val hasToken by viewModel.hasToken.collectAsState()
     var tokenInput by remember { mutableStateOf("") }
@@ -104,6 +108,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             }
         }
 
+        Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Everyday care", style = MaterialTheme.typography.titleMedium)
+                Text("Sleep is a journal. Reminders stay on this phone and are off until you enable them.")
+                TextButton(onClick = onOpenSleep) { Text("Sleep journal") }
+                TextButton(onClick = onOpenCare) { Text("Reminders and quiet hours") }
+            }
+        }
         SettingsSection(
             title = "Theme",
             body = "Light / Dark / System — follows system for now"

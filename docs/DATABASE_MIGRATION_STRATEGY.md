@@ -62,3 +62,8 @@ Flow intensity logging and symptom/mood notes were implemented against existing 
   - `albums` is a new table. Deleting an album does not delete photos unless the user asks.
   - `special_dates` gains reminder fields and optional links. Reminders default off.
   - Migration `MIGRATION_6_7` does not drop or rewrite other tables.
+
+- v8: Sleep sessions can be open, and personal reminders are stored.
+  - `sleep_entries.wakeTime` becomes nullable. Existing bedtime, wake time, quality, and notes are copied into a replacement table, then the old table is renamed away. No other table is dropped.
+  - `care_reminders` stores a title, private description, time, weekdays, and enabled flag. It starts empty.
+  - Migration `MIGRATION_7_8` does not change cycle, companion, Quran, Hadith, Tasbih, memory, or special-date rows.

@@ -21,7 +21,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.myloveapp.ai.CompanionScreen
+import com.example.myloveapp.care.CareScreen
 import com.example.myloveapp.cycle.CycleScreen
+import com.example.myloveapp.sleep.SleepScreen
 import com.example.myloveapp.data.preferences.UserPreferences
 import com.example.myloveapp.home.HomeScreen
 import com.example.myloveapp.islam.IslamScreen
@@ -69,7 +71,7 @@ fun MyLoveNavHost(
     val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
 
     val mainScreens = listOf(Screen.Home, Screen.Islam, Screen.Cycle, Screen.Memories, Screen.Settings)
-    val showBottomBar = currentRoute in mainScreens.map { it.route } || currentRoute == Screen.Companion.route
+    val showBottomBar = currentRoute in mainScreens.map { it.route } || currentRoute == Screen.Companion.route || currentRoute == "sleep" || currentRoute == "care" || currentRoute?.startsWith("islam") == true || currentRoute?.startsWith("memories") == true
 
     Scaffold(
         bottomBar = {
@@ -77,7 +79,7 @@ fun MyLoveNavHost(
                 NavigationBar {
                     mainScreens.forEach { screen ->
                         NavigationBarItem(
-                            selected = currentRoute == screen.route || (screen == Screen.Memories && currentRoute?.startsWith("memories") == true),
+                            selected = currentRoute == screen.route || (screen == Screen.Memories && currentRoute?.startsWith("memories") == true) || (screen == Screen.Islam && currentRoute?.startsWith("islam") == true),
                             onClick = {
                                 navController.navigate(screen.route) {
                                     popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -115,11 +117,19 @@ fun MyLoveNavHost(
                     onOpenCompanion = { navController.navigate(Screen.Companion.route) },
                     onOpenMemories = { navController.navigate(Screen.Memories.route) },
                     onOpenMemory = { id -> navController.navigate("memories/memory/$id") },
-                    onOpenDate = { id -> navController.navigate("memories/date/$id") }
+                    onOpenDate = { id -> navController.navigate("memories/date/$id") },
+                    onOpenCycle = { navController.navigate(Screen.Cycle.route) },
+                    onOpenPrayer = { navController.navigate(Screen.Islam.route) },
+                    onOpenTasbih = { navController.navigate("islam/tasbih") },
+                    onOpenSleep = { navController.navigate("sleep") },
+                    onOpenCare = { navController.navigate("care") }
                 )
             }
             composable(Screen.Companion.route) { CompanionScreen() }
             composable(Screen.Islam.route) { IslamScreen() }
+            composable("islam/tasbih") { IslamScreen(startSection = "tasbih") }
+            composable("sleep") { SleepScreen() }
+            composable("care") { CareScreen() }
             composable(Screen.Cycle.route) { CycleScreen() }
             composable(Screen.Memories.route) { MemoriesScreen() }
             composable(
@@ -134,7 +144,12 @@ fun MyLoveNavHost(
             ) { entry ->
                 MemoriesScreen(initialDateId = entry.arguments?.getLong("dateId"))
             }
-            composable(Screen.Settings.route) { SettingsScreen() }
+            composable(Screen.Settings.route) {
+                SettingsScreen(
+                    onOpenSleep = { navController.navigate("sleep") },
+                    onOpenCare = { navController.navigate("care") }
+                )
+            }
         }
     }
 }

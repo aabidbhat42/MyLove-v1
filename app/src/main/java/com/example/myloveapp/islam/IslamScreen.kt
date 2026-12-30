@@ -28,13 +28,14 @@ import com.example.myloveapp.quran.QuranViewModel
 
 @Composable
 fun IslamScreen(
+    startSection: String? = null,
     prayerViewModel: PrayerTimesViewModel = hiltViewModel(),
     tasbihViewModel: TasbihViewModel = hiltViewModel(),
     quranViewModel: QuranViewModel = hiltViewModel(),
     hadithViewModel: HadithViewModel = hiltViewModel(),
     duaViewModel: DuaViewModel = hiltViewModel()
 ) {
-    var section by rememberSaveable { mutableStateOf("prayer") }
+    var section by rememberSaveable { mutableStateOf(startSection ?: "prayer") }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier

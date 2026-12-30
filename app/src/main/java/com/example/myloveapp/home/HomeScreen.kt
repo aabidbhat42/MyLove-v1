@@ -1,19 +1,24 @@
 package com.example.myloveapp.home
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.myloveapp.memories.MemoryRules
-import com.example.myloveapp.memories.SpecialDateRules
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun HomeScreen(
@@ -21,89 +26,60 @@ fun HomeScreen(
     onOpenMemories: () -> Unit = {},
     onOpenMemory: (Long) -> Unit = {},
     onOpenDate: (Long) -> Unit = {},
+    onOpenCycle: () -> Unit = {},
+    onOpenPrayer: () -> Unit = {},
+    onOpenTasbih: () -> Unit = {},
+    onOpenSleep: () -> Unit = {},
+    onOpenCare: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
-    val today = LocalDate.now()
-    val library by viewModel.library.collectAsState()
-    val recent = MemoryRules.sorted(library.memories).firstOrNull()
-    val upcoming = library.dates.mapNotNull { date ->
-        val next = SpecialDateRules.nextOccurrence(date.date, SpecialDateRules.isAnnual(date.recurrence), today)
-        val days = SpecialDateRules.daysUntil(next, today) ?: return@mapNotNull null
-        date to days
-    }.minByOrNull { it.second }
-    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-
+    val state by viewModel.state.collectAsState()
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "Assalamu alaikum",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = today.format(formatter),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Today’s overview", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    "Prayer times, cycle status, and reminders will appear here once modules are connected.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+        Text("Assalamu alaikum", style = MaterialTheme.typography.headlineMedium)
+        Text(state.dateLabel, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DashCard("Prayer", state.prayer.ifBlank { "Prayer times are not available yet." })
+        state.cycle?.let { DashCard("Cycle", it) }
+        state.sleep?.let { DashCard("Sleep", it) }
+        state.memoryTitle?.let { title ->
+            DashCard("Latest memory", title, onClick = { state.memoryId?.let(onOpenMemory) })
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Companion", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    "A private place to talk. Cycle answers use your logged data. Not medical advice.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onOpenCompanion) {
-                    Text("Open companion")
-                }
-            }
+        state.specialTitle?.let { title ->
+            DashCard("Special date", title, onClick = { state.specialId?.let(onOpenDate) })
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+        state.reminder?.let { DashCard("Next reminder", it) }
+        if (state.memoryTitle == null && state.specialTitle == null && state.reminder == null) {
+            DashCard("Coming up", "Nothing else is scheduled.")
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Quick actions", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Log period — use the Cycle tab", style = MaterialTheme.typography.bodyMedium)
-                Text("Prayer times — open the Islam tab", style = MaterialTheme.typography.bodyMedium)
-                recent?.let { memory ->
-                    Text(
-                        (memory.title.ifBlank { "A saved memory" }) + " · " + memory.memoryDate,
-                        modifier = Modifier.clickable { onOpenMemory(memory.id) }.padding(vertical = 4.dp)
-                    )
-                }
-                upcoming?.let { (date, days) ->
-                    Text(
-                        date.title + " · " + if (days == 0) "today" else "in $days days",
-                        modifier = Modifier.clickable { onOpenDate(date.id) }.padding(vertical = 4.dp)
-                    )
-                }
-                if (recent == null && upcoming == null) {
-                    Text("Memories — nothing saved yet", style = MaterialTheme.typography.bodyMedium)
-                }
-                TextButton(onClick = onOpenMemories) { Text("Open memories") }
+                TextButton(onClick = onOpenCycle) { Text("Log period") }
+                TextButton(onClick = onOpenPrayer) { Text("Prayer times") }
+                TextButton(onClick = onOpenTasbih) { Text("Tasbih") }
+                TextButton(onClick = onOpenSleep) { Text("Sleep") }
+                TextButton(onClick = onOpenMemories) { Text("Memories") }
+                TextButton(onClick = onOpenCare) { Text("Add a reminder") }
             }
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Companion", style = MaterialTheme.typography.titleMedium)
+                Text("A private place to talk. Cycle answers use your logged data. Not medical advice.")
+                Button(onClick = onOpenCompanion, modifier = Modifier.padding(top = 8.dp)) { Text("Open companion") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashCard(title: String, body: String, onClick: (() -> Unit)? = null) {
+    Card(modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(body, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
