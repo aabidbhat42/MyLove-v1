@@ -79,6 +79,11 @@ object MemoryPaths {
         else -> null
     }
 
+    fun rejection(mime: String?): String = when (mime?.lowercase()) {
+        "image/heic", "image/heif" -> "HEIC and HEIF photos are not supported. Choose a JPEG, PNG, or WebP photo."
+        else -> "Use a JPEG, PNG, or WebP photo."
+    }
+
     fun storedPath(id: String, extension: String): String {
         require(extension in setOf("jpg", "jpeg", "png", "webp"))
         return "memories/$id.$extension"

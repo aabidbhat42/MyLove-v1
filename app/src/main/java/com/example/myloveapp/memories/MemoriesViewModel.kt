@@ -63,6 +63,7 @@ data class MemoriesUiState(
     val message: String? = null,
     val askDeleteMemory: Boolean = false,
     val askDeleteAlbum: Boolean = false,
+    val askDeleteAlbumPhotos: Boolean = false,
     val askDeleteDate: Boolean = false
 )
 
@@ -90,16 +91,25 @@ class MemoriesViewModel @Inject constructor(
 
     fun open(page: MemoriesPage) {
         stack.addLast(page)
-        _state.value = _state.value.copy(page = page, message = null, askDeleteMemory = false, askDeleteAlbum = false, askDeleteDate = false)
+        _state.value = _state.value.copy(page = page, message = null, askDeleteMemory = false, askDeleteAlbum = false, askDeleteAlbumPhotos = false, askDeleteDate = false)
     }
 
+    private var importGeneration = 0
+
     fun back() {
+        importGeneration++
         if (stack.size > 1) stack.removeLast()
         val draft = _state.value.draft
         if (_state.value.page == MemoriesPage.Editor && draft?.existingId == null && draft?.stagedPath != null) {
             repository.discard(draft.stagedPath)
         }
-        _state.value = _state.value.copy(page = stack.last(), draft = if (stack.last() == MemoriesPage.Editor) _state.value.draft else null, message = null)
+        _state.value = _state.value.copy(
+            page = stack.last(),
+            draft = if (stack.last() == MemoriesPage.Editor) _state.value.draft else null,
+            message = null,
+            askDeleteAlbum = false,
+            askDeleteAlbumPhotos = false
+        )
     }
 
     fun showMemory(id: Long) {
@@ -122,6 +132,9 @@ class MemoriesViewModel @Inject constructor(
     }
 
     fun startNewMemory() {
+        importGeneration++
+        val previous = _state.value.draft
+        if (previous?.existingId == null && previous?.stagedPath != null) repository.discard(previous.stagedPath)
         _state.value = _state.value.copy(draft = MemoryDraft(date = LocalDate.now().toString()))
         open(MemoriesPage.Editor)
     }
@@ -149,11 +162,18 @@ class MemoriesViewModel @Inject constructor(
     }
 
     fun stage(uri: Uri) {
+        val generation = ++importGeneration
         viewModelScope.launch {
-            when (val result = repository.stage(uri)) {
+            val result = repository.stage(uri)
+            val stillEditing = generation == importGeneration && _state.value.page == MemoriesPage.Editor
+            if (!stillEditing) {
+                if (result is PhotoImport.Staged) repository.discard(result.tempPath)
+                return@launch
+            }
+            when (result) {
                 is PhotoImport.Staged -> {
                     val draft = _state.value.draft ?: MemoryDraft(date = LocalDate.now().toString())
-                    draft.stagedPath?.let { repository.discard(it) }
+                    draft.stagedPath?.let { if (it != result.tempPath) repository.discard(it) }
                     _state.value = _state.value.copy(draft = draft.copy(stagedPath = result.tempPath, hash = result.hash), message = null)
                 }
                 is PhotoImport.Rejected -> _state.value = _state.value.copy(message = result.reason)
@@ -233,14 +253,16 @@ class MemoriesViewModel @Inject constructor(
         }
     }
 
-    fun askDeleteAlbum(show: Boolean) { _state.value = _state.value.copy(askDeleteAlbum = show) }
+    fun askDeleteAlbum(show: Boolean) { _state.value = _state.value.copy(askDeleteAlbum = show, askDeleteAlbumPhotos = if (show) false else _state.value.askDeleteAlbumPhotos) }
+
+    fun askDeleteAlbumPhotos(show: Boolean) { _state.value = _state.value.copy(askDeleteAlbumPhotos = show, askDeleteAlbum = false) }
 
     fun deleteAlbum(id: Long, deleteMemories: Boolean) {
         viewModelScope.launch {
             repository.deleteAlbum(id, deleteMemories).fold(
                 onSuccess = {
                     while (stack.last() is MemoriesPage.AlbumDetail) stack.removeLast()
-                    _state.value = _state.value.copy(page = stack.last(), askDeleteAlbum = false)
+                    _state.value = _state.value.copy(page = stack.last(), askDeleteAlbum = false, askDeleteAlbumPhotos = false)
                 },
                 onFailure = { _state.value = _state.value.copy(message = it.message ?: "The album could not be deleted.") }
             )

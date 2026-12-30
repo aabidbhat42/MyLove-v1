@@ -39,8 +39,9 @@ class MemoriesRepository @Inject constructor(
 
     suspend fun stage(uri: Uri): PhotoImport = withContext(Dispatchers.IO) {
         photos.cleanupTemps()
-        val extension = MemoryPaths.extension(context.contentResolver.getType(uri))
-            ?: return@withContext PhotoImport.Rejected("Use a JPEG, PNG, or WebP photo.")
+        val mime = context.contentResolver.getType(uri)
+        val extension = MemoryPaths.extension(mime)
+            ?: return@withContext PhotoImport.Rejected(MemoryPaths.rejection(mime))
         val staged = context.contentResolver.openInputStream(uri)?.use { photos.import(it, extension) }
             ?: return@withContext PhotoImport.Rejected("The photo could not be read.")
         if (staged is PhotoImport.Staged && memories.idForHash(staged.hash) != null) {
@@ -75,10 +76,10 @@ class MemoriesRepository @Inject constructor(
     suspend fun deleteMemory(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val memory = memories.get(id) ?: return@runCatching
-            photos.deleteStored(memory.photoPath)
             memories.delete(id)
             albums.clearCover(id)
             dates.unlinkMemory(id)
+            photos.deleteStored(memory.photoPath)
         }
     }
 
@@ -104,12 +105,13 @@ class MemoriesRepository @Inject constructor(
     suspend fun deleteAlbum(id: Long, deleteMemories: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             if (deleteMemories) {
-                memories.inAlbum(id).forEach { memory ->
-                    photos.deleteStored(memory.photoPath)
+                val rows = memories.inAlbum(id)
+                memories.deleteInAlbum(id)
+                rows.forEach { memory ->
                     albums.clearCover(memory.id)
                     dates.unlinkMemory(memory.id)
+                    photos.deleteStored(memory.photoPath)
                 }
-                memories.deleteInAlbum(id)
             } else {
                 memories.clearAlbum(id)
             }

@@ -1,6 +1,8 @@
 # Phase 5 progress
 
-**Status: the Memories section can store private photos, albums, and special dates. It has not been tested on a phone.**
+**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
+
+The automated result below is for the photo-loading commit. The hardening commit has its own CI run, recorded after that run finishes. None of the phone checks in `docs/PHASE5_DEVICE_TEST_CHECKLIST.md` have been done.
 
 ## What was already there
 
@@ -61,6 +63,19 @@
 - Photo picking, notifications, and an upgrade on an existing install were not run on a device.
 
 Debug APK, unit tests, and lint passed on `e3ca8bff6af57c0b725ecec677c1531843219a25`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52687840940
+
+
+## Hardening audit
+
+- HEIC and HEIF are rejected with a message that names those formats. JPEG, PNG, and WebP remain the accepted types.
+- A photo is copied to a temporary file first. A Room row is created only when you tap Save. If that row cannot be written, the copied file is removed.
+- Leaving the editor, or starting another import, drops a photo that has not been saved. Cancelling the picker does nothing.
+- Deleting a memory removes the database row before the file, so a failed row delete does not destroy the photo.
+- Deleting an album keeps its photos unless a second confirmation says to delete them too.
+- Reminders for the same day, the day before, and a week before are calculated at 09:00. Editing a date replaces its scheduled work. Deleting it cancels that work. The notification text is the title and date only.
+- Migration 6 to 7 does not drop columns. The unit test now checks the old caption, location, occasion, album id, and special-date description.
+- Photos stay in app-private storage. Backup is still off. The companion was not given the memory database. No storage permission was added.
+- Earlier CI runs did not upload an APK. The workflow now uploads `app-debug` after a successful build and test run. That artifact does not exist for the older runs.
 
 ## Not included
 

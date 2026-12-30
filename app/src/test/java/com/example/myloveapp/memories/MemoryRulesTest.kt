@@ -59,7 +59,13 @@ class MemoryRulesTest {
         assertFalse(MemoryPaths.isSafe("memories/../secret.jpg"))
         assertFalse(MemoryPaths.isSafe("memories/Birthday.jpg"))
         assertEquals("jpg", MemoryPaths.extension("image/jpeg"))
+        assertEquals("png", MemoryPaths.extension("image/png"))
+        assertEquals("webp", MemoryPaths.extension("image/webp"))
         assertEquals(null, MemoryPaths.extension("image/heic"))
+        assertEquals(null, MemoryPaths.extension("image/heif"))
+        assertTrue(MemoryPaths.rejection("image/heic").contains("HEIC"))
+        assertTrue(MemoryPaths.rejection("image/heif").contains("HEIF"))
+        assertEquals("Use a JPEG, PNG, or WebP photo.", MemoryPaths.rejection("image/gif"))
     }
 
     private fun memory(id: Long, date: LocalDate, title: String, caption: String, tag: String, album: Long?, favourite: Boolean = false) =

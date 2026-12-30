@@ -281,9 +281,18 @@ private fun AlbumDetail(id: Long, state: MemoriesUiState, viewModel: MemoriesVie
             dismissButton = {
                 Row {
                     TextButton(onClick = { viewModel.askDeleteAlbum(false) }) { Text("Cancel") }
-                    TextButton(onClick = { viewModel.deleteAlbum(id, true) }) { Text("Delete photos too") }
+                    TextButton(onClick = { viewModel.askDeleteAlbumPhotos(true) }) { Text("Delete photos too") }
                 }
             }
+        )
+    }
+    if (state.askDeleteAlbumPhotos) {
+        AlertDialog(
+            onDismissRequest = { viewModel.askDeleteAlbumPhotos(false) },
+            title = { Text("Delete the photos as well?") },
+            text = { Text("This removes the album and every photo saved in it. This cannot be undone.") },
+            confirmButton = { TextButton(onClick = { viewModel.deleteAlbum(id, true) }) { Text("Delete photos") } },
+            dismissButton = { TextButton(onClick = { viewModel.askDeleteAlbumPhotos(false) }) { Text("Cancel") } }
         )
     }
 }
