@@ -1,8 +1,8 @@
 # Phase 6 progress
 
-**Status: IMPLEMENTED — AUTOMATED CHECKS PENDING — DEVICE VERIFICATION PENDING.**
+**Status: IMPLEMENTED — AUTOMATED CHECKS PASSED — DEVICE VERIFICATION PENDING.**
 
-The automated result is recorded after the GitHub Actions run for this work finishes. The phone checks in `docs/PHASE6_DEVICE_TEST_CHECKLIST.md` have not been done.
+Debug APK, unit tests, and lint passed on `3d8108c280b22235b3b37bb1000256db424061cc`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52698360557. That run uploads the `app-debug` artifact. The phone checks in `docs/PHASE6_DEVICE_TEST_CHECKLIST.md` have not been done.
 
 ## What was already there
 
