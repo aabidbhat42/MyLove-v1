@@ -60,6 +60,8 @@
 - Unit tests cover sorting, empty months, search, filters, album deletion, duplicate names, safe file names, leap day, countdown, reminder time, and the migration keeping an old caption.
 - Photo picking, notifications, and an upgrade on an existing install were not run on a device.
 
+Debug APK, unit tests, and lint passed on `e3ca8bff6af57c0b725ecec677c1531843219a25`: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52687840940
+
 ## Not included
 
 - Pinch zoom, image editing, cloud sync, facial recognition, and AI captions.
