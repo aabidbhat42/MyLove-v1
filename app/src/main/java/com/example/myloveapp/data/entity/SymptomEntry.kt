@@ -12,5 +12,7 @@ data class SymptomEntry(
     val severity: Int,
     val notes: String? = null,
     val timeLabel: String? = null,
-    val durationMinutes: Int? = null
+    val durationMinutes: Int? = null,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val ongoing: Boolean = false
 )

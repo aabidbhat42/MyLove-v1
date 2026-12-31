@@ -1,7 +1,7 @@
 # Database Migration Strategy
 
 ## Current state
-- Database version: 4
+- Database version in `AppDatabase`: 10. The list below was written at version 4 and was not rewritten. Version 9 and 10 are the cycle migrations in `Migrations.kt`. There is still no destructive fallback.
 - `exportSchema = true` on `AppDatabase`
 - No destructive migration is enabled
 

@@ -5,6 +5,10 @@ import com.example.myloveapp.data.dao.DailyCheckInDao
 import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
 import com.example.myloveapp.data.dao.SymptomDao
+import com.example.myloveapp.data.dao.CustomSymptomDao
+import com.example.myloveapp.data.dao.SymptomFavouriteDao
+import com.example.myloveapp.data.entity.CustomSymptom
+import com.example.myloveapp.data.entity.SymptomFavourite
 import com.example.myloveapp.data.entity.CycleProfile
 import com.example.myloveapp.data.entity.DailyCheckIn
 import com.example.myloveapp.data.entity.MoodEntry
@@ -27,13 +31,17 @@ class CycleRepository @Inject constructor(
     private val symptomDao: SymptomDao,
     private val moodDao: MoodDao,
     private val checkInDao: DailyCheckInDao,
-    private val profileDao: CycleProfileDao
+    private val profileDao: CycleProfileDao,
+    private val customSymptomDao: CustomSymptomDao,
+    private val favouriteDao: SymptomFavouriteDao
 ) {
     fun observePeriods(): Flow<List<PeriodEntry>> = periodDao.getAll()
     fun observeSymptoms(): Flow<List<SymptomEntry>> = symptomDao.getAll()
     fun observeMoods(): Flow<List<MoodEntry>> = moodDao.getAll()
     fun observeCheckIns(): Flow<List<DailyCheckIn>> = checkInDao.observe()
     fun observeProfile(): Flow<CycleProfile?> = profileDao.observe()
+    fun observeCustomSymptoms(): Flow<List<CustomSymptom>> = customSymptomDao.observe()
+    fun observeFavourites(): Flow<List<SymptomFavourite>> = favouriteDao.observe()
 
     suspend fun logPeriodStart(date: LocalDate = LocalDate.now(), exact: Boolean = true): PeriodAction {
         val existing = periodDao.getAllOnce()
@@ -92,7 +100,8 @@ class CycleRepository @Inject constructor(
         severity: Int,
         notes: String? = null,
         timeLabel: String? = null,
-        durationMinutes: Int? = null
+        durationMinutes: Int? = null,
+        ongoing: Boolean = false
     ) {
         val clamped = severity.coerceIn(1, 10)
         symptomDao.deleteTypeOnDate(date, symptom)
@@ -103,7 +112,8 @@ class CycleRepository @Inject constructor(
                 severity = clamped,
                 notes = notes?.takeIf { it.isNotBlank() },
                 timeLabel = timeLabel?.takeIf { it.isNotBlank() },
-                durationMinutes = durationMinutes
+                durationMinutes = durationMinutes,
+                ongoing = ongoing
             )
         )
     }
@@ -140,6 +150,28 @@ class CycleRepository @Inject constructor(
 
     suspend fun deleteCheckIn(date: LocalDate) {
         checkInDao.delete(date)
+    }
+
+    suspend fun addCustomSymptom(label: String, category: SymptomGroup): String {
+        val cleaned = label.trim().take(40)
+        val key = CycleCatalog.customKey(cleaned) ?: return "Use a short name that is not already in the library."
+        val existing = customSymptomDao.find(key)
+        if (existing != null) return "That custom symptom is already saved."
+        customSymptomDao.upsert(CustomSymptom(key, cleaned, category.name))
+        return "Custom symptom saved. It is not a diagnosis."
+    }
+
+    suspend fun deleteCustomSymptom(key: String): String {
+        if (symptomDao.countType(key) > 0) {
+            return "That name has saved days, so it stays. You can still remove it from a single day."
+        }
+        customSymptomDao.delete(key)
+        favouriteDao.delete(key)
+        return "Custom symptom removed."
+    }
+
+    suspend fun setFavourite(key: String, favourite: Boolean) {
+        if (favourite) favouriteDao.upsert(SymptomFavourite(key)) else favouriteDao.delete(key)
     }
 
     suspend fun saveProfile(profile: CycleProfile) {
@@ -188,5 +220,7 @@ class CycleRepository @Inject constructor(
         moodDao.deleteAll()
         checkInDao.deleteAll()
         profileDao.deleteAll()
+        customSymptomDao.deleteAll()
+        favouriteDao.deleteAll()
     }
 }

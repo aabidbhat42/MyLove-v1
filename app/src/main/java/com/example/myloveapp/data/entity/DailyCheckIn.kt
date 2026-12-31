@@ -23,5 +23,9 @@ data class DailyCheckIn(
     val stress: Int? = null,
     val sleepMinutes: Int? = null,
     val notes: String? = null,
-    val ovulationTest: String? = null
+    val ovulationTest: String? = null,
+    val hydration: String? = null,
+    val basalTemperatureC: Double? = null,
+    val sexualActivity: String? = null,
+    val ovulationObservation: String? = null
 )

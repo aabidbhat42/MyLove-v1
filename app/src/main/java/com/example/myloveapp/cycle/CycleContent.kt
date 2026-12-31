@@ -8,11 +8,21 @@ import com.example.myloveapp.data.entity.SymptomEntry
 import java.time.LocalDate
 
 enum class SymptomGroup(val title: String) {
-    PAIN("Pain"),
-    PHYSICAL("Physical"),
-    EMOTIONAL("Emotional"),
-    DISCHARGE("Discharge"),
-    WELLBEING("Energy and wellbeing"),
+    BLEEDING("Menstrual bleeding and flow"),
+    PELVIC("Pelvic pain and cramps"),
+    BACK("Back and muscle pain"),
+    BREAST("Breast symptoms"),
+    DIGESTIVE("Digestive symptoms"),
+    SKIN("Skin and hair"),
+    VAGINAL("Vaginal and cervical observations"),
+    URINARY("Urinary symptoms"),
+    MOOD("Mood and emotional wellbeing"),
+    COGNITIVE("Cognitive symptoms and concentration"),
+    ENERGY("Energy and fatigue"),
+    SLEEP("Sleep"),
+    APPETITE("Appetite and cravings"),
+    SEXUAL("Sexual wellbeing"),
+    GENERAL("General physical symptoms"),
     LIFESTYLE("Medication and lifestyle")
 }
 
@@ -20,57 +30,124 @@ data class SymptomOption(
     val key: String,
     val label: String,
     val group: SymptomGroup,
-    val severity: Boolean = true
+    val severity: Boolean = true,
+    val inPicker: Boolean = true
 )
 
 object CycleCatalog {
     val symptoms: List<SymptomOption> = listOf(
-        SymptomOption("cramps", "Abdominal cramps", SymptomGroup.PAIN),
-        SymptomOption("pelvic_pain", "Pelvic pain", SymptomGroup.PAIN),
-        SymptomOption("back_pain", "Lower-back pain", SymptomGroup.PAIN),
-        SymptomOption("headache", "Headache", SymptomGroup.PAIN),
-        SymptomOption("migraine", "Migraine", SymptomGroup.PAIN),
-        SymptomOption("breast_tenderness", "Breast tenderness", SymptomGroup.PAIN),
-        SymptomOption("joint_pain", "Joint or muscle pain", SymptomGroup.PAIN),
-        SymptomOption("bloating", "Bloating", SymptomGroup.PHYSICAL),
-        SymptomOption("acne", "Acne", SymptomGroup.PHYSICAL),
-        SymptomOption("nausea", "Nausea", SymptomGroup.PHYSICAL),
-        SymptomOption("fatigue", "Fatigue", SymptomGroup.PHYSICAL),
-        SymptomOption("dizziness", "Dizziness", SymptomGroup.PHYSICAL),
-        SymptomOption("constipation", "Constipation", SymptomGroup.PHYSICAL),
-        SymptomOption("diarrhoea", "Diarrhoea", SymptomGroup.PHYSICAL),
-        SymptomOption("appetite_up", "Increased appetite", SymptomGroup.PHYSICAL),
-        SymptomOption("cravings", "Food cravings", SymptomGroup.PHYSICAL),
-        SymptomOption("skin_changes", "Skin changes", SymptomGroup.PHYSICAL),
-        SymptomOption("irritability", "Irritability", SymptomGroup.EMOTIONAL, severity = true),
-        SymptomOption("anxiety", "Anxiety", SymptomGroup.EMOTIONAL),
-        SymptomOption("low_mood", "Low mood", SymptomGroup.EMOTIONAL),
-        SymptomOption("sadness", "Sadness", SymptomGroup.EMOTIONAL),
-        SymptomOption("sensitivity", "Emotional sensitivity", SymptomGroup.EMOTIONAL),
-        SymptomOption("stress", "Stress", SymptomGroup.EMOTIONAL),
-        SymptomOption("concentration", "Difficulty concentrating", SymptomGroup.EMOTIONAL),
-        SymptomOption("mood_swings", "Mood swings", SymptomGroup.EMOTIONAL),
-        SymptomOption("discharge_dry", "Dry", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("discharge_sticky", "Sticky", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("discharge_creamy", "Creamy", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("discharge_watery", "Watery", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("discharge_eggwhite", "Egg-white-like", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("discharge_unsure", "Other or unsure", SymptomGroup.DISCHARGE, severity = false),
-        SymptomOption("energy_low", "Low energy", SymptomGroup.WELLBEING, severity = false),
-        SymptomOption("energy_normal", "Normal energy", SymptomGroup.WELLBEING, severity = false),
-        SymptomOption("energy_high", "High energy", SymptomGroup.WELLBEING, severity = false),
-        SymptomOption("pain_medication", "Pain medication", SymptomGroup.LIFESTYLE, severity = false),
-        SymptomOption("other_medication", "Other medication", SymptomGroup.LIFESTYLE, severity = false),
-        SymptomOption("supplements", "Supplements", SymptomGroup.LIFESTYLE, severity = false),
-        SymptomOption("activity", "Physical activity", SymptomGroup.LIFESTYLE, severity = false),
-        SymptomOption("travel", "Travel", SymptomGroup.LIFESTYLE, severity = false),
-        SymptomOption("illness", "Illness", SymptomGroup.LIFESTYLE, severity = false)
+        SymptomOption("spotting_flow", "Spotting", SymptomGroup.BLEEDING),
+        SymptomOption("clots", "Blood clots", SymptomGroup.BLEEDING),
+        SymptomOption("heavy_bleeding", "Heavier bleeding than usual", SymptomGroup.BLEEDING),
+        SymptomOption("light_bleeding", "Lighter bleeding than usual", SymptomGroup.BLEEDING),
+        SymptomOption("prolonged_bleeding", "Bleeding lasting longer than usual", SymptomGroup.BLEEDING),
+        SymptomOption("unexpected_bleeding", "Bleeding on an unexpected day", SymptomGroup.BLEEDING),
+        SymptomOption("brown_bleeding", "Brown bleeding", SymptomGroup.BLEEDING),
+        SymptomOption("cramps", "Abdominal cramps", SymptomGroup.PELVIC),
+        SymptomOption("pelvic_pain", "Pelvic pain", SymptomGroup.PELVIC),
+        SymptomOption("ovulation_pain", "One-sided pelvic pain", SymptomGroup.PELVIC),
+        SymptomOption("pelvic_pressure", "Pelvic pressure", SymptomGroup.PELVIC),
+        SymptomOption("sharp_pelvic_pain", "Sharp pelvic pain", SymptomGroup.PELVIC),
+        SymptomOption("back_pain", "Lower-back pain", SymptomGroup.BACK),
+        SymptomOption("neck_pain", "Neck or shoulder pain", SymptomGroup.BACK),
+        SymptomOption("leg_pain", "Leg pain", SymptomGroup.BACK),
+        SymptomOption("joint_pain", "Joint pain", SymptomGroup.BACK),
+        SymptomOption("muscle_aches", "Muscle aches", SymptomGroup.BACK),
+        SymptomOption("breast_tenderness", "Breast tenderness", SymptomGroup.BREAST),
+        SymptomOption("breast_swelling", "Breast swelling", SymptomGroup.BREAST),
+        SymptomOption("breast_pain", "Breast pain", SymptomGroup.BREAST),
+        SymptomOption("nipple_sensitivity", "Nipple sensitivity", SymptomGroup.BREAST),
+        SymptomOption("bloating", "Bloating", SymptomGroup.DIGESTIVE),
+        SymptomOption("nausea", "Nausea", SymptomGroup.DIGESTIVE),
+        SymptomOption("constipation", "Constipation", SymptomGroup.DIGESTIVE),
+        SymptomOption("diarrhoea", "Diarrhoea", SymptomGroup.DIGESTIVE),
+        SymptomOption("gas", "Gas", SymptomGroup.DIGESTIVE),
+        SymptomOption("indigestion", "Indigestion", SymptomGroup.DIGESTIVE),
+        SymptomOption("vomiting", "Vomiting", SymptomGroup.DIGESTIVE),
+        SymptomOption("acne", "Acne", SymptomGroup.SKIN),
+        SymptomOption("skin_changes", "Other skin changes", SymptomGroup.SKIN),
+        SymptomOption("oily_skin", "Oily skin", SymptomGroup.SKIN),
+        SymptomOption("dry_skin", "Dry skin", SymptomGroup.SKIN),
+        SymptomOption("hair_shedding", "Hair shedding", SymptomGroup.SKIN),
+        SymptomOption("discharge_dry", "Dry", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("discharge_sticky", "Sticky", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("discharge_creamy", "Creamy", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("discharge_watery", "Watery", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("discharge_eggwhite", "Egg-white-like", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("discharge_unsure", "Other or unsure", SymptomGroup.VAGINAL, severity = false, inPicker = false),
+        SymptomOption("vaginal_itching", "Vaginal itching", SymptomGroup.VAGINAL),
+        SymptomOption("vaginal_irritation", "Vaginal irritation", SymptomGroup.VAGINAL),
+        SymptomOption("unusual_odour", "Change in vaginal odour", SymptomGroup.VAGINAL),
+        SymptomOption("urinary_frequency", "Needing to pee more often", SymptomGroup.URINARY),
+        SymptomOption("urinary_urgency", "Sudden urge to pee", SymptomGroup.URINARY),
+        SymptomOption("discomfort_peeing", "Discomfort while peeing", SymptomGroup.URINARY),
+        SymptomOption("irritability", "Irritability", SymptomGroup.MOOD),
+        SymptomOption("anxiety", "Anxiety", SymptomGroup.MOOD),
+        SymptomOption("low_mood", "Low mood", SymptomGroup.MOOD),
+        SymptomOption("sadness", "Sadness", SymptomGroup.MOOD),
+        SymptomOption("sensitivity", "Emotional sensitivity", SymptomGroup.MOOD),
+        SymptomOption("stress", "Stress", SymptomGroup.MOOD),
+        SymptomOption("mood_swings", "Mood swings", SymptomGroup.MOOD),
+        SymptomOption("restlessness", "Restlessness", SymptomGroup.MOOD),
+        SymptomOption("tearfulness", "Tearfulness", SymptomGroup.MOOD),
+        SymptomOption("concentration", "Difficulty concentrating", SymptomGroup.COGNITIVE),
+        SymptomOption("brain_fog", "Brain fog", SymptomGroup.COGNITIVE),
+        SymptomOption("forgetfulness", "Forgetfulness", SymptomGroup.COGNITIVE),
+        SymptomOption("fatigue", "Fatigue", SymptomGroup.ENERGY),
+        SymptomOption("exhaustion", "Exhaustion", SymptomGroup.ENERGY),
+        SymptomOption("energy_low", "Low energy", SymptomGroup.ENERGY, severity = false, inPicker = false),
+        SymptomOption("energy_normal", "Normal energy", SymptomGroup.ENERGY, severity = false, inPicker = false),
+        SymptomOption("energy_high", "High energy", SymptomGroup.ENERGY, severity = false, inPicker = false),
+        SymptomOption("insomnia", "Difficulty falling asleep", SymptomGroup.SLEEP),
+        SymptomOption("night_waking", "Waking during the night", SymptomGroup.SLEEP),
+        SymptomOption("restless_sleep", "Restless sleep", SymptomGroup.SLEEP),
+        SymptomOption("daytime_sleepiness", "Daytime sleepiness", SymptomGroup.SLEEP),
+        SymptomOption("appetite_up", "Increased appetite", SymptomGroup.APPETITE),
+        SymptomOption("low_appetite", "Low appetite", SymptomGroup.APPETITE),
+        SymptomOption("cravings", "Food cravings", SymptomGroup.APPETITE),
+        SymptomOption("sweet_cravings", "Sweet cravings", SymptomGroup.APPETITE),
+        SymptomOption("salt_cravings", "Salty cravings", SymptomGroup.APPETITE),
+        SymptomOption("low_desire", "Lower sexual desire", SymptomGroup.SEXUAL),
+        SymptomOption("heightened_desire", "Higher sexual desire", SymptomGroup.SEXUAL),
+        SymptomOption("discomfort_during_sex", "Discomfort during sex", SymptomGroup.SEXUAL),
+        SymptomOption("headache", "Headache", SymptomGroup.GENERAL),
+        SymptomOption("migraine", "Migraine", SymptomGroup.GENERAL),
+        SymptomOption("dizziness", "Dizziness", SymptomGroup.GENERAL),
+        SymptomOption("hot_flush", "Hot flush", SymptomGroup.GENERAL),
+        SymptomOption("night_sweats", "Night sweats", SymptomGroup.GENERAL),
+        SymptomOption("chills", "Chills", SymptomGroup.GENERAL),
+        SymptomOption("shortness_of_breath", "Feeling short of breath", SymptomGroup.GENERAL),
+        SymptomOption("pain_medication", "Pain medication", SymptomGroup.LIFESTYLE, severity = false, inPicker = false),
+        SymptomOption("other_medication", "Other medication", SymptomGroup.LIFESTYLE, severity = false, inPicker = false),
+        SymptomOption("supplements", "Supplements", SymptomGroup.LIFESTYLE, severity = false, inPicker = false),
+        SymptomOption("activity", "Physical activity", SymptomGroup.LIFESTYLE, severity = false, inPicker = false),
+        SymptomOption("travel", "Travel", SymptomGroup.LIFESTYLE, severity = false, inPicker = false),
+        SymptomOption("illness", "Illness", SymptomGroup.LIFESTYLE, severity = false, inPicker = false)
     )
 
     val flows = listOf("none", "spotting", "light", "medium", "heavy")
-    val dischargeNote = "Discharge observations are not proof of ovulation or fertility."
+    val dischargeNote = "Cervical mucus is your observation. It does not confirm ovulation or fertility."
 
-    fun label(key: String): String = symptoms.firstOrNull { it.key == key }?.label ?: key
+    fun picker(): List<SymptomOption> = symptoms.filter { it.inPicker }
+
+    fun option(key: String, customs: List<com.example.myloveapp.data.entity.CustomSymptom> = emptyList()): SymptomOption? {
+        symptoms.firstOrNull { it.key == key }?.let { return it }
+        val custom = customs.firstOrNull { it.key == key } ?: return null
+        val group = runCatching { SymptomGroup.valueOf(custom.category) }.getOrDefault(SymptomGroup.GENERAL)
+        return SymptomOption(custom.key, custom.label, group)
+    }
+
+    fun label(key: String, customs: List<com.example.myloveapp.data.entity.CustomSymptom> = emptyList()): String {
+        return option(key, customs)?.label ?: key
+    }
+
+    fun customKey(label: String): String? {
+        val slug = label.trim().lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+        if (slug.length < 2) return null
+        val key = "custom_$slug"
+        if (symptoms.any { it.key == key }) return null
+        return key
+    }
 }
 
 data class EducationArticle(
@@ -143,13 +220,13 @@ object CycleExport {
         lines += "Daily check-ins"
         if (checkIns.isEmpty()) lines += "None saved."
         checkIns.sortedBy { it.date }.forEach { day ->
-            lines += "${day.date}: flow ${day.flow ?: "-"}; pain ${day.pain ?: "-"}; energy ${day.energy ?: "-"}; discharge ${day.discharge ?: "-"}; notes ${day.notes.orEmpty()}".trim()
+            lines += "${day.date}: flow ${day.flow ?: "-"}; pain ${day.pain ?: "-"}; energy ${day.energy ?: "-"}; hydration ${day.hydration ?: "-"}; temperature ${day.basalTemperatureC ?: "-"}; discharge ${day.discharge ?: "-"}; sexual activity ${day.sexualActivity ?: "not recorded"}; ovulation note ${day.ovulationObservation.orEmpty()}; notes ${day.notes.orEmpty()}".trim()
         }
         lines += ""
         lines += "Symptoms"
         if (symptoms.isEmpty()) lines += "None saved."
         symptoms.sortedWith(compareBy({ it.date }, { it.symptomType })).forEach { symptom ->
-            lines += "${symptom.date}: ${CycleCatalog.label(symptom.symptomType)}, severity ${symptom.severity}"
+            lines += "${symptom.date}: ${CycleCatalog.label(symptom.symptomType)}, severity ${symptom.severity}${if (symptom.ongoing) ", ongoing" else ""}"
         }
         lines += ""
         lines += "Moods"

@@ -267,3 +267,31 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         CYCLE_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+val CYCLE_LOGGING_MIGRATION_SQL = listOf(
+    "ALTER TABLE `symptom_entries` ADD COLUMN `ongoing` INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE `daily_checkins` ADD COLUMN `hydration` TEXT",
+    "ALTER TABLE `daily_checkins` ADD COLUMN `basalTemperatureC` REAL",
+    "ALTER TABLE `daily_checkins` ADD COLUMN `sexualActivity` TEXT",
+    "ALTER TABLE `daily_checkins` ADD COLUMN `ovulationObservation` TEXT",
+    """
+    CREATE TABLE IF NOT EXISTS `custom_symptoms` (
+        `key` TEXT NOT NULL,
+        `label` TEXT NOT NULL,
+        `category` TEXT NOT NULL,
+        PRIMARY KEY(`key`)
+    )
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS `symptom_favourites` (
+        `key` TEXT NOT NULL,
+        PRIMARY KEY(`key`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        CYCLE_LOGGING_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

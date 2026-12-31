@@ -8,6 +8,7 @@ import com.example.myloveapp.data.entity.CycleProfile
 import com.example.myloveapp.data.entity.DailyCheckIn
 import com.example.myloveapp.data.entity.MoodEntry
 import com.example.myloveapp.data.entity.PeriodEntry
+import com.example.myloveapp.data.entity.CustomSymptom
 import com.example.myloveapp.data.entity.SymptomEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,8 +43,11 @@ class CycleViewModel @Inject constructor(
         },
         combine(repository.observeProfile(), message, section, selected) { profile, status, tab, day ->
             CycleChrome(profile, status, tab, day)
+        },
+        combine(repository.observeCustomSymptoms(), repository.observeFavourites()) { customs, favourites ->
+            CycleLibrary(customs, favourites.map { it.key }.toSet())
         }
-    ) { records, chrome ->
+    ) { records, chrome, library ->
         val today = LocalDate.now()
         val profile = chrome.profile
         val assessment = CycleIntelligence.assess(
@@ -59,6 +63,8 @@ class CycleViewModel @Inject constructor(
             symptoms = records.symptoms,
             moods = records.moods,
             checkIns = records.checkIns,
+            customSymptoms = library.customs,
+            favourites = library.favourites,
             profile = profile,
             prediction = assessment.prediction,
             assessment = assessment,
@@ -120,12 +126,25 @@ class CycleViewModel @Inject constructor(
 
     fun saveDay(checkIn: DailyCheckIn, symptoms: List<SymptomEntry>, mood: String?) {
         viewModelScope.launch {
+            val temperature = checkIn.basalTemperatureC
+            if (temperature != null && temperature !in 34.0..40.0) {
+                message.value = "Basal temperature must be between 34.0 and 40.0 °C, or left blank."
+                return@launch
+            }
             repository.saveCheckIn(checkIn)
-            val catalog = CycleCatalog.symptoms.map { it.key }.toSet()
-            val existing = uiState.value.symptoms.filter { it.date == checkIn.date && it.symptomType in catalog }
-            existing.filter { old -> symptoms.none { it.symptomType == old.symptomType } }.forEach { repository.deleteSymptom(it.id) }
+            val keep = symptoms.map { it.symptomType }.toSet()
+            uiState.value.symptoms.filter { it.date == checkIn.date && it.symptomType !in keep }
+                .forEach { repository.deleteSymptom(it.id) }
             symptoms.forEach { symptom ->
-                repository.logSymptom(symptom.date, symptom.symptomType, symptom.severity, symptom.notes, symptom.timeLabel, symptom.durationMinutes)
+                repository.logSymptom(
+                    symptom.date,
+                    symptom.symptomType,
+                    symptom.severity,
+                    symptom.notes,
+                    symptom.timeLabel,
+                    symptom.durationMinutes,
+                    symptom.ongoing
+                )
             }
             if (mood.isNullOrBlank()) {
                 uiState.value.moods.filter { it.date == checkIn.date }.forEach { repository.deleteMood(it.id) }
@@ -135,6 +154,18 @@ class CycleViewModel @Inject constructor(
             message.value = "Saved the check-in for ${checkIn.date}."
             scheduler.reconcile()
         }
+    }
+
+    fun addCustomSymptom(label: String, category: SymptomGroup) {
+        viewModelScope.launch { message.value = repository.addCustomSymptom(label, category) }
+    }
+
+    fun deleteCustomSymptom(key: String) {
+        viewModelScope.launch { message.value = repository.deleteCustomSymptom(key) }
+    }
+
+    fun setFavourite(key: String, favourite: Boolean) {
+        viewModelScope.launch { repository.setFavourite(key, favourite) }
     }
 
     fun deleteSymptom(id: Long) {
@@ -211,11 +242,18 @@ private data class CycleChrome(
     val selected: LocalDate
 )
 
+private data class CycleLibrary(
+    val customs: List<CustomSymptom>,
+    val favourites: Set<String>
+)
+
 data class CycleUiState(
     val entries: List<PeriodEntry> = emptyList(),
     val symptoms: List<SymptomEntry> = emptyList(),
     val moods: List<MoodEntry> = emptyList(),
     val checkIns: List<DailyCheckIn> = emptyList(),
+    val customSymptoms: List<CustomSymptom> = emptyList(),
+    val favourites: Set<String> = emptySet(),
     val profile: CycleProfile? = null,
     val prediction: CyclePrediction = CyclePrediction(null, null, null, null, false, null, null),
     val assessment: CycleAssessment = CycleIntelligence.assess(emptyList()),

@@ -22,3 +22,9 @@ Install `app-debug` from the CI run for this commit. None of these were done on 
 - [ ] Profile can change a user-reported health answer, and the export still says it is not a diagnosis.
 - [ ] History filters hide non-matching cards without deleting them.
 - [ ] Insights shows no chart until the matching records exist.
+- [ ] A custom symptom can be added, logged on one day, and is still there after reopening. Removing it from that day does not remove other days.
+- [ ] A favourite only changes the shortcut. It does not invent a symptom for today.
+- [ ] Hydration, basal temperature, and an ovulation note save only when entered. Leaving sexual activity unset does not record an activity.
+- [ ] A temperature that is not a number is refused, and the rest of the day is not saved.
+- [ ] Existing periods from before this update are still listed after opening Cycle.
+

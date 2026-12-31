@@ -17,6 +17,7 @@ import com.example.myloveapp.data.MIGRATION_5_6
 import com.example.myloveapp.data.MIGRATION_6_7
 import com.example.myloveapp.data.MIGRATION_7_8
 import com.example.myloveapp.data.MIGRATION_8_9
+import com.example.myloveapp.data.MIGRATION_9_10
 import com.example.myloveapp.data.dao.CareReminderDao
 import com.example.myloveapp.data.dao.CycleProfileDao
 import com.example.myloveapp.data.dao.DailyCheckInDao
@@ -27,7 +28,9 @@ import com.example.myloveapp.data.dao.MoodDao
 import com.example.myloveapp.data.dao.PeriodDao
 import com.example.myloveapp.data.dao.SleepDao
 import com.example.myloveapp.data.dao.SpecialDateDao
+import com.example.myloveapp.data.dao.CustomSymptomDao
 import com.example.myloveapp.data.dao.SymptomDao
+import com.example.myloveapp.data.dao.SymptomFavouriteDao
 import com.example.myloveapp.data.dao.DuaDao
 import com.example.myloveapp.data.dao.HadithDao
 import com.example.myloveapp.data.dao.QuranDao
@@ -51,7 +54,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "mylove.db"
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
             // No fallbackToDestructiveMigration.
             // Future schema changes must ship an explicit Migration and be added here.
             .build()
@@ -105,6 +108,12 @@ object DatabaseModule {
 
     @Provides
     fun provideDailyCheckInDao(database: AppDatabase): DailyCheckInDao = database.dailyCheckInDao()
+
+    @Provides
+    fun provideCustomSymptomDao(database: AppDatabase): CustomSymptomDao = database.customSymptomDao()
+
+    @Provides
+    fun provideSymptomFavouriteDao(database: AppDatabase): SymptomFavouriteDao = database.symptomFavouriteDao()
 
     @Provides
     @Singleton

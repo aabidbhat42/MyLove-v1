@@ -150,6 +150,7 @@ private fun Overview(state: CycleUiState, colors: CycleColors, viewModel: CycleV
                 Text("No countdown. ${prediction.historyLabel}", color = colors.muted)
             }
             Text(prediction.basis.ifBlank { state.assessment.historyLabel }, color = colors.muted)
+            Text("A recorded period is separate from this estimate. Nothing is filled in when the dates are not there.", color = colors.muted)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 prediction.medianCycleLength?.let { Stat("Median", "$it days", colors) }
                 prediction.variabilityDays?.let { Stat("Variation", "$it days", colors) }
@@ -168,7 +169,9 @@ private fun Overview(state: CycleUiState, colors: CycleColors, viewModel: CycleV
     }
     TodayCard(state, colors)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Log today") }
+        Button(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Log period") }
+        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Log symptoms") }
+        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Daily check-in") }
         OutlinedButton(onClick = { viewModel.selectSection(CycleSection.CALENDAR) }) { Text("Calendar") }
         OutlinedButton(onClick = { viewModel.selectSection(CycleSection.HISTORY) }) { Text("History") }
         OutlinedButton(onClick = { viewModel.selectSection(CycleSection.INSIGHTS) }) { Text("Insights") }
@@ -231,19 +234,35 @@ private fun TodayCard(state: CycleUiState, colors: CycleColors) {
     val check = state.checkIns.firstOrNull { it.date == today }
     val symptoms = state.symptoms.filter { it.date == today }
     val mood = state.moods.lastOrNull { it.date == today }
-    InfoCard(
-        "Today",
-        listOf(
-            "Bleeding: ${check?.flow ?: "not logged"}",
-            "Pain: ${check?.pain?.toString() ?: "not logged"}",
-            "Energy: ${check?.energy ?: "not logged"}",
-            "Sleep quality: ${check?.sleepQuality?.toString() ?: "not logged"}",
-            "Symptoms: ${if (symptoms.isEmpty()) "none logged" else symptoms.joinToString { CycleCatalog.label(it.symptomType) }}",
-            "Mood: ${mood?.moods ?: "not logged"}",
-            "Notes: ${check?.notes ?: "none"}"
-        ).joinToString("\n"),
-        colors
-    )
+    Card(colors = CardDefaults.cardColors(containerColor = colors.card), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Today", color = colors.plum, style = MaterialTheme.typography.titleMedium)
+            HealthLine("Flow", check?.flow, colors)
+            HealthLine("Pain", check?.pain?.let { "$it of 10" }, colors)
+            HealthLine("Energy", check?.energy, colors)
+            HealthLine("Mood", mood?.moods, colors)
+            HealthLine("Sleep", check?.sleepQuality?.let { quality ->
+                val minutes = check.sleepMinutes?.let { " · $it min" }.orEmpty()
+                "$quality of 5$minutes"
+            }, colors)
+            HealthLine("Stress", check?.stress?.let { "$it of 10" }, colors)
+            HealthLine("Appetite", check?.appetite, colors)
+            HealthLine("Hydration", check?.hydration, colors)
+            HealthLine("Temperature", check?.basalTemperatureC?.let { "$it °C, your reading" }, colors)
+            Text(
+                "Symptoms: ${if (symptoms.isEmpty()) "none logged" else symptoms.joinToString { symptom ->
+                    CycleCatalog.label(symptom.symptomType, state.customSymptoms) + if (symptom.ongoing) " (ongoing)" else ""
+                }}",
+                color = colors.ink
+            )
+            Text("Notes: ${check?.notes ?: "none"}", color = colors.ink)
+        }
+    }
+}
+
+@Composable
+private fun HealthLine(label: String, value: String?, colors: CycleColors) {
+    Text("$label: ${value ?: "not logged"}", color = colors.ink)
 }
 
 @Composable
@@ -341,11 +360,15 @@ private fun DayDetail(state: CycleUiState, colors: CycleColors, viewModel: Cycle
         )
     }
     Text(day.toString(), color = colors.plum, style = MaterialTheme.typography.titleMedium)
-    Text("Flow ${check?.flow ?: "not logged"}. Pain ${check?.pain ?: "not logged"}.", color = colors.ink)
+    Text("Flow ${check?.flow ?: "not logged"}. Pain ${check?.pain ?: "not logged"}. Mood ${state.moods.lastOrNull { it.date == day }?.moods ?: "not logged"}.", color = colors.ink)
+    check?.basalTemperatureC?.let { Text("Basal temperature you recorded: $it °C. This does not confirm ovulation.", color = colors.ink) }
+    check?.ovulationObservation?.let { Text("Your ovulation note: $it. Not a confirmed ovulation.", color = colors.ink) }
+    check?.sexualActivity?.let { Text("Sexual activity you chose to record: $it.", color = colors.ink) }
     symptoms.forEach { symptom ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${CycleCatalog.label(symptom.symptomType)} · ${symptom.severity}" +
+                "${CycleCatalog.label(symptom.symptomType, state.customSymptoms)} · ${symptom.severity}" +
+                    (if (symptom.ongoing) " · ongoing" else "") +
                     (symptom.timeLabel?.let { " · $it" } ?: "") +
                     (symptom.durationMinutes?.let { " · $it min" } ?: ""),
                 modifier = Modifier.weight(1f),
@@ -380,7 +403,8 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
             severity = symptom.severity,
             time = symptom.timeLabel.orEmpty(),
             duration = symptom.durationMinutes?.toString().orEmpty(),
-            notes = symptom.notes.orEmpty()
+            notes = symptom.notes.orEmpty(),
+            ongoing = symptom.ongoing
         )
     }
     var selected by remember(date, initial) { mutableStateOf(initial.keys) }
@@ -392,6 +416,15 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     var travel by remember(date, existing?.travel) { mutableStateOf(existing?.travel == true) }
     var illness by remember(date, existing?.illness) { mutableStateOf(existing?.illness == true) }
     var stress by remember(date, existing?.stress) { mutableStateOf((existing?.stress ?: 0).toFloat()) }
+    var hydration by remember(date, existing?.hydration) { mutableStateOf(existing?.hydration) }
+    var temperatureText by remember(date, existing?.basalTemperatureC) {
+        mutableStateOf(existing?.basalTemperatureC?.toString().orEmpty())
+    }
+    var sexual by remember(date, existing?.sexualActivity) { mutableStateOf(existing?.sexualActivity) }
+    var ovulationNote by remember(date, existing?.ovulationObservation) { mutableStateOf(existing?.ovulationObservation.orEmpty()) }
+    var customName by remember { mutableStateOf("") }
+    var customGroup by remember { mutableStateOf(SymptomGroup.GENERAL) }
+    var formNote by remember { mutableStateOf<String?>(null) }
     val savedMood = state.moods.lastOrNull { it.date == date }?.moods.orEmpty()
     var mood by remember(date, savedMood) { mutableStateOf(savedMood) }
     Text("Log ${date}", style = MaterialTheme.typography.titleLarge, color = colors.plum)
@@ -416,7 +449,28 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
         }
     }
     OutlinedTextField(query, { query = it }, label = { Text("Search symptoms") }, modifier = Modifier.fillMaxWidth())
-    CycleCatalog.symptoms.filter { it.group != SymptomGroup.DISCHARGE }.groupBy { it.group }.forEach { (group, options) ->
+    if (state.favourites.isNotEmpty()) {
+        Text("Favourites", color = colors.plum, style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.favourites.forEach { key ->
+                val option = CycleCatalog.option(key, state.customSymptoms) ?: return@forEach
+                FilterChip(
+                    selected = key in selected,
+                    onClick = {
+                        selected = if (key in selected) selected - key else selected + key
+                        if (key !in drafts) drafts = drafts + (key to SymptomDraft())
+                    },
+                    label = { Text(option.label) }
+                )
+            }
+        }
+    }
+    val picker = CycleCatalog.picker() + state.customSymptoms.mapNotNull { custom ->
+        CycleCatalog.option(custom.key, state.customSymptoms)?.takeIf { catalog ->
+            CycleCatalog.symptoms.none { it.key == catalog.key }
+        }
+    }
+    picker.groupBy { it.group }.forEach { (group, options) ->
         val shown = options.filter { query.isBlank() || it.label.contains(query, ignoreCase = true) || it.key.contains(query, ignoreCase = true) }
         if (shown.isEmpty()) return@forEach
         Text(group.title, color = colors.plum, style = MaterialTheme.typography.titleSmall)
@@ -433,8 +487,21 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
             }
         }
     }
+    Text("Your own symptom name. It stays on this phone and is not treated as a diagnosis.", color = colors.muted)
+    OutlinedTextField(customName, { customName = it.take(40) }, label = { Text("Custom symptom") }, modifier = Modifier.fillMaxWidth())
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(SymptomGroup.GENERAL, SymptomGroup.PELVIC, SymptomGroup.MOOD, SymptomGroup.DIGESTIVE, SymptomGroup.SLEEP).forEach { group ->
+            FilterChip(selected = customGroup == group, onClick = { customGroup = group }, label = { Text(group.title.substringBefore(" ")) })
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            viewModel.addCustomSymptom(customName, customGroup)
+            customName = ""
+        }) { Text("Add custom symptom") }
+    }
     selected.sorted().forEach { key ->
-        val option = CycleCatalog.symptoms.firstOrNull { it.key == key } ?: return@forEach
+        val option = CycleCatalog.option(key, state.customSymptoms) ?: return@forEach
         val draft = drafts[key] ?: SymptomDraft()
         Text(option.label, color = colors.ink)
         if (option.severity) {
@@ -445,6 +512,17 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
                 valueRange = 1f..10f,
                 steps = 8
             )
+        }
+        FilterChip(
+            selected = draft.ongoing,
+            onClick = { drafts = drafts + (key to draft.copy(ongoing = !draft.ongoing)) },
+            label = { Text(if (draft.ongoing) "Still going" else "Mark as ongoing") }
+        )
+        TextButton(onClick = { viewModel.setFavourite(key, key !in state.favourites) }) {
+            Text(if (key in state.favourites) "Remove favourite" else "Save as favourite")
+        }
+        if (key.startsWith("custom_")) {
+            TextButton(onClick = { viewModel.deleteCustomSymptom(key) }) { Text("Remove custom name") }
         }
         OutlinedTextField(
             draft.time,
@@ -489,7 +567,33 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     OutlinedTextField(sleepMinutes, { sleepMinutes = it.filter(Char::isDigit).take(4) }, label = { Text("Sleep minutes") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(mood, { mood = it }, label = { Text("Mood") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(medication, { medication = it }, label = { Text("Medication or supplements") }, modifier = Modifier.fillMaxWidth())
-    Text("Ovulation test, if you took one. This is your record, not a calculation.", color = colors.muted)
+    Text("Hydration, optional", color = colors.ink)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("low", "usual", "high").forEach { level ->
+            FilterChip(selected = hydration == level, onClick = { hydration = if (hydration == level) null else level }, label = { Text(level) })
+        }
+    }
+    OutlinedTextField(
+        temperatureText,
+        { temperatureText = it.take(5) },
+        label = { Text("Basal temperature °C, optional") },
+        modifier = Modifier.fillMaxWidth()
+    )
+    Text("Sexual activity is optional and stays off until you choose. It is not used to estimate fertility.", color = colors.muted)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("none", "protected", "unprotected").forEach { level ->
+            FilterChip(selected = sexual == level, onClick = { sexual = if (sexual == level) null else level }, label = { Text(level) })
+        }
+    }
+    OutlinedTextField(
+        ovulationNote,
+        { ovulationNote = it.take(160) },
+        label = { Text("Ovulation observation, optional") },
+        modifier = Modifier.fillMaxWidth()
+    )
+    Text("A note here is your observation. It does not confirm ovulation and does not move the estimate.", color = colors.muted)
+    formNote?.let { Text(it, color = colors.rose) }
+    Text("Ovulation test, if you took one. A positive result is your record. It does not move the calendar estimate.", color = colors.muted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("positive", "negative").forEach { level ->
             FilterChip(selected = test == level, onClick = { test = if (test == level) null else level }, label = { Text(level) })
@@ -498,6 +602,12 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     OutlinedTextField(notes, { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
+            val temperature = temperatureText.trim().replace(',', '.').ifBlank { null }?.toDoubleOrNull()
+            if (temperatureText.isNotBlank() && temperature == null) {
+                formNote = "Temperature must be a number such as 36.4, or left blank."
+                return@Button
+            }
+            formNote = null
             viewModel.saveDay(
                 DailyCheckIn(
                     date = date,
@@ -515,18 +625,23 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
                     wellbeing = wellbeing.toInt().takeIf { it > 0 },
                     travel = travel,
                     illness = illness,
-                    stress = stress.toInt().takeIf { it > 0 }
+                    stress = stress.toInt().takeIf { it > 0 },
+                    hydration = hydration,
+                    basalTemperatureC = temperature,
+                    sexualActivity = sexual,
+                    ovulationObservation = ovulationNote.ifBlank { null }
                 ),
                 selected.map { key ->
                     val draft = drafts[key] ?: SymptomDraft()
-                    val option = CycleCatalog.symptoms.firstOrNull { it.key == key }
+                    val option = CycleCatalog.option(key, state.customSymptoms)
                     com.example.myloveapp.data.entity.SymptomEntry(
                         date = date,
                         symptomType = key,
                         severity = if (option?.severity == false) 1 else draft.severity.coerceIn(1, 10),
                         notes = draft.notes.ifBlank { null },
                         timeLabel = draft.time.ifBlank { null },
-                        durationMinutes = draft.duration.toIntOrNull()
+                        durationMinutes = draft.duration.toIntOrNull(),
+                        ongoing = draft.ongoing
                     )
                 },
                 mood.ifBlank { null }
@@ -540,7 +655,8 @@ private data class SymptomDraft(
     val severity: Int = 3,
     val time: String = "",
     val duration: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val ongoing: Boolean = false
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -596,7 +712,7 @@ private fun HistoryPane(state: CycleUiState, colors: CycleColors, viewModel: Cyc
                 Text("Bleeding days: ${report.periodDays?.toString() ?: "end not recorded"}", color = colors.ink)
                 Text("Flow: ${report.flow ?: "not set"}", color = colors.ink)
                 if (report.topSymptoms.isNotEmpty()) {
-                    Text("Symptoms: ${report.topSymptoms.joinToString { "${CycleCatalog.label(it.first)} (${it.second})" }}", color = colors.ink)
+                    Text("Symptoms: ${report.topSymptoms.joinToString { "${CycleCatalog.label(it.first, state.customSymptoms)} (${it.second})" }}", color = colors.ink)
                 }
                 report.predictionErrorDays?.let { Text("Earlier estimate was $it days away from this start.", color = colors.muted) }
                 report.notes?.let { Text(it, color = colors.muted) }

@@ -17,7 +17,9 @@ import com.example.myloveapp.data.dao.DuaDao
 import com.example.myloveapp.data.dao.HadithDao
 import com.example.myloveapp.data.dao.QuranDao
 import com.example.myloveapp.data.dao.TasbihDao
+import com.example.myloveapp.data.dao.CustomSymptomDao
 import com.example.myloveapp.data.dao.SymptomDao
+import com.example.myloveapp.data.dao.SymptomFavouriteDao
 import com.example.myloveapp.data.entity.CareReminder
 import com.example.myloveapp.data.entity.CycleProfile
 import com.example.myloveapp.data.entity.DailyCheckIn
@@ -28,7 +30,9 @@ import com.example.myloveapp.data.entity.MoodEntry
 import com.example.myloveapp.data.entity.PeriodEntry
 import com.example.myloveapp.data.entity.SleepEntry
 import com.example.myloveapp.data.entity.SpecialDate
+import com.example.myloveapp.data.entity.CustomSymptom
 import com.example.myloveapp.data.entity.SymptomEntry
+import com.example.myloveapp.data.entity.SymptomFavourite
 import com.example.myloveapp.data.entity.DuaBookmarkEntity
 import com.example.myloveapp.data.entity.HadithBookmarkEntity
 import com.example.myloveapp.data.entity.QuranBookmarkEntity
@@ -56,9 +60,11 @@ import com.example.myloveapp.data.entity.TasbihSessionEntity
         HadithBookmarkEntity::class,
         DuaBookmarkEntity::class,
         CycleProfile::class,
-        DailyCheckIn::class
+        DailyCheckIn::class,
+        CustomSymptom::class,
+        SymptomFavourite::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -78,4 +84,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun careReminderDao(): CareReminderDao
     abstract fun cycleProfileDao(): CycleProfileDao
     abstract fun dailyCheckInDao(): DailyCheckInDao
+    abstract fun customSymptomDao(): CustomSymptomDao
+    abstract fun symptomFavouriteDao(): SymptomFavouriteDao
 }
