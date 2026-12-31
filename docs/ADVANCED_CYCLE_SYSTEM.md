@@ -1,6 +1,6 @@
 # Advanced cycle system
 
-Status: implemented in the repository. Automated checks are whatever the latest CI run reports. No phone check in this session was completed. Phase 7 and Phase 8 stay open. This is not a medical device and it is not release-ready.
+Status: implemented in the repository. Commit `7b34550e9549562dd9b52ff9b902282028239f99` passed debug, unit tests, lint, and unsigned release on https://github.com/aabidbhat42/MyLove-v1/actions/runs/52920829153. That run's `app-release-unsigned.apk` is `SIGNED=no`, SHA-256 `e43ac22ecc0c9f132ca9815f9f09a53d7ea58d0408014f6e269dd1ecb80dddf1`. Install `app-debug` from that run. No phone check was completed. Phase 7 and Phase 8 stay open. This is not a medical device and it is not release-ready.
 
 ## What already worked
 
