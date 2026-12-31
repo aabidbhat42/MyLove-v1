@@ -39,8 +39,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+@Preview(name = "Empty cycle ring", showBackground = true)
+@Composable
+private fun EmptyCycleRingPreview() {
+    CycleRing(
+        CyclePrediction(null, null, null, null, false, null, null),
+        CyclePalette.of(false)
+    )
+}
 
 @Composable
 fun cycleColors(): CycleColors {
