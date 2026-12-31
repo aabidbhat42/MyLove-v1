@@ -22,29 +22,89 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
-
       - name: Run unit tests
         run: gradle testDebugUnitTest --stacktrace
 
       - name: Lint
         run: gradle lintDebug --stacktrace
 
+      - name: Prepare CI debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+          DEBUG_CERT_SHA256: ${{ secrets.DEBUG_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          missing=0
+          check() {
+            if [ -z "$2" ]; then
+              echo "Missing required secret: $1"
+              missing=1
+            fi
+          }
+          check DEBUG_KEYSTORE_BASE64 "$DEBUG_KEYSTORE_BASE64"
+          check DEBUG_KEYSTORE_PASSWORD "$DEBUG_KEYSTORE_PASSWORD"
+          check DEBUG_KEY_ALIAS "$DEBUG_KEY_ALIAS"
+          check DEBUG_KEY_PASSWORD "$DEBUG_KEY_PASSWORD"
+          check DEBUG_CERT_SHA256 "$DEBUG_CERT_SHA256"
+          if [ "$missing" -ne 0 ]; then
+            echo "Refusing to assemble a debug APK with the runner debug keystore."
+            exit 1
+          fi
+          umask 077
+          keystore="${RUNNER_TEMP}/ci-debug.keystore"
+          printf '%s\n' "$DEBUG_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          if [ ! -s "$keystore" ]; then
+            echo "Decoded CI debug keystore is empty."
+            exit 1
+          fi
+          chmod 600 "$keystore"
+
+      - name: Build debug APK
+        env:
+          CI_DEBUG_STORE_FILE: ${{ runner.temp }}/ci-debug.keystore
+          CI_DEBUG_STORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          CI_DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          CI_DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+        run: gradle assembleDebug --stacktrace
+
+      - name: Verify debug certificate
+        env:
+          DEBUG_CERT_SHA256: ${{ secrets.DEBUG_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          mapfile -t fingerprints < <(keytool -printcert -jarfile "$apk" | awk '$1 == "SHA256:" { gsub(":", "", $2); print tolower($2) }' | sort -u)
+          if [ "${#fingerprints[@]}" -ne 1 ] || [ -z "${fingerprints[0]}" ]; then
+            echo "Expected exactly one debug certificate fingerprint."
+            exit 1
+          fi
+          actual="${fingerprints[0]}"
+          expected=$(printf '%s' "$DEBUG_CERT_SHA256" | tr -d '[:space:]' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          echo "Debug certificate SHA-256: $actual"
+          if [ "$actual" != "$expected" ]; then
+            echo "Debug certificate does not match DEBUG_CERT_SHA256."
+            exit 1
+          fi
+          echo "Debug certificate matches the configured CI identity."
+
       - name: Build unsigned release APK
         run: gradle --stop && gradle assembleRelease --no-daemon --stacktrace
 
       - name: Record release checksum
         run: |
-          set -e
+          set -euo pipefail
           apk=$(ls app/build/outputs/apk/release/*.apk)
           echo "APK=$apk"
           sha256sum "$apk"
           if unzip -l "$apk" | grep -E -q 'META-INF/.*\.(SF|RSA|EC)'; then
             echo "SIGNED=yes"
-          else
-            echo "SIGNED=no"
+            echo "Release APK must stay unsigned."
+            exit 1
           fi
+          echo "SIGNED=no"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -60,3 +120,6 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      - name: Delete CI debug keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/ci-debug.keystore"

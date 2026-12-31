@@ -84,8 +84,8 @@ Checked against the files and `docs/PHASE4_PROGRESS.md`. The words were not edit
 Signing, when you choose to do it, stays outside chat:
 
 1. Create a keystore on a machine you control. Do not commit it.
-2. Put the keystore and passwords in GitHub Actions secrets if CI should sign. The workflow does not read those secrets yet.
-3. Do not reuse the debug key from GitHub-hosted runners. Those keys change between jobs.
+2. Release signing still does not read a keystore. Debug CI signing is separate: `docs/CI_DEBUG_SIGNING.md`. The workflow now requires those debug secrets and does not fall back to the runner debug key.
+3. Do not reuse the debug key from GitHub-hosted runners. Those keys changed between jobs and were not kept.
 
 Play is not configured. Nothing was published.
 

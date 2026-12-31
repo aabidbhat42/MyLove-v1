@@ -45,9 +45,7 @@ On a computer you control:
 keytool -genkeypair -v -keystore mylove-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mylove
 ```
 
-Keep `mylove-release.jks` outside the repository. For a later CI signing job, the secrets would be the base64 keystore, the store password, the key alias, and the key password. That job does not exist yet.
-
-A debug key must not become the Play identity.
+Keep `mylove-release.jks` outside the repository. A Play signing job still does not exist. Debug CI signing is a different key and is documented in `docs/CI_DEBUG_SIGNING.md`. A debug key must not become the Play identity.
 
 ## Play blockers
 

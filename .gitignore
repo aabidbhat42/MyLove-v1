@@ -1,0 +1,4 @@
+*.jks
+*.keystore
+ci-debug.keystore
+*.keystore.b64

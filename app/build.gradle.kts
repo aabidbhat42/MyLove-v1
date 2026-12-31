@@ -30,10 +30,38 @@ android {
         }
     }
 
+    val ciDebugStore = System.getenv("CI_DEBUG_STORE_FILE")
+    val ciDebugStorePassword = System.getenv("CI_DEBUG_STORE_PASSWORD")
+    val ciDebugKeyAlias = System.getenv("CI_DEBUG_KEY_ALIAS")
+    val ciDebugKeyPassword = System.getenv("CI_DEBUG_KEY_PASSWORD")
+
+    signingConfigs {
+        if (!ciDebugStore.isNullOrBlank()) {
+            val storePath = ciDebugStore
+            val storePassword = ciDebugStorePassword?.takeIf { it.isNotBlank() }
+                ?: error("CI debug signing is incomplete. Refusing the runner debug keystore.")
+            val alias = ciDebugKeyAlias?.takeIf { it.isNotBlank() }
+                ?: error("CI debug signing is incomplete. Refusing the runner debug keystore.")
+            val keyPassword = ciDebugKeyPassword?.takeIf { it.isNotBlank() }
+                ?: error("CI debug signing is incomplete. Refusing the runner debug keystore.")
+            create("ciDebug") {
+                storeFile = file(storePath)
+                this.storePassword = storePassword
+                keyAlias = alias
+                this.keyPassword = keyPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (!ciDebugStore.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
+        }
         release {
             isMinifyEnabled = false
-            // No keystore is stored in the repo. This build stays unsigned.
+            // No release keystore is stored in the repo. This build stays unsigned.
             signingConfig = null
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -66,6 +94,20 @@ android {
                 "META-INF/LGPL2.1",
                 "META-INF/INDEX.LIST"
             )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "packageDebug" && System.getenv("CI") == "true") {
+        doFirst {
+            val path = System.getenv("CI_DEBUG_STORE_FILE")
+            val store = path?.takeIf { it.isNotBlank() }?.let { file(it) }
+            if (store == null || !store.isFile) {
+                throw org.gradle.api.GradleException(
+                    "CI debug builds require CI_DEBUG_STORE_FILE to point at the persistent debug keystore. The runner debug keystore is not used."
+                )
+            }
         }
     }
 }
