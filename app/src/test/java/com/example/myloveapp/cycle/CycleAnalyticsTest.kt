@@ -66,6 +66,21 @@ class CycleAnalyticsTest {
         assertEquals(2, symptoms.first().value)
     }
 
+    @Test
+    fun energyMoodAndPhaseChartsStayEmptyWithoutSavedValues() {
+        assertTrue(CycleAnalytics.energyBars(listOf(DailyCheckIn(LocalDate.of(2026, 1, 1)))).isEmpty())
+        assertTrue(CycleAnalytics.moodBars(emptyList()).isEmpty())
+        val symptom = SymptomEntry(date = LocalDate.of(2026, 1, 3), symptomType = "cramps", severity = 2)
+        val period = com.example.myloveapp.data.entity.PeriodEntry(
+            startDate = LocalDate.of(2026, 1, 1),
+            endDate = LocalDate.of(2026, 1, 4)
+        )
+        val bars = CycleAnalytics.symptomPhaseBars(listOf(symptom), listOf(period), LocalDate.of(2026, 2, 1))
+        assertEquals("During a recorded period", bars.single().label)
+        assertEquals(1, bars.single().value)
+        assertEquals(3, CycleAnalytics.energyBars(listOf(DailyCheckIn(date = LocalDate.of(2026, 1, 2), energy = "high"))).single().value)
+    }
+
     private fun report(
         start: LocalDate,
         end: LocalDate?,

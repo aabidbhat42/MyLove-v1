@@ -4,10 +4,9 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,14 +16,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Switch
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -35,10 +32,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,15 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.collectAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myloveapp.data.entity.CycleProfile
 import com.example.myloveapp.data.entity.DailyCheckIn
@@ -68,45 +58,37 @@ import java.util.Locale
 @Composable
 fun CycleScreen(viewModel: CycleViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
-    val colors = CyclePalette.of(isSystemInDarkTheme())
+    val colors = cycleColors()
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    LaunchedEffect(Unit) {
+    val requestNotifications = {
         if (Build.VERSION.SDK_INT >= 33) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
     if (state.showOnboarding) {
         CycleOnboarding(colors, viewModel::skipOnboarding, viewModel::finishOnboarding)
         return
     }
-    Column(
-        modifier = Modifier.fillMaxSize().background(colors.background).verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Cycle", style = MaterialTheme.typography.headlineMedium, color = colors.plum)
-        Text("Estimates from your saved dates. Not a diagnosis, and not contraception.", color = colors.muted)
-        if (state.entries.isNotEmpty() && state.profile?.onboardingCompleted != true) {
-            Card(colors = CardDefaults.cardColors(containerColor = colors.blush)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("You can add earlier periods from Profile. Existing records stay as they are.", color = colors.ink)
-                }
-            }
-        }
-        state.message?.let { Text(it, color = colors.rose) }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CycleSection.entries.forEach { section ->
-                FilterChip(
-                    selected = state.section == section,
-                    onClick = { viewModel.selectSection(section) },
-                    label = { Text(section.navLabel()) }
-                )
-            }
+    Column(Modifier.fillMaxSize().background(colors.background)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Cycle", style = MaterialTheme.typography.headlineMedium, color = colors.plum)
+            Text("From your saved dates. Not a diagnosis, and not contraception.", color = colors.muted, style = MaterialTheme.typography.bodyMedium)
+            state.message?.let { Text(it, color = colors.rose) }
+            CycleNav(state.section, colors, viewModel::selectSection)
         }
         when (state.section) {
-            CycleSection.OVERVIEW -> Overview(state, colors, viewModel)
-            CycleSection.CALENDAR -> CalendarPane(state, colors, viewModel)
-            CycleSection.LOG -> LogPane(state, colors, viewModel)
-            CycleSection.HISTORY -> HistoryPane(state, colors, viewModel)
-            CycleSection.INSIGHTS -> InsightsPane(state, colors)
-            CycleSection.PROFILE -> ProfilePane(state, colors, viewModel)
+            CycleSection.LOG -> LogPane(state, colors, viewModel, Modifier.weight(1f).padding(horizontal = 16.dp))
+            else -> Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                when (state.section) {
+                    CycleSection.OVERVIEW -> Overview(state, colors, viewModel)
+                    CycleSection.CALENDAR -> CalendarPane(state, colors, viewModel)
+                    CycleSection.HISTORY -> HistoryPane(state, colors, viewModel)
+                    CycleSection.INSIGHTS -> InsightsPane(state, colors)
+                    CycleSection.PROFILE -> ProfilePane(state, colors, viewModel, requestNotifications)
+                    CycleSection.LOG -> Unit
+                }
+            }
         }
     }
 }
@@ -117,45 +99,49 @@ private fun Overview(state: CycleUiState, colors: CycleColors, viewModel: CycleV
     val prediction = state.prediction
     val showPrediction = state.profile?.wantPredictions != false
     val showFertile = state.profile?.wantFertile != false
-    Card(colors = CardDefaults.cardColors(containerColor = colors.card), modifier = Modifier.fillMaxWidth()) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(listOf(colors.blush, colors.card)),
-                    RoundedCornerShape(28.dp)
-                )
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    SoftCard(colors) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             CycleRing(prediction, colors)
-            Text(if (prediction.isOnPeriod) "On a recorded period" else "Not on a recorded period", color = colors.ink)
-            if (showPrediction && prediction.nextPeriodStart != null) {
-                val range = if (prediction.predictionEarliest != null && prediction.predictionLatest != null) {
-                    "${prediction.predictionEarliest} – ${prediction.predictionLatest}"
-                } else {
-                    prediction.nextPeriodStart.toString()
-                }
-                Text("Next period estimate: $range", color = colors.plum, style = MaterialTheme.typography.titleMedium)
-                Text(prediction.confidenceLabel.ifBlank { "Confidence is not estimated." }, color = colors.muted)
-                if (prediction.estimateIsLate) {
-                    Text("That median date has passed. This is not a diagnosis.", color = colors.muted)
-                } else if (state.assessment.daysUntilNext != null) {
-                    Text("${state.assessment.daysUntilNext} days until the median date.", color = colors.ink)
-                }
-            } else if (!showPrediction) {
-                Text("Period predictions are turned off in Profile.", color = colors.muted)
+        }
+        Text(
+            if (prediction.isOnPeriod) "On a recorded period" else "Not inside a recorded period",
+            color = colors.ink
+        )
+        Text("The ring fills only when a cycle day and a median both exist.", color = colors.muted, style = MaterialTheme.typography.bodySmall)
+    }
+    SoftCard(colors) {
+        Text("Next period", style = MaterialTheme.typography.titleMedium, color = colors.plum)
+        if (!showPrediction) {
+            Text("Period predictions are turned off in Profile.", color = colors.muted)
+        } else if (prediction.nextPeriodStart == null) {
+            Text("No estimate yet. ${prediction.historyLabel}", color = colors.muted)
+        } else {
+            val range = if (prediction.predictionEarliest != null && prediction.predictionLatest != null) {
+                "${prediction.predictionEarliest} to ${prediction.predictionLatest}"
             } else {
-                Text("No countdown. ${prediction.historyLabel}", color = colors.muted)
+                prediction.nextPeriodStart.toString()
             }
+            Text("Median date ${prediction.nextPeriodStart}", color = colors.ink, style = MaterialTheme.typography.titleMedium)
+            Text("Range $range", color = colors.ink)
+            Text(prediction.confidenceLabel.ifBlank { "Confidence is not estimated." }, color = colors.muted)
             Text(prediction.basis.ifBlank { state.assessment.historyLabel }, color = colors.muted)
-            Text("A recorded period is separate from this estimate. Nothing is filled in when the dates are not there.", color = colors.muted)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                prediction.medianCycleLength?.let { Stat("Median", "$it days", colors) }
-                prediction.variabilityDays?.let { Stat("Variation", "$it days", colors) }
-                prediction.averagePeriodLength?.let { Stat("Bleeding", "$it days", colors) }
+            if (prediction.estimateIsLate) {
+                Text("That median date has passed. This is not a diagnosis.", color = colors.muted)
+            } else if (state.assessment.daysUntilNext != null) {
+                Text("${state.assessment.daysUntilNext} days until the median date.", color = colors.ink)
             }
+            prediction.variabilityDays?.let { Text("Recent usable cycles differ by $it days.", color = colors.ink) }
+        }
+    }
+    val stats = listOfNotNull(
+        prediction.medianCycleLength?.let { "Median cycle" to "$it days" },
+        prediction.averageCycleLength?.let { "Average cycle" to "$it days" },
+        prediction.averagePeriodLength?.let { "Bleeding" to "$it days" },
+        prediction.variabilityDays?.let { "Variation" to "$it days" }
+    )
+    if (stats.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            stats.forEach { (label, value) -> StatTile(label, value, colors) }
         }
     }
     InfoCard("Phase", state.assessment.phaseExplanation, colors)
@@ -168,23 +154,35 @@ private fun Overview(state: CycleUiState, colors: CycleColors, viewModel: CycleV
         )
     }
     TodayCard(state, colors)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Log period") }
-        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Log symptoms") }
-        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.LOG) }) { Text("Daily check-in") }
-        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.CALENDAR) }) { Text("Calendar") }
-        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.HISTORY) }) { Text("History") }
-        OutlinedButton(onClick = { viewModel.selectSection(CycleSection.INSIGHTS) }) { Text("Insights") }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ActionTile("Log period", colors, Modifier.weight(1f)) { viewModel.selectSection(CycleSection.LOG) }
+        ActionTile("Symptoms", colors, Modifier.weight(1f)) { viewModel.selectSection(CycleSection.LOG) }
+        ActionTile("Check-in", colors, Modifier.weight(1f)) { viewModel.selectSection(CycleSection.LOG) }
     }
-    val insight = state.assessment.insights.firstOrNull()
-    if (insight == null) {
-        InfoCard("Insight", "There is not enough repeated history for a personal insight yet. Keep logging, and only patterns that are actually in the records will appear.", colors)
-    } else {
+    state.assessment.insights.take(2).forEach { insight ->
         InfoCard(insight.title, insight.body + " Evidence: " + insight.evidence, colors)
+    }
+    if (state.entries.isNotEmpty() && state.profile?.onboardingCompleted != true) {
+        InfoCard("Earlier periods", "You can add earlier periods from Profile. Existing records stay as they are.", colors)
     }
 }
 
-private fun CycleSection.navLabel(): String = when (this) {
+@Composable
+private fun ActionTile(label: String, colors: CycleColors, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(colors.rose)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = colors.onRose, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+fun CycleSection.navLabel(): String = when (this) {
     CycleSection.OVERVIEW -> "Today"
     CycleSection.CALENDAR -> "Calendar"
     CycleSection.LOG -> "Log"
@@ -194,75 +192,31 @@ private fun CycleSection.navLabel(): String = when (this) {
 }
 
 @Composable
-private fun Stat(label: String, value: String, colors: CycleColors) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = colors.plum, style = MaterialTheme.typography.titleMedium)
-        Text(label, color = colors.muted, style = MaterialTheme.typography.labelSmall)
-    }
-}
-
-@Composable
-private fun CycleRing(prediction: CyclePrediction, colors: CycleColors) {
-    val description = buildString {
-        append(if (prediction.currentCycleDay != null) "Cycle day ${prediction.currentCycleDay}. " else "No cycle day. ")
-        append(prediction.phaseLabel ?: "Phase not estimated.")
-    }
-    Box(Modifier.size(220.dp).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawArc(colors.blush, 0f, 360f, false, style = Stroke(18.dp.toPx(), cap = StrokeCap.Round))
-            val median = prediction.medianCycleLength
-            val day = prediction.currentCycleDay
-            if (median != null && day != null && median > 0) {
-                val sweep = (day.toFloat() / median.toFloat()).coerceIn(0f, 1f) * 360f
-                drawArc(colors.rose, -90f, sweep, false, style = Stroke(18.dp.toPx(), cap = StrokeCap.Round))
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                prediction.currentCycleDay?.let { "Day $it" } ?: "No day",
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.plum
-            )
-            Text(prediction.phaseLabel ?: "Phase withheld", color = colors.muted)
-        }
-    }
-}
-
-@Composable
 private fun TodayCard(state: CycleUiState, colors: CycleColors) {
     val today = LocalDate.now()
     val check = state.checkIns.firstOrNull { it.date == today }
     val symptoms = state.symptoms.filter { it.date == today }
     val mood = state.moods.lastOrNull { it.date == today }
-    Card(colors = CardDefaults.cardColors(containerColor = colors.card), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Today", color = colors.plum, style = MaterialTheme.typography.titleMedium)
-            HealthLine("Flow", check?.flow, colors)
-            HealthLine("Pain", check?.pain?.let { "$it of 10" }, colors)
-            HealthLine("Energy", check?.energy, colors)
-            HealthLine("Mood", mood?.moods, colors)
-            HealthLine("Sleep", check?.sleepQuality?.let { quality ->
-                val minutes = check.sleepMinutes?.let { " · $it min" }.orEmpty()
-                "$quality of 5$minutes"
-            }, colors)
-            HealthLine("Stress", check?.stress?.let { "$it of 10" }, colors)
-            HealthLine("Appetite", check?.appetite, colors)
-            HealthLine("Hydration", check?.hydration, colors)
-            HealthLine("Temperature", check?.basalTemperatureC?.let { "$it °C, your reading" }, colors)
-            Text(
-                "Symptoms: ${if (symptoms.isEmpty()) "none logged" else symptoms.joinToString { symptom ->
-                    CycleCatalog.label(symptom.symptomType, state.customSymptoms) + if (symptom.ongoing) " (ongoing)" else ""
-                }}",
-                color = colors.ink
-            )
-            Text("Notes: ${check?.notes ?: "none"}", color = colors.ink)
+    val lines = buildList {
+        check?.flow?.let { add("Flow" to it) }
+        check?.pain?.let { add("Pain" to "$it of 10") }
+        check?.energy?.let { add("Energy" to it) }
+        mood?.moods?.takeIf { it.isNotBlank() }?.let { add("Mood" to it) }
+        check?.sleepQuality?.let { quality ->
+            val minutes = check.sleepMinutes?.let { " · $it min" }.orEmpty()
+            add("Sleep" to "$quality of 5$minutes")
         }
+        if (symptoms.isNotEmpty()) {
+            add("Symptoms" to symptoms.joinToString { symptom ->
+                CycleCatalog.label(symptom.symptomType, state.customSymptoms) + if (symptom.ongoing) " (ongoing)" else ""
+            })
+        }
+        check?.notes?.takeIf { it.isNotBlank() }?.let { add("Notes" to it) }
     }
-}
-
-@Composable
-private fun HealthLine(label: String, value: String?, colors: CycleColors) {
-    Text("$label: ${value ?: "not logged"}", color = colors.ink)
+    SoftCard(colors) {
+        Text("Today", style = MaterialTheme.typography.titleMedium, color = colors.plum)
+        LoggedLines(lines, colors, "Nothing is logged for today.")
+    }
 }
 
 @Composable
@@ -304,9 +258,16 @@ private fun CalendarPane(state: CycleUiState, colors: CycleColors, viewModel: Cy
                                 marker == DayMarker.FERTILE && state.profile?.wantFertile != false -> colors.sage
                                 else -> colors.ivory
                             }
+                            val estimated = marker == DayMarker.PREDICTED_PERIOD ||
+                                (marker == DayMarker.FERTILE && state.profile?.wantFertile != false) ||
+                                ovulation
                             TextButton(
                                 onClick = { viewModel.selectDate(day) },
-                                modifier = Modifier.size(36.dp).clip(CircleShape).background(color),
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(color)
+                                    .then(if (estimated && day != state.selectedDate) Modifier.border(1.5.dp, colors.plum, CircleShape) else Modifier),
                                 contentPadding = PaddingValues(0.dp)
                             ) {
                                 Text(
@@ -318,7 +279,8 @@ private fun CalendarPane(state: CycleUiState, colors: CycleColors, viewModel: Cy
                     }
                 }
             }
-            Text("Selected ${state.selectedDate}. Coral is a recorded period, blush is a predicted period, sage is an estimated fertile day, and a dot means something was logged.", color = colors.muted)
+            Text("Recorded days are filled. Estimates use a lighter fill or a ring. A dot means something was logged.", color = colors.muted, style = MaterialTheme.typography.bodySmall)
+            CycleLegend(colors)
             DayDetail(state, colors, viewModel)
         }
     }
@@ -386,7 +348,7 @@ private fun DayDetail(state: CycleUiState, colors: CycleColors, viewModel: Cycle
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleViewModel) {
+private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleViewModel, modifier: Modifier = Modifier) {
     val date = state.selectedDate
     val existing = state.checkIns.firstOrNull { it.date == date }
     var flow by remember(date, existing?.flow) { mutableStateOf(existing?.flow ?: "none") }
@@ -427,7 +389,12 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     var formNote by remember { mutableStateOf<String?>(null) }
     val savedMood = state.moods.lastOrNull { it.date == date }?.moods.orEmpty()
     var mood by remember(date, savedMood) { mutableStateOf(savedMood) }
+    var symptomGroup by remember { mutableStateOf(SymptomGroup.PELVIC) }
+    val recent = state.symptoms.sortedByDescending { it.date }.map { it.symptomType }.distinct().take(6)
+    Column(modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text("Log ${date}", style = MaterialTheme.typography.titleLarge, color = colors.plum)
+    Text("Period", color = colors.plum, style = MaterialTheme.typography.titleMedium)
     Text("Flow does not start a period by itself. Use Log start when bleeding is a period.", color = colors.muted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CycleCatalog.flows.forEach { level ->
@@ -448,7 +415,24 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
             FilterChip(selected = discharge == level, onClick = { discharge = if (discharge == level) null else level }, label = { Text(level) })
         }
     }
+    Text("Symptoms", color = colors.plum, style = MaterialTheme.typography.titleMedium)
     OutlinedTextField(query, { query = it }, label = { Text("Search symptoms") }, modifier = Modifier.fillMaxWidth())
+    if (recent.isNotEmpty()) {
+        Text("Recently used", color = colors.plum, style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            recent.forEach { key ->
+                val option = CycleCatalog.option(key, state.customSymptoms) ?: return@forEach
+                FilterChip(
+                    selected = key in selected,
+                    onClick = {
+                        selected = if (key in selected) selected - key else selected + key
+                        if (key !in drafts) drafts = drafts + (key to SymptomDraft())
+                    },
+                    label = { Text(option.label) }
+                )
+            }
+        }
+    }
     if (state.favourites.isNotEmpty()) {
         Text("Favourites", color = colors.plum, style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -470,20 +454,31 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
             CycleCatalog.symptoms.none { it.key == catalog.key }
         }
     }
-    picker.groupBy { it.group }.forEach { (group, options) ->
-        val shown = options.filter { query.isBlank() || it.label.contains(query, ignoreCase = true) || it.key.contains(query, ignoreCase = true) }
-        if (shown.isEmpty()) return@forEach
-        Text(group.title, color = colors.plum, style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            shown.forEach { option ->
-                FilterChip(
-                    selected = option.key in selected,
-                    onClick = {
-                        selected = if (option.key in selected) selected - option.key else selected + option.key
-                        if (option.key !in drafts) drafts = drafts + (option.key to SymptomDraft())
-                    },
-                    label = { Text(option.label) }
-                )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CycleCatalog.picker().map { it.group }.distinct().forEach { group ->
+            FilterChip(selected = symptomGroup == group && query.isBlank(), onClick = { symptomGroup = group; query = "" }, label = { Text(group.title.substringBefore(" ")) })
+        }
+    }
+    picker.filter { option ->
+        val matchesQuery = query.isNotBlank() && (option.label.contains(query, ignoreCase = true) || option.key.contains(query, ignoreCase = true))
+        val matchesGroup = query.isBlank() && option.group == symptomGroup
+        matchesQuery || matchesGroup
+    }.let { shown ->
+        if (shown.isEmpty()) {
+            Text("No symptoms in this view.", color = colors.muted)
+        } else {
+            Text(if (query.isBlank()) symptomGroup.title else "Search results", color = colors.plum, style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                shown.forEach { option ->
+                    FilterChip(
+                        selected = option.key in selected,
+                        onClick = {
+                            selected = if (option.key in selected) selected - option.key else selected + option.key
+                            if (option.key !in drafts) drafts = drafts + (option.key to SymptomDraft())
+                        },
+                        label = { Text(option.label) }
+                    )
+                }
             }
         }
     }
@@ -565,6 +560,7 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     Text("Sleep quality ${sleepQuality.toInt()} of 5", color = colors.ink)
     Slider(value = sleepQuality, onValueChange = { sleepQuality = it }, valueRange = 1f..5f, steps = 3)
     OutlinedTextField(sleepMinutes, { sleepMinutes = it.filter(Char::isDigit).take(4) }, label = { Text("Sleep minutes") }, modifier = Modifier.fillMaxWidth())
+    Text("Mood and wellbeing", color = colors.plum, style = MaterialTheme.typography.titleMedium)
     OutlinedTextField(mood, { mood = it }, label = { Text("Mood") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(medication, { medication = it }, label = { Text("Medication or supplements") }, modifier = Modifier.fillMaxWidth())
     Text("Hydration, optional", color = colors.ink)
@@ -593,6 +589,7 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
     )
     Text("A note here is your observation. It does not confirm ovulation and does not move the estimate.", color = colors.muted)
     formNote?.let { Text(it, color = colors.rose) }
+    Text("Fertility observations", color = colors.plum, style = MaterialTheme.typography.titleMedium)
     Text("Ovulation test, if you took one. A positive result is your record. It does not move the calendar estimate.", color = colors.muted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("positive", "negative").forEach { level ->
@@ -600,7 +597,8 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
         }
     }
     OutlinedTextField(notes, { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
             val temperature = temperatureText.trim().replace(',', '.').ifBlank { null }?.toDoubleOrNull()
             if (temperatureText.isNotBlank() && temperature == null) {
@@ -649,6 +647,7 @@ private fun LogPane(state: CycleUiState, colors: CycleColors, viewModel: CycleVi
         }) { Text("Save day") }
         if (existing != null) TextButton(onClick = { viewModel.deleteCheckIn(date) }) { Text("Delete check-in") }
     }
+    }
 }
 
 private data class SymptomDraft(
@@ -667,6 +666,7 @@ private fun HistoryPane(state: CycleUiState, colors: CycleColors, viewModel: Cyc
     var year by remember { mutableStateOf<Int?>(null) }
     var openOnly by remember { mutableStateOf(false) }
     var symptomQuery by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf<LocalDate?>(null) }
     if (pendingDelete != null) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
@@ -701,27 +701,42 @@ private fun HistoryPane(state: CycleUiState, colors: CycleColors, viewModel: Cyc
     if (shown.isEmpty()) {
         InfoCard("History", "No saved period matches that filter. The records themselves were not deleted.", colors)
     }
-    shown.forEach { report ->
-        Card(colors = CardDefaults.cardColors(containerColor = colors.card), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    shown.forEachIndexed { index, report ->
+        val open = expanded == report.start
+        val previous = shown.getOrNull(index + 1)
+        Card(
+            onClick = { expanded = if (open) null else report.start },
+            colors = CardDefaults.cardColors(containerColor = colors.card),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("${report.start} – ${report.end ?: "open"}", color = colors.plum, style = MaterialTheme.typography.titleMedium)
                 Text(report.cycleLength?.let { length ->
                     val used = if (report.usedForEstimate == false) "Kept in history, not used for the median." else "Used for the estimate."
                     "Cycle length $length days. $used"
                 } ?: "Cycle length needs the next period start.", color = colors.ink)
-                Text("Bleeding days: ${report.periodDays?.toString() ?: "end not recorded"}", color = colors.ink)
-                Text("Flow: ${report.flow ?: "not set"}", color = colors.ink)
-                if (report.topSymptoms.isNotEmpty()) {
-                    Text("Symptoms: ${report.topSymptoms.joinToString { "${CycleCatalog.label(it.first, state.customSymptoms)} (${it.second})" }}", color = colors.ink)
-                }
-                report.predictionErrorDays?.let { Text("Earlier estimate was $it days away from this start.", color = colors.muted) }
-                report.notes?.let { Text(it, color = colors.muted) }
-                val entry = state.entries.firstOrNull { it.startDate == report.start }
-                if (entry != null) {
-                    Row {
-                        TextButton(onClick = { editing = entry }) { Text("Edit") }
-                        TextButton(onClick = { pendingDelete = entry.id }) { Text("Delete") }
+                Text("Bleeding ${report.periodDays?.toString() ?: "end not recorded"} days · Flow ${report.flow ?: "not set"}", color = colors.ink)
+                if (open) {
+                    if (report.topSymptoms.isNotEmpty()) {
+                        Text("Symptoms: ${report.topSymptoms.joinToString { "${CycleCatalog.label(it.first, state.customSymptoms)} (${it.second})" }}", color = colors.ink)
+                    } else {
+                        Text("No symptoms were saved in this period.", color = colors.muted)
                     }
+                    if (report.cycleLength != null && previous?.cycleLength != null) {
+                        val delta = report.cycleLength - previous.cycleLength
+                        Text("Compared with the previous saved cycle: ${if (delta == 0) "the same length" else "$delta days"}.", color = colors.muted)
+                    }
+                    report.predictionErrorDays?.let { Text("Earlier estimate was $it days away from this start.", color = colors.muted) }
+                    report.notes?.let { Text(it, color = colors.muted) }
+                    val entry = state.entries.firstOrNull { it.startDate == report.start }
+                    if (entry != null) {
+                        Row {
+                            TextButton(onClick = { editing = entry }) { Text("Edit") }
+                            TextButton(onClick = { pendingDelete = entry.id }) { Text("Delete") }
+                        }
+                    }
+                } else {
+                    Text("Open for symptoms and the comparison with the previous cycle.", color = colors.muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -776,15 +791,22 @@ private fun InsightsPane(state: CycleUiState, colors: CycleColors) {
                 "Variation ${state.prediction.variabilityDays?.let { "$it days" } ?: "not calculated"}.",
             colors
         )
-        BarChart(CycleAnalytics.lengthBars(lengths), colors, "Bar chart of saved cycle lengths")
+        CycleBarChart(CycleAnalytics.lengthBars(lengths), colors, "Saved cycle lengths", "days")
         Text("Rose bars are used for the median. Lavender bars are kept but excluded.", color = colors.muted)
+        val variation = CycleAnalytics.variabilityBars(lengths)
+        if (variation.isEmpty()) {
+            InfoCard("Variation", "Variation needs at least two usable cycles. Nothing is drawn before that.", colors)
+        } else {
+            Text("Days away from the median of the usable cycles", color = colors.plum)
+            CycleBarChart(variation, colors, "Distance of each usable cycle from the median", "days")
+        }
     }
     val durations = CycleAnalytics.durationBars(state.assessment.reports)
     if (durations.isEmpty()) {
         InfoCard("Period length", "Bleeding length is shown after a period has both a start and an end. Nothing is filled in before that.", colors)
     } else {
         Text("Saved bleeding lengths", color = colors.plum)
-        BarChart(durations, colors, "Bar chart of saved bleeding lengths")
+        CycleBarChart(durations, colors, "Saved bleeding lengths", "days")
         Text("Lavender bars are spotting or an unknown end that was stored only to keep a start date.", color = colors.muted)
     }
     val pain = CycleAnalytics.painBars(state.checkIns)
@@ -792,14 +814,36 @@ private fun InsightsPane(state: CycleUiState, colors: CycleColors) {
         InfoCard("Pain", "No pain score has been saved, so there is no pain chart.", colors)
     } else {
         Text("Saved pain scores", color = colors.plum)
-        BarChart(pain, colors, "Bar chart of saved pain scores")
+        CycleBarChart(pain, colors, "Saved pain scores", "out of 10")
     }
     val counts = CycleAnalytics.symptomBars(state.symptoms)
     if (counts.isEmpty()) {
         InfoCard("Symptoms", "No symptoms are saved yet, so there is no chart.", colors)
     } else {
         Text("Symptom counts from saved logs", color = colors.plum)
-        counts.forEach { bar -> Text("${bar.label}: ${bar.value}", color = colors.ink) }
+        CycleBarChart(counts, colors, "Saved symptom counts", "logs")
+    }
+    val phases = CycleAnalytics.symptomPhaseBars(state.symptoms, state.entries)
+    if (phases.isEmpty()) {
+        InfoCard("Symptoms by timing", "Symptoms are grouped only after they are saved. Nothing is filled in before that.", colors)
+    } else {
+        Text("Where saved symptoms fell, relative to recorded period starts", color = colors.plum)
+        CycleBarChart(phases, colors, "Symptom counts by recorded timing", "logs")
+        Text("This is a count of saved logs. It is not a cause and not a hormone phase.", color = colors.muted)
+    }
+    val energy = CycleAnalytics.energyBars(state.checkIns)
+    if (energy.isEmpty()) {
+        InfoCard("Energy", "No energy word has been saved, so there is no energy chart. The scale is 1 low, 2 usual, 3 high.", colors)
+    } else {
+        Text("Saved energy, 1 low, 2 usual, 3 high", color = colors.plum)
+        CycleBarChart(energy, colors, "Saved energy scores", "on a 1 to 3 scale")
+    }
+    val moods = CycleAnalytics.moodBars(state.moods)
+    if (moods.isEmpty()) {
+        InfoCard("Mood", "No mood intensity has been saved, so there is no mood chart.", colors)
+    } else {
+        Text("Saved mood intensity", color = colors.plum)
+        CycleBarChart(moods, colors, "Saved mood intensity", "out of 10")
     }
     if (state.assessment.insights.isEmpty()) {
         InfoCard("Patterns", "No repeated pattern has enough saved days to describe. Weak guesses are not shown.", colors)
@@ -819,28 +863,14 @@ private fun InsightsPane(state: CycleUiState, colors: CycleColors) {
     }
 }
 
-@Composable
-private fun BarChart(values: List<ChartBar>, colors: CycleColors, description: String) {
-    if (values.isEmpty()) return
-    val max = (values.maxOfOrNull { it.value } ?: 1).coerceAtLeast(1)
-    Canvas(Modifier.fillMaxWidth().height(120.dp).semantics { contentDescription = description }) {
-        val gap = 8.dp.toPx()
-        val bar = ((size.width - gap * (values.size - 1).coerceAtLeast(0)) / values.size).coerceAtLeast(4f)
-        values.forEachIndexed { index, item ->
-            val height = size.height * item.value / max
-            drawRoundRect(
-                color = if (item.included) colors.rose else colors.lavender,
-                topLeft = Offset(index * (bar + gap), size.height - height),
-                size = Size(bar, height),
-                cornerRadius = CornerRadius(8.dp.toPx())
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfilePane(state: CycleUiState, colors: CycleColors, viewModel: CycleViewModel) {
+private fun ProfilePane(
+    state: CycleUiState,
+    colors: CycleColors,
+    viewModel: CycleViewModel,
+    onEnableReminders: () -> Unit
+) {
     val current = state.profile ?: CycleProfile()
     var profile by remember(current) { mutableStateOf(current) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -889,7 +919,11 @@ private fun ProfilePane(state: CycleUiState, colors: CycleColors, viewModel: Cyc
         FilterChip(selected = profile.wantFertile, onClick = { profile = profile.copy(wantFertile = !profile.wantFertile) }, label = { Text("Fertile estimate") })
         FilterChip(selected = profile.wantSymptoms, onClick = { profile = profile.copy(wantSymptoms = !profile.wantSymptoms) }, label = { Text("Symptoms") })
         FilterChip(selected = profile.wantCheckIns, onClick = { profile = profile.copy(wantCheckIns = !profile.wantCheckIns) }, label = { Text("Check-ins") })
-        FilterChip(selected = profile.remindersEnabled, onClick = { profile = profile.copy(remindersEnabled = !profile.remindersEnabled) }, label = { Text("Reminders") })
+        FilterChip(selected = profile.remindersEnabled, onClick = {
+            val turningOn = !profile.remindersEnabled
+            profile = profile.copy(remindersEnabled = turningOn)
+            if (turningOn) onEnableReminders()
+        }, label = { Text("Reminders") })
         FilterChip(selected = profile.remindPeriod, onClick = { profile = profile.copy(remindPeriod = !profile.remindPeriod) }, label = { Text("Period reminder") })
         FilterChip(selected = profile.remindDailyLog, onClick = { profile = profile.copy(remindDailyLog = !profile.remindDailyLog) }, label = { Text("Log reminder") })
         FilterChip(selected = profile.remindMedication, onClick = { profile = profile.copy(remindMedication = !profile.remindMedication) }, label = { Text("Medication reminder") })
@@ -912,16 +946,6 @@ private fun ChoiceRow(label: String, value: Boolean?, onChange: (Boolean?) -> Un
             FilterChip(selected = value == true, onClick = { onChange(if (value == true) null else true) }, label = { Text("Yes") })
             FilterChip(selected = value == false, onClick = { onChange(if (value == false) null else false) }, label = { Text("No") })
             FilterChip(selected = value == null, onClick = { onChange(null) }, label = { Text("Not answered") })
-        }
-    }
-}
-
-@Composable
-private fun InfoCard(title: String, body: String, colors: CycleColors) {
-    Card(colors = CardDefaults.cardColors(containerColor = colors.card), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = colors.plum)
-            Text(body, color = colors.ink)
         }
     }
 }

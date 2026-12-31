@@ -27,4 +27,10 @@ Install `app-debug` from the CI run for this commit. None of these were done on 
 - [ ] Hydration, basal temperature, and an ovulation note save only when entered. Leaving sexual activity unset does not record an activity.
 - [ ] A temperature that is not a number is refused, and the rest of the day is not saved.
 - [ ] Existing periods from before this update are still listed after opening Cycle.
+- [ ] Today shows a cycle day only when one can be calculated, and does not list empty health fields.
+- [ ] Calendar recorded days look different from estimated days, and the legend matches them in light and dark mode.
+- [ ] Logging shows one symptom category at a time, favourites, and a save button that stays visible.
+- [ ] Opening Cycle does not ask for notification permission. Turning reminders on does.
+- [ ] Large text still reaches the save button, and TalkBack can read the cycle ring and a chart bar.
+
 

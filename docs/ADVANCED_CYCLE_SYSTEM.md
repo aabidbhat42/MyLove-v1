@@ -48,3 +48,8 @@ The engine, migration, onboarding, reminders, and export were already in the bra
 - Today shows “not logged” when a field was not saved. It does not invent a cycle day, a countdown, or a fertile window.
 
 Life-stage modes, PDF reports, and a full backup of photos plus the database are not in this pass. The checklist in `docs/CYCLE_DEVICE_TEST_CHECKLIST.md` is still unchecked.
+
+## Visual pass
+
+The Cycle screens now share one set of cards, a two-row section nav, and a cycle ring. The ring stays empty unless a cycle day and a median both exist. Today lists only fields that were saved. The calendar uses a filled day for a recorded period and a border for an estimate. Logging is split into period, symptoms, mood, wellbeing, and fertility, with one symptom category visible at a time. History cards expand. Insights charts are drawn from saved rows and can be tapped. Notification permission is requested only when reminders are turned on. Light, dark, and system theme follow the app theme. None of this was checked on a phone.
+
