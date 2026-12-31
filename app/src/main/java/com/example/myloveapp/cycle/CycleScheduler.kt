@@ -106,7 +106,7 @@ object CycleProfileDefaults {
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface CycleEntryPoint {
-    fun scheduler(): CycleScheduler
+    fun cycleScheduler(): CycleScheduler
 }
 
 class CycleReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -132,14 +132,14 @@ class CycleReminderWorker(context: Context, params: WorkerParameters) : Coroutin
             .setAutoCancel(true)
             .build()
         manager.notify(body.hashCode(), notification)
-        EntryPointAccessors.fromApplication(applicationContext, CycleEntryPoint::class.java).scheduler().reconcile()
+        EntryPointAccessors.fromApplication(applicationContext, CycleEntryPoint::class.java).cycleScheduler().reconcile()
         return Result.success()
     }
 }
 
 class CycleReconcileWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        EntryPointAccessors.fromApplication(applicationContext, CycleEntryPoint::class.java).scheduler().reconcile()
+        EntryPointAccessors.fromApplication(applicationContext, CycleEntryPoint::class.java).cycleScheduler().reconcile()
         return Result.success()
     }
 }
