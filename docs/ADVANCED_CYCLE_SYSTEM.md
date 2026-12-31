@@ -1,0 +1,30 @@
+# Advanced cycle system
+
+Status: implemented in the repository. Automated checks are whatever the latest CI run reports. No phone check in this session was completed. Phase 7 and Phase 8 stay open. This is not a medical device and it is not release-ready.
+
+## What already worked
+
+Period start and end, overlap rejection, flow on the open period, symptom and mood rows, and a mean of cycle lengths between 15 and 60 days. Home already showed a cycle line from `CycleEngine`. Those rows were not deleted.
+
+## What was incomplete
+
+The screen was one calendar. Predictions used a mean and showed a fertile window from a fixed offset even when history was thin. Empty averages were easy to misread. There was no history questionnaire, no daily check-in, no variability range, no insight that pointed at the rows behind it, and no private export.
+
+## Data model
+
+Room stays at an explicit migration. Version 8 becomes version 9. There is no destructive fallback.
+
+- `period_entries` gains `datesExact` (default 1). Existing start, end, flow, and notes stay.
+- `symptom_entries` gains optional `timeLabel` and `durationMinutes`.
+- `daily_checkins` is new: one row per date for flow, pain, energy, discharge, sleep, medication, and an optional ovulation-test note.
+- `cycle_profile` is new: one local row for the questionnaire and reminder choices.
+
+A previous start whose end date was not known is stored with flow `unknown`. It can form a cycle length. It is not used as a bleeding length. The note on the row says that.
+
+## Privacy
+
+Records stay in the local database. There is no account and no analytics SDK. Export is a share sheet the user opens. Delete cycle data removes periods, check-ins, cycle symptoms, cycle moods, and the profile. Sleep, memories, and conversations stay. Reminder notifications use a generic public lock-screen line. The companion still receives only the short engine summary, and only when cycle consent is already on. The model does not calculate dates.
+
+## Not done on a phone
+
+Install, migration of a real database, notification permission, and the checklist in `docs/CYCLE_DEVICE_TEST_CHECKLIST.md`.

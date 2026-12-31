@@ -8,6 +8,8 @@ import com.example.myloveapp.care.CareSettings
 import com.example.myloveapp.care.ScheduleRules
 import com.example.myloveapp.cycle.CycleEngine
 import com.example.myloveapp.cycle.CycleRepository
+import com.example.myloveapp.cycle.CycleScheduler
+import com.example.myloveapp.data.entity.CycleProfile
 import com.example.myloveapp.data.dao.CareReminderDao
 import com.example.myloveapp.data.entity.CareReminder
 import com.example.myloveapp.data.entity.PeriodEntry
@@ -35,6 +37,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+data class HomePersonal(
+    val library: MemoryLibrary,
+    val sleeps: List<SleepEntry>,
+    val periods: List<PeriodEntry>,
+    val profile: CycleProfile?
+)
+
 data class HomeUiState(
     val dateLabel: String = "",
     val prayerTitle: String = "",
@@ -58,24 +67,31 @@ class HomeViewModel @Inject constructor(
     private val prayerPreferences: UserPreferences,
     private val calculator: PrayerCalculator,
     private val location: DeviceLocationReader,
-    private val scheduler: CareScheduler
+    private val scheduler: CareScheduler,
+    private val cycleScheduler: CycleScheduler
 ) : ViewModel() {
     private val locationTick = MutableStateFlow(0)
 
     val state: StateFlow<HomeUiState> = combine(
-        combine(memories.library(), sleepRepository.observe(), cycleRepository.observePeriods()) { library, sleeps, periods ->
-            Triple(library, sleeps, periods)
+        combine(
+            memories.library(),
+            sleepRepository.observe(),
+            cycleRepository.observePeriods(),
+            cycleRepository.observeProfile()
+        ) { library, sleeps, periods, profile ->
+            HomePersonal(library, sleeps, periods, profile)
         },
         combine(careStore.settings, careReminders.observe(), prayerPreferences.prayerSettings, locationTick) { settings, reminders, prayers, _ ->
             Triple(settings, reminders, prayers)
         }
     ) { personal, care ->
-        build(personal.first, personal.second, personal.third, care.first, care.second, care.third)
+        build(personal.library, personal.sleeps, personal.periods, personal.profile, care.first, care.second, care.third)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     init {
         viewModelScope.launch { memories.refreshReminders() }
         viewModelScope.launch { scheduler.reconcile() }
+        viewModelScope.launch { cycleScheduler.reconcile() }
         viewModelScope.launch {
             prayerPreferences.prayerSettings.collect { settings ->
                 if (settings.useDeviceLocation) location.resolve()
@@ -88,6 +104,7 @@ class HomeViewModel @Inject constructor(
         library: MemoryLibrary,
         sleeps: List<SleepEntry>,
         periods: List<PeriodEntry>,
+        profile: CycleProfile?,
         settings: CareSettings,
         reminders: List<CareReminder>,
         prayers: PrayerSettings
@@ -131,7 +148,13 @@ class HomeViewModel @Inject constructor(
             dateLabel = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
             prayerTitle = prayerCopy.first,
             prayerDetail = prayerCopy.second,
-            cycle = if (settings.home.showCycle) HomeSummary.cycleLine(CycleEngine.predict(periods, today)) else null,
+            cycle = if (settings.home.showCycle) {
+                val prediction = CycleEngine.predict(periods, today, profile?.typicalCycleLength)
+                val line = HomeSummary.cycleLine(prediction)
+                if (profile?.wantPredictions == false) line.substringBefore(" · next expected") else line
+            } else {
+                null
+            },
             sleep = if (settings.home.showSleep) HomeSummary.sleepLine(sleeps, LocalDateTime.now()) else null,
             memoryTitle = recent?.let { (it.title.ifBlank { "A saved memory" }) + " · " + it.memoryDate },
             memoryId = recent?.id,

@@ -16,7 +16,13 @@ object HomeSummary {
         }
         val state = if (prediction.isOnPeriod) "On a period" else "Not on a period"
         val day = prediction.currentCycleDay?.let { " · day $it" }.orEmpty()
-        val next = prediction.nextPeriodStart?.let { " · next expected $it" }.orEmpty()
+        val next = when {
+            prediction.nextPeriodStart == null -> ""
+            prediction.predictionEarliest != null && prediction.predictionLatest != null &&
+                prediction.predictionEarliest != prediction.predictionLatest ->
+                " · next expected ${prediction.nextPeriodStart} (${prediction.predictionEarliest}–${prediction.predictionLatest})"
+            else -> " · next expected ${prediction.nextPeriodStart}"
+        }
         return state + day + next
     }
 

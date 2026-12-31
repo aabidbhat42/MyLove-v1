@@ -193,3 +193,77 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         SLEEP_CARE_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
     }
 }
+
+
+val CYCLE_MIGRATION_SQL = listOf(
+    "ALTER TABLE `period_entries` ADD COLUMN `datesExact` INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE `symptom_entries` ADD COLUMN `timeLabel` TEXT",
+    "ALTER TABLE `symptom_entries` ADD COLUMN `durationMinutes` INTEGER",
+    """
+    CREATE TABLE IF NOT EXISTS `daily_checkins` (
+        `date` TEXT NOT NULL,
+        `flow` TEXT,
+        `pain` INTEGER,
+        `energy` TEXT,
+        `discharge` TEXT,
+        `sleepQuality` INTEGER,
+        `appetite` TEXT,
+        `exercise` TEXT,
+        `wellbeing` INTEGER,
+        `medication` TEXT,
+        `supplements` TEXT,
+        `activityNote` TEXT,
+        `travel` INTEGER NOT NULL,
+        `illness` INTEGER NOT NULL,
+        `stress` INTEGER,
+        `sleepMinutes` INTEGER,
+        `notes` TEXT,
+        `ovulationTest` TEXT,
+        PRIMARY KEY(`date`)
+    )
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS `cycle_profile` (
+        `id` INTEGER NOT NULL,
+        `onboardingCompleted` INTEGER NOT NULL,
+        `onboardingSkipped` INTEGER NOT NULL,
+        `typicalCycleLength` INTEGER,
+        `typicalPeriodLength` INTEGER,
+        `regularity` TEXT,
+        `datesAreApproximate` INTEGER NOT NULL,
+        `birthYear` INTEGER,
+        `ageAtMenarche` INTEGER,
+        `periodsRecentlyChanged` INTEGER,
+        `usualFlow` TEXT,
+        `spottingBetween` INTEGER,
+        `periodsPainful` INTEGER,
+        `significantPms` INTEGER,
+        `pcosReported` INTEGER,
+        `endometriosisReported` INTEGER,
+        `thyroidReported` INTEGER,
+        `otherCondition` TEXT,
+        `hormonalContraception` TEXT,
+        `otherMedication` TEXT,
+        `recentPregnancy` INTEGER,
+        `postpartumOrBreastfeeding` INTEGER,
+        `wantPredictions` INTEGER NOT NULL,
+        `wantFertile` INTEGER NOT NULL,
+        `wantSymptoms` INTEGER NOT NULL,
+        `wantCheckIns` INTEGER NOT NULL,
+        `remindersEnabled` INTEGER NOT NULL,
+        `remindPeriod` INTEGER NOT NULL,
+        `remindDailyLog` INTEGER NOT NULL,
+        `remindMedication` INTEGER NOT NULL,
+        `remindCheckIn` INTEGER NOT NULL,
+        `reminderMinutes` INTEGER NOT NULL,
+        `reminderWording` TEXT NOT NULL,
+        PRIMARY KEY(`id`)
+    )
+    """.trimIndent()
+)
+
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        CYCLE_MIGRATION_SQL.forEach { statement -> db.execSQL(statement) }
+    }
+}

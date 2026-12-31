@@ -78,6 +78,7 @@ object ContextFacts {
             (if (prediction.isOnPeriod) "On a period. " else "Not on a period. ") +
             "Average cycle ${prediction.averageCycleLength ?: "unknown"} days. " +
             "Next expected ${prediction.nextPeriodStart ?: "unknown"}. " +
+            (prediction.confidenceLabel.takeIf { it.isNotBlank() }?.let { "Confidence: $it. " } ?: "") +
             "This is an estimate from the cycle engine, not a medical result."
     }
 }

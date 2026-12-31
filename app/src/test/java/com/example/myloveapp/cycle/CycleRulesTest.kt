@@ -46,4 +46,15 @@ class CycleRulesTest {
     fun endingWithNoOpenPeriodIsRejected() {
         assertTrue(CycleRules.end(null, today, today) is PeriodAction.Rejected)
     }
+
+    @Test
+    fun updateRejectsOverlapAndEndBeforeStart() {
+        val entries = listOf(
+            PeriodEntry(id = 1, startDate = LocalDate.of(2026, 1, 1), endDate = LocalDate.of(2026, 1, 5)),
+            PeriodEntry(id = 2, startDate = LocalDate.of(2026, 2, 1), endDate = LocalDate.of(2026, 2, 4))
+        )
+        assertTrue(CycleRules.update(entries, 2, LocalDate.of(2026, 2, 3), LocalDate.of(2026, 2, 1)) is PeriodAction.Rejected)
+        assertTrue(CycleRules.update(entries, 2, LocalDate.of(2026, 1, 4), LocalDate.of(2026, 1, 8)) is PeriodAction.Rejected)
+        assertTrue(CycleRules.update(entries, 2, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 4)) is PeriodAction.Updated)
+    }
 }

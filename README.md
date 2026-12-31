@@ -40,7 +40,10 @@ Legacy assessment, product specification, architecture, design system, and priva
 - Repository audit and an unsigned release build. Phone checks for Phases 5–8 are still open.
 - Not published. See `docs/PHASE8_PROGRESS.md` and `docs/RELEASE_READINESS_CHECKLIST.md`.
 
-### Prayer, cycle, and on-device model
+### Cycle
+- The cycle section now keeps a local history profile, daily check-ins, a median-and-range estimate, and labelled fertile-window estimates. Phone checks are still open. See `docs/ADVANCED_CYCLE_SYSTEM.md`.
+
+### Prayer and on-device model
 - Device location now requests a fresh fix and can fall back to saved coordinates. Cycle logging uses the selected date and reports what happened.
 - The default companion model is an on-device download, not a Hugging Face token. Phone checks are still open. See `docs/LOCAL_AI_MODEL.md` and `docs/UI_REDESIGN_DEVICE_TEST_CHECKLIST.md`.
 - Automated checks for `6fc4d5a` passed: https://github.com/aabidbhat42/MyLove-v1/actions/runs/52742779319. Install `app-debug` from that run. The release APK in that run is unsigned.

@@ -4,6 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.example.myloveapp.data.dao.CareReminderDao
+import com.example.myloveapp.data.dao.CycleProfileDao
+import com.example.myloveapp.data.dao.DailyCheckInDao
 import com.example.myloveapp.data.dao.CompanionMessageDao
 import com.example.myloveapp.data.dao.AlbumDao
 import com.example.myloveapp.data.dao.MemoryDao
@@ -17,6 +19,8 @@ import com.example.myloveapp.data.dao.QuranDao
 import com.example.myloveapp.data.dao.TasbihDao
 import com.example.myloveapp.data.dao.SymptomDao
 import com.example.myloveapp.data.entity.CareReminder
+import com.example.myloveapp.data.entity.CycleProfile
+import com.example.myloveapp.data.entity.DailyCheckIn
 import com.example.myloveapp.data.entity.CompanionMessageEntity
 import com.example.myloveapp.data.entity.Album
 import com.example.myloveapp.data.entity.Memory
@@ -50,9 +54,11 @@ import com.example.myloveapp.data.entity.TasbihSessionEntity
         QuranBookmarkEntity::class,
         QuranProgressEntity::class,
         HadithBookmarkEntity::class,
-        DuaBookmarkEntity::class
+        DuaBookmarkEntity::class,
+        CycleProfile::class,
+        DailyCheckIn::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -70,4 +76,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun hadithDao(): HadithDao
     abstract fun duaDao(): DuaDao
     abstract fun careReminderDao(): CareReminderDao
+    abstract fun cycleProfileDao(): CycleProfileDao
+    abstract fun dailyCheckInDao(): DailyCheckInDao
 }

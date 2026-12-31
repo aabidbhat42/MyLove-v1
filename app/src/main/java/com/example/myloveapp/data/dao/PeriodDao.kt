@@ -26,4 +26,7 @@ interface PeriodDao {
 
     @Query("DELETE FROM period_entries WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM period_entries")
+    suspend fun deleteAll()
 }

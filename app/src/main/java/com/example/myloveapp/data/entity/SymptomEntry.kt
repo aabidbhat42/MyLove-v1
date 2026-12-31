@@ -9,6 +9,8 @@ data class SymptomEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val date: LocalDate,
     val symptomType: String,
-    val severity: Int, // 1-5 or similar
-    val notes: String? = null
+    val severity: Int,
+    val notes: String? = null,
+    val timeLabel: String? = null,
+    val durationMinutes: Int? = null
 )

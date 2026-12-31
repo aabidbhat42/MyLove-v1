@@ -31,11 +31,13 @@ object CycleCalendar {
         if (onPeriod) return DayMarker.PERIOD
 
         val nextStart = prediction.nextPeriodStart
-        val avgPeriod = prediction.averagePeriodLength ?: 5
-        if (nextStart != null) {
-            val predictedEnd = nextStart.plusDays((avgPeriod - 1).toLong())
-            if (!date.isBefore(nextStart) && !date.isAfter(predictedEnd)) {
-                return DayMarker.PREDICTED_PERIOD
+        val length = prediction.averagePeriodLength
+        if (nextStart != null && !date.isBefore(nextStart)) {
+            if (length == null) {
+                if (date == nextStart) return DayMarker.PREDICTED_PERIOD
+            } else {
+                val predictedEnd = nextStart.plusDays((length - 1).toLong())
+                if (!date.isAfter(predictedEnd)) return DayMarker.PREDICTED_PERIOD
             }
         }
 
