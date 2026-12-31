@@ -208,8 +208,10 @@ private fun DateStepper(label: String, date: LocalDate?, onChange: (LocalDate) -
             Text(label, color = colors.muted)
             Text(if (date == null) "Not set" else shown.toString(), color = colors.ink, style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { onChange(shown.minusMonths(1)) }) { Text("Previous month") }
                 OutlinedButton(onClick = { onChange(shown.minusDays(1)) }) { Text("Previous day") }
                 OutlinedButton(onClick = { onChange(shown.plusDays(1)) }) { Text("Next day") }
+                OutlinedButton(onClick = { onChange(shown.plusMonths(1)) }) { Text("Next month") }
             }
         }
     }

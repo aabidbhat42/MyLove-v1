@@ -25,6 +25,17 @@ A previous start whose end date was not known is stored with flow `unknown`. It 
 
 Records stay in the local database. There is no account and no analytics SDK. Export is a share sheet the user opens. Delete cycle data removes periods, check-ins, cycle symptoms, cycle moods, and the profile. Sleep, memories, and conversations stay. Reminder notifications use a generic public lock-screen line. The companion still receives only the short engine summary, and only when cycle consent is already on. The model does not calculate dates.
 
-## Not done on a phone
+## This pass
 
-Install, migration of a real database, notification permission, and the checklist in `docs/CYCLE_DEVICE_TEST_CHECKLIST.md`.
+The engine, migration, onboarding, reminders, and export were already in the branch. This pass fills the gaps that still made the section thinner than the product spec:
+
+- Today’s dashboard uses the cycle palette, a progress ring only when a real median and cycle day exist, and median, variation, and bleeding length only when those numbers exist.
+- Logging stores each selected symptom with its own severity, optional time, duration, and note. Appetite, exercise, wellbeing, travel, illness, and stress are saved on the daily check-in. A search field filters the symptom list.
+- History can be filtered by year, open periods, and a symptom name. The underlying rows are not deleted by a filter.
+- Insights charts cycle length, bleeding length, pain, and symptom counts from saved rows. Empty charts stay empty.
+- Profile edits the questionnaire answers later, including the user-reported health background. Those answers are still not diagnoses.
+- Period start and end from a calendar day ask for confirmation first.
+
+No Room version change. Existing period rows are not rewritten by this pass.
+
+Phone checks remain open. Install, migration of a real database, notification permission, and the checklist in `docs/CYCLE_DEVICE_TEST_CHECKLIST.md` were not done on a phone.

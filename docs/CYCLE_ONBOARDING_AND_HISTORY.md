@@ -15,4 +15,4 @@ Collected, all optional:
 
 Reminders default to on, with the lock-screen text “Open MyLove for a private reminder.” The user can turn each one off.
 
-Profile edits the same choices later. History lists every saved period, the cycle length when the next start exists, whether that length was used, symptoms in that cycle, and how far an earlier engine estimate was from the actual start when an earlier estimate existed. Edit and delete ask for a valid range and do not rewrite other rows.
+Profile edits the same choices later, including birth year, usual flow, regularity, and the user-reported health background. A blank answer stays unanswered. History lists every saved period and can be filtered by year, open status, or symptom. Edit and delete ask for a valid range and do not rewrite other rows. A filter does not delete rows.

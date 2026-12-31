@@ -182,7 +182,7 @@ class CycleIntelligenceTest {
             SymptomEntry(date = LocalDate.of(2025, 2, 25), symptomType = "headache", severity = 3)
         )
         val result = CycleIntelligence.assess(periods, LocalDate.of(2025, 3, 10), symptoms = symptoms)
-        assertTrue(result.insights.any { it.title.contains("headache") && it.body.contains("not a diagnosis") })
+        assertTrue(result.insights.any { it.title.contains("Headache") && it.body.contains("not a diagnosis") })
         val empty = CycleIntelligence.assess(periods, LocalDate.of(2025, 3, 10))
         assertTrue(empty.insights.none { it.title.contains("headache") })
     }

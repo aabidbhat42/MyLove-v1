@@ -52,7 +52,7 @@ object CycleInsights {
             val elsewhere = loggedDays.count { it !in premenstrualDays }
             if (before < 3 || before <= elsewhere) return@forEach
             found += CycleInsight(
-                title = "$name shows up before recorded periods",
+                title = "${CycleCatalog.label(name)} shows up before recorded periods",
                 body = "$name was logged on $before of the five days before a recorded period start, across $hits cycles. This is a pattern in the saved logs. It does not mean the symptom is caused by the period, and it is not a diagnosis.",
                 evidence = "$before premenstrual logs, $elsewhere logs on other saved days, $hits cycles.",
                 preliminary = hits < 3

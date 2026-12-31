@@ -18,3 +18,7 @@ Install `app-debug` from the CI run for this commit. None of these were done on 
 - [ ] Turning reminders off stops them.
 - [ ] Delete cycle data removes cycle records and leaves memories and sleep.
 - [ ] Light and dark text stay readable. Large text does not cover the last button.
+- [ ] A selected symptom keeps its own severity, and an optional time or duration, after leaving the screen.
+- [ ] Profile can change a user-reported health answer, and the export still says it is not a diagnosis.
+- [ ] History filters hide non-matching cards without deleting them.
+- [ ] Insights shows no chart until the matching records exist.
